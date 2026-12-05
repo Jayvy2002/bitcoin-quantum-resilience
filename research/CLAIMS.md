@@ -23,7 +23,7 @@ Page numbers for PDFs are the printed page numbers. For mediawiki and markdown f
 |---|---|---|---|---|---|---|
 | C01 | Abstract, lines 18–31 | P2MR protects only against *long-exposure* attacks on EC keys. It does not protect against *short-exposure* attacks, where a key revealed in the mempool is attacked before confirmation. That would need post-quantum signatures, which are left to a separate proposal. | conditional | Holds only if leaf scripts do not reveal EC public keys before spend, and if the tagged-hash Merkle commitment (SHA-256) stays secure against quantum attackers. | medium | The register entry for S01 already says P2MR "does not alone secure keys revealed at spend". Treat as a scoping statement, not a security result. |
 | C02 | Specification → Address Format / ScriptPubKey, lines 200–230 | A P2MR output is SegWit version 2 with the 32-byte script-tree Merkle root as witness program (`OP_2 OP_PUSHBYTES_32 <hash>`), encoded as `bc1z…` with Bech32m. | conditional | Draft specification (Status: Draft, v0.12.1). This describes a proposal, not deployed consensus. | high | None for R01. Test vectors (§Test Vectors and Reference Code) are not reproduced. |
-| C03 | Transaction Size and Fees, lines 270–310 | A depth-1 P2MR witness is 135 bytes, 69 bytes larger than a P2TR key-path witness. The general case is 103 + 32·m bytes. A P2MR witness is 32 bytes smaller than the equivalent P2TR script-path witness, or 34 bytes smaller at m = 7 because of the compact-size boundary. | verified | Recomputed locally (see PR log): m=1 → 135 vs 66 (diff 69); m=7 → saving 34; m=8 → saving 32. Assumes one 64-byte Schnorr signature and a 34-byte `<pk> OP_CHECKSIG` leaf. | high | This is arithmetic on the stated witness layout only. It is not a serializer test. |
+| C03 | Transaction Size and Fees, lines 270–310 (note at line 297) | A depth-1 P2MR witness is 135 bytes, 69 bytes larger than a P2TR key-path witness. For a leaf at depth m, the witness is **103 + 32·m bytes for m ≤ 7** and **105 + 32·m bytes for 8 ≤ m ≤ 128**: from m = 8 the control block (1 + 32·m ≥ 257 bytes) needs a 3-byte CompactSize length prefix instead of 1 byte. The BIP's heading "general case (103 + 32*m bytes)" and its "37 + 32 * m bytes larger" are therefore exact only for m ≤ 7; the BIP itself flags this in the note at line 297. A P2MR witness is 32 bytes smaller than the equivalent P2TR script-path witness, or 34 bytes smaller at m = 7 because of the compact-size boundary. | verified | Recomputed locally by serializing the witness length as `CompactSize(3) + (CompactSize(64)+64) + (CompactSize(34)+34) + (CompactSize(1+32m)+1+32m)` for every m from 0 to 128 (BIP 360 line 242 limits m to 0–128, so the prefix never exceeds 3 bytes): m=1 → 135 vs 66 (diff 69); m=7 → 327, saving 34; m=8 → 361, saving 32; m=128 → 4,201. The corrected formula matches for all 129 values. Assumes one 64-byte Schnorr signature and a 34-byte `<pk> OP_CHECKSIG` leaf. | high | This is arithmetic on the stated witness layout only. It is not a serializer test. **Correction (PR #16, fix round 1):** the first version of this row recorded 103 + 32·m as the general case. That gives 359 at m = 8, which is 2 bytes short of the 361 computed in the same log. |
 | C04 | Compatibility with BIP 141, lines 266–268 | Nodes that do not recognize witness v2 treat P2MR outputs as anyone-can-spend but generally do not relay or mine such spends. | conditional | Depends on node relay policy and version. Not tested on regtest. | medium | Check in R10 at a pinned Bitcoin Core commit. |
 
 ## S02 — BIP 361 (migration and legacy signature sunset), commit `c597d68e`
@@ -47,7 +47,9 @@ Page numbers for PDFs are the printed page numbers. For mediawiki and markdown f
 | C14 | Conclusion, p.45 | The verification cost per byte of the optimized parameter sets is competitive with Schnorr. | unknown | No benchmark reproduced. The paper itself lists performance benchmarks as an open question (p.45). | medium | R04/R06. |
 | C15 | Conclusion, p.45 | The smallest ML-DSA parameter set needs about 3,732 bytes for pk + sig. | conditional | 1,312 + 2,420 = 3,732 matches ML-DSA-44 sizes from FIPS 204. S11 is not pinned, so this rests on an unpinned source. | medium | Pin S11 before relying on it. ML-DSA-44 is category 2, while the hash-based sets compared are category 1 (also noted in S04(b)). |
 
-## S04 — SHRINCS first draft: (a) bitcoindev thread, (b) `SHRINCS.md` at `a3bd21dc`
+## S04 — SHRINCS first draft: (a) bitcoindev thread (Wayback capture `20261202231608`), (b) `SHRINCS.md` at `a3bd21dc`
+
+The (a) rows cite message 1 of the thread. Every cited passage (the sizes 48, 548 and 5777 bytes, "2792 SHA256 compressions", "4x-16x faster", the "Drawbacks" state-reuse sentence, the "Status" list and the production disclaimer) was found in the pinned archive capture. See S04 in the [source register](SOURCES.md).
 
 | ID | Location | Claim | Status | Assumptions / basis | Conf. | Open objections |
 |---|---|---|---|---|---|---|
@@ -58,7 +60,9 @@ Page numbers for PDFs are the printed page numbers. For mediawiki and markdown f
 | C20 | (a) message 1, disclaimer | "Do NOT use in production. SHRINCS is prototype cryptography, still in need of peer review." | disputed (conflicts with S05) | S05 (dated May 12, 2026) says "SHRINCS is already deployable in production: we have demonstrated it on Liquid." The S04 disclaimer is later (Aug 26, 2026). | high | This project follows the later and more conservative statement. No candidate is approved for real funds (README). |
 | C21 | (a) message 1 | Per byte, SHRINCS verification is 4–16× faster than BIP-340 Schnorr, depending on SHA-256 hardware acceleration. | unknown | No benchmark reproduced. S05 gives a different figure ("more than 6× lower" per-byte cost) for its own toy proposal. | medium | R04/R06 benchmarks on stated hardware. |
 
-## S05 — Blockstream blog, "OP_CHECKSHRINCS…" (dated May 12, 2026; snapshot 2026-12-05)
+## S05 — Blockstream blog, "OP_CHECKSHRINCS…" (dated May 12, 2026; Wayback capture `20260512150411`)
+
+The rows were first read from a live snapshot taken on 2026-12-05. Every cited passage (the five sizes in C22, the throughput figures and transaction shape in C23, the dedicated-device and "state is public" text in C24, "one thousand signatures" and "about 3000 bytes" in C25, "Taproot v2" in C26, "already deployable in production" in C20 and "more than 6× lower" in C21) was then found in the pinned May 12 capture. See S05 in the [source register](SOURCES.md).
 
 | ID | Location | Claim | Status | Assumptions / basis | Conf. | Open objections |
 |---|---|---|---|---|---|---|
@@ -107,11 +111,11 @@ All S07 rows are secondary reporting. The primary posts are not pinned (U7).
 - **N5** S04 ("do NOT use in production") and S05 ("already deployable in production") contradict each other (C20).
 - **N6** The stated SHRINCS security target (NIST-I, ~64-bit quantum) exceeds the currently reported proven bound (~2^58–2^59 quantum) (C17, C32).
 - **N7** S06 describes the Shor attack on EC keys as "factorization" (C28). This is a wording error that does not change the conclusion.
-- **N8** The S04 and S05 pages are dynamic HTML, so their hashes are not reproducible. Four S05 captures have four different digests (U3, U4).
+- **N8** The S04(a) and S05 pages are dynamic HTML, so the hashes of the live pages recorded at first (`6e535a08…`, `a7148e5b…`) are not reproducible. The independent review of PR #16 confirmed this. Both sources are now pinned to Wayback `id_` captures that re-download to identical bytes (U3, U4). The four S05 captures still have four different digests.
 
 ## Open questions (not answered by R01)
 
 - What exactly are the three unproven assumptions in the SHRINCS analysis, and does any of them change the security budget (R02)?
 - Are the S03 parameter tables reproducible from the companion scripts, and what licence applies to the scripts (U2)?
 - Is SP 800-230 final, and do its parameter sets overlap with those discussed in S03/S05 (C39)?
-- Did the S05 article body change between its Wayback captures (U4)?
+- Did the S05 article body change between its Wayback captures in anything other than the cited passages? All cited passages appear in both the 2026-05-12 and 2026-11-15 captures, but no full text diff was made (U4).
