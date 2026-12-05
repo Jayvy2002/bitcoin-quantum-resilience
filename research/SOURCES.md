@@ -20,7 +20,61 @@ Initial register assembled 2026-12-05. Primary-source links are starting points;
 | S14 | [SafeCurves](https://safecurves.cr.yp.to/) | Parameter rigidity and historical curve comparisons; discovery |
 | S15 | [Lean](https://lean-lang.org/) | Candidate proof assistant; discovery |
 
-S01–S08 landing pages/discussions were checked during bootstrap. Remaining entries are starting references, not verified research findings. No current exposure percentage or signature-size claim for moving experimental proposals is frozen here.
+S01–S08 landing pages/discussions were checked during bootstrap and pinned in R01 (records below). S09–S15 remain starting references, not verified research findings. No current exposure percentage or signature-size claim for moving experimental proposals is frozen here. Claims extracted from S01–S08 are tracked in the [claim register](CLAIMS.md).
+
+## Pinned evidence records S01–S08 (R01)
+
+Retrieved 2026-12-05 between about 19:00 and 19:30 UTC by an AI research agent (see "Retrieval method"). SHA-256 values are of the exact bytes downloaded and were computed with GNU coreutils `sha256sum` 8.32. A pin records *what was read*, not that its content is correct. Artifacts are not committed to this repository (licenses differ; see each record).
+
+| ID | Pinned artifact | Exact revision | SHA-256 of artifact (bytes) | License (as stated by source) | Archive / immutable URL |
+|---|---|---|---|---|---|
+| S01 | `bip-0360.mediawiki` in `bitcoin/bips` | repo commit `c597d68e983096f623817c9feb1692d46722eb89` (master, 2026-12-04T19:10:18Z); last commit touching file `5fd96e901f0e92c94ed22d6f8e38222384fede09` (2026-12-02); git blob `5192129f2d72514b86aabfe0da55fadcdb711fce`; header `Version: 0.12.1`, `Status: Draft` | `d010d3ec60bc04a049960b62939433a75301c57d88c9e77ecc9a48f4fd0cafcd` (36 994) | BSD-3-Clause (header `License:` field) | https://github.com/bitcoin/bips/blob/c597d68e983096f623817c9feb1692d46722eb89/bip-0360.mediawiki |
+| S02 | `bip-0361.mediawiki` in `bitcoin/bips` | same repo commit `c597d68e…`; last commit touching file `da7cc678d522c7ff09d3d4e3b5de1a1ccc1e90c9` (2026-04-17); git blob `32d33588922651b2d2708a517e5655b1cdf729c0`; `Status: Draft`, `Type: Informational` | `9d2f8db497cb0aa7054b05d4da0a74668096a8bbd9ea28b8c02b607e08620b9b` (12 108) | BSD-3-Clause (header and Copyright section) | https://github.com/bitcoin/bips/blob/c597d68e983096f623817c9feb1692d46722eb89/bip-0361.mediawiki |
+| S03 | ePrint 2025/2203 PDF | title page "Revision 2025-12-05"; landing page history: received 2025-12-05, approved 2025-12-08, no later revision listed | `3c58f81a6a0b7e8e040134be1a0013b3977edefdc889e1636d4dfe79cf0e225e` (2 058 979) | CC BY 4.0 (stated on ePrint landing page; no licence text inside the PDF) | https://web.archive.org/web/20260928065225id_/https://eprint.iacr.org/2025/2203.pdf |
+| S04 | (a) bitcoindev thread "SHRINCS: an efficient hash-based signature scheme for Bitcoin (first draft)"; (b) the specification it announces, `SHRINCS.md` in `SHRINCS/shrincs-bip` | (a) 8 messages, first by conduition dated Aug 26, 2026, last by Mikhail Kudinov dated Nov 24, 2026 (Google Groups display, time zone not stated); (b) repo commit `a3bd21dcce6199f868603cff5607a0d38866f9f6` (main, 2026-12-05T18:18:04Z), git blob `224fea83c379dedcf7f2d4d02cfe15136f205027` | (a) `6e535a08f22efc46f679390619a95308679516ddd172fc3babf9f24d0cde4b77` (1 228 153; dynamic HTML, **not reproducible**, see U3); (b) `e93c326721945228a80679ccf3ab2dbfb4765e909d1eef4def935eaaad5325c6` (169 335) | (a) none stated on the page (mailing-list post); (b) "CC0-1.0 or MIT" (header and Copyright section); GitHub API reports no repo-level licence file | (a) https://web.archive.org/web/20261202231608/https://groups.google.com/g/bitcoindev/c/HbVboXIFiG8 ; (b) https://github.com/SHRINCS/shrincs-bip/blob/a3bd21dcce6199f868603cff5607a0d38866f9f6/SHRINCS.md |
+| S05 | Blockstream blog post "OP_CHECKSHRINCS: A Hash-Based Signature Opcode for Post-Quantum Bitcoin" (byline Jonas Nick, dated May 12, 2026) | no version identifier published; live HTML snapshot only | `a7148e5b54e5b56753ca77af9e31b9b60c9b084e901f6481bd2697b3f7f8b4fd` (1 023 228; dynamic HTML, **not reproducible**, see U4) | "© 2026 Blockstream Corporation Inc. All rights reserved." (page footer); no open licence | https://web.archive.org/web/20261115054849/https://blog.blockstream.com/op_checkshrincs-a-hash-based-signature-opcode-for-post-quantum-bitcoin (latest capture; four captures with four different digests exist, see U4) |
+| S06 | Optech topic source `_topics/en/quantum-resistance.md` in `bitcoinops/bitcoinops.github.io` | repo commit `4ab88bb0f76bfbdfec2db37efbd6ca79aca4a752` (master, 2026-12-05T14:34:48Z); last commit touching file `54164d745cb3115908c174d5fd2ccce54779a3ad` (2026-12-04); git blob `8140755b4e2fc914b63146cfdd99d65446c51236` | `1873a3b6644693236a2c0c82523dcb34c836f3462892fc2717acccc16610eb0e` (14 189) | MIT (`LICENSE.txt` at the pinned commit, "Copyright (c) 2018 Bitcoin Optech contributors") | https://github.com/bitcoinops/bitcoinops.github.io/blob/4ab88bb0f76bfbdfec2db37efbd6ca79aca4a752/_topics/en/quantum-resistance.md |
+| S07 | Optech Newsletter #434 source `_posts/en/newsletters/2026-12-04-newsletter.md`, same repo | same repo commit `4ab88bb0…`; last commit touching file `2bedc402c5b0e4e69cc3c39811f6cf3e5b932d98` (2026-12-04); git blob `83f6778ab9b7ab8bda9d1a65b3da41bdb5d1c202` | `20d4db58c7afbabf5848d6e9866f0a5ba3874f5c841dcc96d965c0ca71dd1cc9` (43 665) | MIT (same `LICENSE.txt`) | https://github.com/bitcoinops/bitcoinops.github.io/blob/4ab88bb0f76bfbdfec2db37efbd6ca79aca4a752/_posts/en/newsletters/2026-12-04-newsletter.md |
+| S08 | `NIST.FIPS.205.pdf` (FIPS 205, "Stateless Hash-Based Digital Signature Standard") | published August 13, 2024, DOI 10.6028/NIST.FIPS.205; HTTP `Last-Modified: Mon, 12 Aug 2024 22:44:10 GMT`; landing page lists no errata, planning note or supersession | `8ef34228276f3386d23cb0da8c14592b8cfb0db3358016bba64df7a004f8d13d` (1 055 752) | No licence or copyright statement found in the PDF text; see U6 | https://web.archive.org/web/20240813093956/https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf |
+
+### Integrity cross-checks (observed)
+
+- S01, S02, S04(b), S06, S07: `git hash-object` of each downloaded file equals the blob SHA returned by the GitHub contents API at the pinned commit, so the bytes are tied to the commit.
+- S03: SHA-1 (base32) of the downloaded PDF is `IHWWGEOFFFN5MGPNNVMIRQ2MJ5RPW5YB`, equal to the digest of every Wayback capture of `eprint.iacr.org/2025/2203.pdf` from 2025-12-18 to 2026-09-28. The content has therefore been stable in the archive since 2025-12-18. The live origin could not be compared directly (U1).
+- S08: SHA-1 (base32) of the downloaded PDF is `FRTDZRDBLDBAIEFLC5W5MPU33PT2J5LJ`, equal to the Wayback capture dated 2024-08-13 (publication day) and to captures in Dec 2026. Some captures in 2024 have a different digest (U5).
+
+### Retrieval method
+
+Downloads used `curl 8.11.0` and `gh api` from a Windows workstation, with no credentials beyond a read-only GitHub CLI session. Reproduce with, for example:
+
+```sh
+C=c597d68e983096f623817c9feb1692d46722eb89
+curl -sSfL -o bip-0360.mediawiki https://raw.githubusercontent.com/bitcoin/bips/$C/bip-0360.mediawiki
+curl -sSfL -o bip-0361.mediawiki https://raw.githubusercontent.com/bitcoin/bips/$C/bip-0361.mediawiki
+curl -sSfL -o eprint-2025-2203.pdf "https://web.archive.org/web/20260928065225id_/https://eprint.iacr.org/2025/2203.pdf"
+curl -sSfL -o SHRINCS.md https://raw.githubusercontent.com/SHRINCS/shrincs-bip/a3bd21dcce6199f868603cff5607a0d38866f9f6/SHRINCS.md
+O=4ab88bb0f76bfbdfec2db37efbd6ca79aca4a752
+curl -sSfL -o optech-topic-quantum-resistance.md https://raw.githubusercontent.com/bitcoinops/bitcoinops.github.io/$O/_topics/en/quantum-resistance.md
+curl -sSfL -o optech-2026-12-04-newsletter.md https://raw.githubusercontent.com/bitcoinops/bitcoinops.github.io/$O/_posts/en/newsletters/2026-12-04-newsletter.md
+curl -sSfL -o NIST.FIPS.205.pdf https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf
+sha256sum bip-0360.mediawiki bip-0361.mediawiki eprint-2025-2203.pdf SHRINCS.md \
+  optech-topic-quantum-resistance.md optech-2026-12-04-newsletter.md NIST.FIPS.205.pdf
+```
+
+The S04(a) thread and S05 post are dynamic HTML; re-downloading them will not reproduce the hashes above.
+
+### Inaccessible or unresolved sources
+
+| # | Source | Status | What is missing / next step |
+|---|---|---|---|
+| U1 | S03 live PDF `https://eprint.iacr.org/2025/2203.pdf` | **Inaccessible to automated retrieval**: HTTP 403 with a Cloudflare "Just a moment..." challenge (tried three User-Agent strings). The landing page and Wayback copy were reachable. | A human should download the PDF in a browser and compare its SHA-256 with the record above. The archive version list (`/archive/versions/2025/2203`) also returned 403. |
+| U2 | S03 companion scripts `BlockstreamResearch/SPHINCS-Parameters` (paper ref. [6]) | Not pinned as part of R01. HEAD observed at `b84af7a921639217e6f5e3368294bca5facd735a` (2026-12-01); GitHub API reports **no licence**. | Pin and check licence in R04/R05 before running or redistributing scripts. |
+| U3 | S04(a) mailing-list thread | **Not reproducibly pinned**: Google Groups pages are dynamic (view counter, scripts). No stable per-message artifact was retrieved; message bodies were not independently fetched from a raw mail archive; sender addresses are hidden. Displayed dates have no time zone. | Retrieve the eight messages as raw mbox from a stable mailing-list archive and hash them. |
+| U4 | S05 blog post | **Not reproducibly pinned**: no version identifier; four Wayback captures (2026-05-12, 2026-06-08, 2026-09-24, 2026-11-15) have four different digests, so the page may have been edited after publication (or only its page template changed); not compared. Rights reserved; content cannot be mirrored here. | Compare the text of the Wayback captures to find whether the article body changed. |
+| U5 | S08 alternate bytes | Wayback holds a second digest `ZXBZ4BRIEHSFQP666HRKLVORL64WLXLM` for the same URL (captures 2024-09-08, 2024-10-10) alternating with ours. Not downloaded or compared. | Fetch that capture and diff it. It could be a different file or a CDN variant. |
+| U6 | S08 licence | No licence statement in the PDF. NIST publications are generally US-government works (17 U.S.C. § 105). This **is not verified** for this document. | Confirm with NIST's copyright/fair-use statement before redistributing. |
+| U7 | Linked but unpinned | SHRINCS security analysis (`SHRINCS/Security-Analysis`, cited in S04(b) and S07), Delving Bitcoin threads cited in S07 (joint statement, PQ signatures on the stack, NAEST), `shrincs-bip` PR #76 (stack-limit draft), SP 800-230 (cited in S08 footnote 20), and the Blockstream repos named in S05 (`shrincs-cpp`, `shrincs-simplicity-verifier`, `shrincs-specification`). | Out of R01 scope (S01–S08 only); pin before any claim depends on them. |
+| U8 | Rendered Optech pages (S06, S07) | The register pins the Jekyll **source** files; the rendered HTML at bitcoinops.org was not hashed. Rendering could differ, for example in the reference-link expansion. | Acceptable for claims; re-check rendering only if a claim depends on a rendered link. |
 
 ## Evidence record template
 
