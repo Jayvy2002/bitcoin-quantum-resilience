@@ -111,7 +111,7 @@ All S07 rows are secondary reporting. The primary posts are not pinned (U7).
 - **N5** S04 ("do NOT use in production") and S05 ("already deployable in production") contradict each other (C20).
 - **N6** The stated SHRINCS security target (NIST-I, ~64-bit quantum) exceeds the currently reported proven bound (~2^58–2^59 quantum) (C17, C32).
 - **N7** S06 describes the Shor attack on EC keys as "factorization" (C28). This is a wording error that does not change the conclusion.
-- **N8** The S04(a) and S05 pages are dynamic HTML, so the hashes of the live pages recorded at first (`6e535a08…`, `a7148e5b…`) are not reproducible. The independent review of PR #16 confirmed this. Both sources are now pinned to Wayback `id_` captures that re-download to identical bytes (U3, U4). The four S05 captures still have four different digests.
+- **N8** The live S04(a) hash recorded at first (`6e535a08…`) did not reproduce on re-download, as the independent review of PR #16 found (U3). The live S05 hash (`a7148e5b…`) does reproduce, but not reliably. Each of the two independent reviews reported two matching downloads. In fix round 2, 1 of 9 downloads matched, and the other 8 gave three other digests (U4, "Live S05 measurements" in SOURCES.md). Fix round 1 wrongly said that the S05 hash does not reproduce and that the review confirmed this. Both sources are pinned to Wayback `id_` captures that re-download to identical bytes. The four S05 captures still have four different digests.
 
 ## Open questions (not answered by R01)
 
