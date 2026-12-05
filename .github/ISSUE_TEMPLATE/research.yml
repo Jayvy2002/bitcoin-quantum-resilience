@@ -1,0 +1,21 @@
+name: Research task
+description: Propose a scoped research task
+body:
+  - type: textarea
+    id: objective
+    attributes:
+      label: Research question and acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence, assumptions, and alternative approaches
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: Security risks and reproducibility plan
+    validations:
+      required: true

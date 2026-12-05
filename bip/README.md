@@ -1,0 +1,3 @@
+# Unnumbered proposal outline
+
+No BIP number requested or assigned; not submitted. Draft only after security gates. Sections: abstract; motivation; terminology; exact byte-level specification; signature and commitment semantics; sighash and resource accounting; compatibility and activation; rationale and alternatives; security and privacy; wallet implications; migration (separate proposal if required); test vectors; reference implementation; references and acknowledgments. Identify consensus vs policy rules. Explain open issues and rejection conditions. Follow the current upstream BIP process at submission time.
