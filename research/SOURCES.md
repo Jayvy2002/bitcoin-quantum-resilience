@@ -19,8 +19,15 @@ Initial register assembled 2026-12-05. Primary-source links are starting points;
 | S13 | [BIP 340](https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki), [341](https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki), [342](https://github.com/bitcoin/bips/blob/master/bip-0342.mediawiki), [141](https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki) | Baseline signatures, sighash, script and weight; discovery |
 | S14 | [SafeCurves](https://safecurves.cr.yp.to/) | Parameter rigidity and historical curve comparisons; discovery |
 | S15 | [Lean](https://lean-lang.org/) | Candidate proof assistant; discovery |
+| S30 | [Hülsing & Kudinov, Recovering the tight security proof of SPHINCS+, ePrint 2022/346](https://eprint.iacr.org/2022/346) | SPHINCS+ EU-CMA bound (Thm 3) and generic quantum bounds per hash property; pinned in R02 |
+| S31 | [NIST PQC call for proposals: submission requirements and evaluation criteria (Dec 2016)](https://csrc.nist.gov/CSRC/media/Projects/Post-Quantum-Cryptography/documents/call-for-proposals-final-dec-2016.pdf) | Security categories, MAXDEPTH, classical-query signing model; pinned in R02 |
+| S32 | [Zalka, Grover's quantum searching algorithm is optimal, arXiv quant-ph/9711070](https://arxiv.org/abs/quant-ph/9711070) | Parallelization limit of quantum search; pinned in R02 |
+| S33 | [Banegas & Bernstein, Low-communication parallel quantum multi-target preimage search, ePrint 2017/789](https://eprint.iacr.org/2017/789) | Multi-target and parallel preimage costs, classical and quantum; pinned in R02 |
+| S34 | [Amy et al., Estimating the cost of generic quantum pre-image attacks on SHA-2 and SHA-3, ePrint 2016/992](https://eprint.iacr.org/2016/992) | Time-area cost model for Grover on SHA-256; pinned in R02 |
+| S35 | [Roetteler, Naehrig, Svore & Lauter, Quantum resource estimates for computing elliptic curve discrete logarithms, arXiv 1706.06752](https://arxiv.org/abs/1706.06752) | Shor resource estimate for 256-bit prime-field curves; pinned in R02 |
+| S36 | [NIST SP 800-230 ipd, Additional SLH-DSA Parameter Sets for Limited-Signature Use Cases](https://doi.org/10.6028/NIST.SP.800-230.ipd) | 2^24-signature-limit parameter sets (draft); pinned in R02 |
 
-S01–S08 landing pages/discussions were checked during bootstrap and pinned in R01 (records below). S09–S15 remain starting references, not verified research findings. No current exposure percentage or signature-size claim for moving experimental proposals is frozen here. Claims extracted from S01–S08 are tracked in the [claim register](CLAIMS.md).
+S01–S08 landing pages/discussions were checked during bootstrap and pinned in R01 (records below). S09–S15 remain starting references, not verified research findings. S30–S36 were added and pinned in R02 (second record table at the end of this file). No current exposure percentage or signature-size claim for moving experimental proposals is frozen here. Claims extracted from S01–S08 are tracked in the [claim register](CLAIMS.md).
 
 ## Pinned evidence records S01–S08 (R01)
 
@@ -107,3 +114,44 @@ The four timed downloads were saved with their headers, and each digest came wit
 ## Evidence record template
 
 Source ID; exact version/commit; date; archival URL; SHA-256 of artifact; license; claim; location (section/page); assumptions; reproduction steps; observed output; reviewer; confidence; open objections. Keep raw logs and negative results. Never infer authors' motives from curve choice alone.
+
+## Pinned evidence records S30–S36 (R02)
+
+Added in R02 on 2026-12-06 by an AI research agent (claude-sonnet-5-5); local workstation time about 18:00–18:10, UTC offset not recorded. **All seven artifacts were retrieved from the Internet Archive, not from their origin hosts (US02-1).** Each was downloaded with `curl 8.11.0` from the `id_` capture below, hashed with GNU coreutils `sha256sum` 8.32, and re-downloaded once with identical bytes. For each artifact, the SHA-1 (base32) of the bytes equals the digest that the Wayback CDX index lists for the capture, and the CDX lists the same digest for the later captures named in the "Stability" column. The pin records *what was read*, not that its content is correct. S01–S08 are not re-pinned. Artifacts are not committed here. The extracted text of every PDF below lost superscripts or radical signs in some places (N9 in [CLAIMS.md](CLAIMS.md)); claims that depend on those places say so.
+
+| ID | Pinned artifact | Exact revision | SHA-256 of artifact (bytes) | License (as stated by source) | Archive / immutable URL |
+|---|---|---|---|---|---|
+| S30 | Hülsing & Kudinov, "Recovering the tight security proof of SPHINCS+", ePrint 2022/346, PDF | title page "Date: August 19, 2022"; landing page history: received 2022-03-14, "2022-08-19: last of 2 revisions" | `80dcd11e56448d07e2a2465a11ef1a9ca8f4561387abeb3fabdd6d40d4ffe3c3` (997 588) | CC BY (landing page capture `20251116051223`, bytes SHA-256 `6ae96ecc80751e24935ff53d1ae7cc138cacaae57281639c5a75eb535540244e`; licence version not stated) | https://web.archive.org/web/20250629161148id_/https://eprint.iacr.org/2022/346.pdf |
+| S31 | NIST "Submission Requirements and Evaluation Criteria for the Post-Quantum Cryptography Standardization Process", PDF | no version identifier or date inside the text (submission deadline "November 30, 2017"); the NIST file name ends `final-dec-2016` | `441fa7d5aacb1daeb203f1715521e176fcf78456dcc30702197c6b71b7488a0b` (230 881) | **Unknown.** The text has patent-licence and waiver language for submitters but no copyright or licence statement for the document itself; this repository does not redistribute it | https://web.archive.org/web/20261203001538id_/https://csrc.nist.gov/CSRC/media/Projects/Post-Quantum-Cryptography/documents/call-for-proposals-final-dec-2016.pdf |
+| S32 | Zalka, "Grover's quantum searching algorithm is optimal", arXiv quant-ph/9711070v2, PDF | v2, 2 Dec 1999 (stamp on the PDF; abstract page: "last revised 2 Dec 1999 (this version, v2)") | `5a65281cdca1eba79185adf9d5833243cba899270fb9a3b8b497dff171e1d169` (142 557) | arXiv licence link `arxiv.org/licenses/assumed-1991-2003/` on the abstract page (capture `20261201011707`, bytes SHA-256 `2e83f5421267a77509e748427a3de512f1f9b999c9de9514a057c657ae87dd12`); text of that licence not read | https://web.archive.org/web/20260812015227id_/https://arxiv.org/pdf/quant-ph/9711070 |
+| S33 | Banegas & Bernstein, "Low-communication parallel quantum multi-target preimage search", ePrint 2017/789, PDF | title page "Date: 2017.08.18"; landing page history: received 2017-08-21, no later revision listed | `7a1e6d8cec634f8537b685f978ebbabfb9353881ea7770f1bbc46ff194a5e64a` (302 711) | CC BY (landing page capture `20251124180135`, bytes SHA-256 `ee0d02dbbf314a8fab5b1cf95ab6e70ee6ce842ae122e424da6545c88287367f`; licence version not stated) | https://web.archive.org/web/20220119041712id_/https://eprint.iacr.org/2017/789.pdf |
+| S34 | Amy, Di Matteo, Gheorghiu, Mosca, Parent & Schanck, "Estimating the cost of generic quantum pre-image attacks on SHA-2 and SHA-3", ePrint 2016/992, PDF | landing page history: received 2016-10-17, "2016-11-30: revised" | `b0c6b5f2387de21bc4a833f302f68efe25ccad21084f0cd1045d3f60ae8ca23b` (495 224) | CC BY (landing page capture `20261020003306`, bytes SHA-256 `95b9dfcf5c9f7b169b8b77735c3aba587fb037e6bd77cc84a94aeafb9c3d5a28`; licence version not stated) | https://web.archive.org/web/20260921020910id_/https://eprint.iacr.org/2016/992.pdf |
+| S35 | Roetteler, Naehrig, Svore & Lauter, "Quantum resource estimates for computing elliptic curve discrete logarithms", arXiv 1706.06752v3, PDF | v3, 31 Oct 2017 (stamp on the PDF; abstract page: "last revised 31 Oct 2017 (this version, v3)") | `9d761d0a72c0fd395778487c29b667aecaa3505a898de98bf5a114a70328c941` (866 330) | arXiv non-exclusive distribution licence `arxiv.org/licenses/nonexclusive-distrib/1.0/` on the abstract page (capture `20261205012428`, bytes SHA-256 `610e777316ed736992637b9a89d0fc0469a973305a0525d42a0278660e2e8da5`); the licence text was not read and its terms for redistribution were not checked | https://web.archive.org/web/20261012021009id_/https://arxiv.org/pdf/1706.06752 |
+| S36 | NIST SP 800-230 ipd (Initial Public Draft), "Additional SLH-DSA Parameter Sets for Limited-Signature Use Cases", Dang & Moody, DOI 10.6028/NIST.SP.800-230.ipd, PDF | title page "April 2026"; "Public Comments Period: April 13, 2026 – June 12, 2026"; "Approved … on YYYY-MM-DD [Will be added to final publication.]" | `62d092f787a1f79260454bf332b642ff3b5b73dbcce2678a133a1406065e452e` (282 069) | The document states: "may be used by nongovernmental organizations on a voluntary basis and is not subject to copyright in the United States. Attribution would, however, be appreciated by NIST." (disclaimer page) | https://web.archive.org/web/20260607003236id_/https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-230.ipd.pdf |
+
+Stability (archive captures with the same CDX digest as the pinned one): S30 `20251214064307`, `20260121040357`; S31 `20261203095056`, `20261203125959` (all three captures fall on 2026-12-03, so stability over time is **not** shown); S32 `20261018231410`, `20261202111425`; S33 none (the only capture listed with status 200 in the query window); S34 `20260926150334`, `20260930055623`; S35 `20261105070202`, `20261201071110`; S36 `20260928065228`, `20261103121733`.
+
+Retrieval commands (same `id_` pattern as R01; do not pass `--compressed`):
+
+```sh
+W=https://web.archive.org/web
+curl -sSfL -o hk-2022-346.pdf          "$W/20250629161148id_/https://eprint.iacr.org/2022/346.pdf"
+curl -sSfL -o nist-pqc-call-2016.pdf   "$W/20261203001538id_/https://csrc.nist.gov/CSRC/media/Projects/Post-Quantum-Cryptography/documents/call-for-proposals-final-dec-2016.pdf"
+curl -sSfL -o zalka-9711070.pdf        "$W/20260812015227id_/https://arxiv.org/pdf/quant-ph/9711070"
+curl -sSfL -o bb-2017-789.pdf          "$W/20220119041712id_/https://eprint.iacr.org/2017/789.pdf"
+curl -sSfL -o amy-2016-992.pdf         "$W/20260921020910id_/https://eprint.iacr.org/2016/992.pdf"
+curl -sSfL -o roetteler-1706-06752.pdf "$W/20261012021009id_/https://arxiv.org/pdf/1706.06752"
+curl -sSfL -o nist-sp-800-230-ipd.pdf  "$W/20260607003236id_/https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-230.ipd.pdf"
+sha256sum hk-2022-346.pdf nist-pqc-call-2016.pdf zalka-9711070.pdf bb-2017-789.pdf amy-2016-992.pdf roetteler-1706-06752.pdf nist-sp-800-230-ipd.pdf
+```
+
+### Inaccessible or unresolved sources (R02)
+
+| # | Source | Status | What is missing / next step |
+|---|---|---|---|
+| US02-1 | Origin hosts of S30–S36 | Not fetched. All seven artifacts come from Wayback `id_` captures, and their SHA-1 matches the CDX digests. The origin copies were not compared. | A human downloads each from its origin and compares SHA-256. The S03 live PDF problem (U1) may recur for ePrint. |
+| US02-2 | S31 licence and revision | No copyright or licence statement and no version label were found in the text. The capture is the only evidence of the date. | Confirm with NIST before any redistribution. |
+| US02-3 | S32 and S35 licence text | Licence links were recorded but the licence texts were not read. | Read arXiv's licence pages before any redistribution. |
+| US02-4 | SP 800-230 later status | S36 is an Initial Public Draft; no later capture was found (absence of a capture is not proof of absence). | Check NIST before relying on S36 as approved. |
+| US02-5 | Later literature on Shor and Grover resource estimates | Not pinned. S35 is from 2017 and S34 from 2016; newer estimates may differ in either direction. | Pin candidates before any number is used beyond the parameter grids of R02. |
+| US02-6 | Primary sources behind S30 Table 1 constants and S03 p.31 "factors" | The extracted text lost glyphs (N9). | A human checks the PDFs (see R02 §8). |

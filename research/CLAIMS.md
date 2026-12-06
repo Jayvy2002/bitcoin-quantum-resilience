@@ -119,3 +119,111 @@ All S07 rows are secondary reporting. The primary posts are not pinned (U7).
 - Are the S03 parameter tables reproducible from the companion scripts, and what licence applies to the scripts (U2)?
 - Is SP 800-230 final, and do its parameter sets overlap with those discussed in S03/S05 (C39)?
 - Did the S05 article body change between its Wayback captures in anything other than the cited passages? All cited passages appear in both the 2026-05-12 and 2026-11-15 captures, but no full text diff was made (U4).
+
+## R02 additions (2026-12-06): sources S30–S36 and recomputed budget values
+
+Added by the R02 task (AI research agent, claude-sonnet-5-5), same format and status meanings as above (verified / conditional / disputed / unknown; in French: vérifié / conditionnel / contesté / inconnu). C01–C39 were **not** modified. Locations cite printed page numbers of the pinned PDFs (see the R02 records in [SOURCES.md](SOURCES.md)). The text of these PDFs lost superscripts and radical signs in some places (N9); each affected row says so. Rows tagged *derived* are recomputations in [R02-security-budgets.md](R02-security-budgets.md) with the command given there. They are conditional on the rows they use and are not security claims. **No row below has been independently reviewed.**
+
+## S30 — Hülsing & Kudinov, ePrint 2022/346 (revision of 2022-08-19)
+
+| ID | Location | Claim | Status | Assumptions / basis | Conf. | Open objections |
+|---|---|---|---|---|---|---|
+| C40 | Thm 3, p.20; abstract p.1 | The EU-CMA insecurity of SPHINCS+ is bounded by a sum: PRF(q1) + PRFmsg(qs) + ITSR(Hmsg, qs) + w·SM-UD(F, q2) + SM-TCR(F, q3+q7) + SM-PRE(F, q2) + SM-TCR(H, q4) + SM-TCR(Thk, q5) + SM-TCR(Thl, q6) + 3·SM-TCR(F, q8) + SM-DSPR(F, q8), with q1 < 2^(h+1)(kt+l), q2 < 2^(h+1)·l, q3 < 2^(h+1)·l·w, q4 < 2^(h+1)·k·2t, q5 < 2^h, q6 < 2^(h+1), q7 < 2^(h+1)·k·t, q8 < 2^h·k·t. The abstract says the new bound loses only a factor w against the earlier flawed claim. | conditional | Single key pair. Holds only if each listed property holds with the stated generic bounds. Term count (2 PRF, w×UD, 7 TCR, 1 PRE, 1 DSPR, ITSR) read from the text; some symbols in the extraction were damaged. | medium | Single key only (N12). The proof was not audited here. |
+| C41 | Table 1 and caption, p.22 | Generic bounds for a quantum adversary making q quantum queries to the function and p classical queries to the challenge oracle: SM-TCR Θ((q+1)²/2^n) *proven*; SM-DSPR Θ((q+1)²/2^n) *conjectured*; SM-PRE Θ((q+1)²/2^n) *based on a conjecture*; PRF Θ(12q/√2^n) *proven* (cited XY19); SM-UD Θ(12q/√2^n) *proven*; ITSR Θ((q+1)²·X) *conjectured*. | conditional | Read from the raw text extraction, where the radical survived for PRF/SM-UD. Θ hides constants. Statuses are the source's own. | medium | N9, N11. UR02-3 in the report. |
+| C42 | Lemma 3, p.24 | For a random hash function, a quantum adversary against SM-UD with p targets and q queries gives a distinguisher with 2q queries and advantage at most 12q/√2^n. As extracted, the bound does not depend on p. | conditional | Proof not audited. The dependence on p is not explained in the extracted text. | medium | N11. |
+| C43 | §8.1, p.22–23 | Single-target DSPR has the tight bound O((q+1)²/2^n). For T targets only a factor-T-looser unconditional bound is known (plug-and-pray); the tight multi-target bound depends on a conjecture from the SPHINCS+ paper. SM-PRE inherits this. | conditional (proof loss documented) | Source statement. | medium | The conjecture is unproven. |
+| C44 | App. C, p.29–30 | The multi-target games SM-TCR, SM-PRE and SM-UD use one public parameter and allow **one oracle query per tweak**, so the targets have distinct tweaks. | verified | Definitional text read in the pinned PDF. | high | — |
+| C45 | App. C, Def. 11, p.30; Table 1 | ITSR: the adversary wins by finding a new (K, M) whose FORS index set lies inside the union of the index sets of earlier signed messages. Its generic bound is (q+1)²·X with X = Σ_{γ=1..p} C(p,γ)·2^(−hγ)·(1−2^(−h))^(p−γ)·(1−(1−1/t)^γ)^k, status *conjectured*. | conditional | The expression for X was reconstructed from damaged glyphs and matches the S03 §13.2 requirement (C51). | medium | N9. |
+| C46 | §8 p.22; App. F p.36–37 | Generic attacks on PRF and UD "match the security bound for non-negligible probability": the linear bound is attained when success is constant, not for small advantages. | conditional | Source statement; proofs not audited. | medium | The gap between linear (bound) and quadratic (search) regimes is the origin of the loss computed in C69. |
+
+## S03 — Kudinov & Nick, ePrint 2025/2203 (additional locations)
+
+| ID | Location | Claim | Status | Assumptions / basis | Conf. | Open objections |
+|---|---|---|---|---|---|---|
+| C47 | §12.2, p.28 | One Grover iteration against SHA-256 has Toffoli depth 2·10 112 + 509 + 509 = 21 242 ≈ 2^14.4, using the smallest SHA-256 circuit of ref. [27] (depth 10 112). | verified (arithmetic only: 2^14.375) | The circuit depths come from ref. [27], which is not pinned. | high | Circuit values unchecked. [B02]. |
+| C48 | §12.3, p.29 | At MAXDEPTH = 2^64, a 128-bit preimage search would take (2^(78−64))² = 2^28 ≈ 268 000 000 quantum computers for 10 years, "based on the current circuits". | verified (arithmetic: 2^28.05 with the π/4 factor, which S03 omits) | Conditional on C47 and on the cap. | high | [B02]. |
+| C49 | §12.2, p.28 | Shor's algorithm for secp256k1 needs roughly 2^37 Toffoli depth (cited [40], Table 2). | verified (arithmetic against S35 Table 2: 1.16·10^11 = 2^36.76) | The S35 row is for a generic 256-bit prime field (C65). | medium | [B06]. |
+| C50 | §13, p.31 | With SLH-DSA parameters and a 2^(−n) bound for all hash properties plus a generic FORS bound, about 123 bits of security. With QROM bounds whose factors reach "32" (exponent glyph lost) the loss is about 10 bits, which would need about a 138-bit hash output. | unknown | Not reproduced. Parameter scripts are unpinned (U2). | low | N10. |
+| C51 | §13.2, p.32 | Few-time requirement for FORS-type schemes: 2^(−λ) ≥ Σ_{γ=1..q_s} C(q_s,γ)·2^(−hγ)·(1−2^(−h))^(q_s−γ)·(1−(1−1/t)^γ)^k, with t = 2^a. | conditional | The formula was reconstructed from damaged glyphs. At the design limits it gives 133.7 bits (128s, 2^64), 131.4 bits (128f, 2^64) and 128.6 bits (128-24, 2^24) [B04], all ≥ 128, which supports the reading but does not prove it. | medium | UR02-3 in the report. |
+| C52 | §13.2, p.34–35 | A scheme limited to 2^3 signatures "could not be considered stateless". For 2^40 signatures, manual approval makes more than about 2^20 approvals hard to imagine before detection; software rate limiting helps in automated settings. | conditional (judgment) | Argument, not a result. | low | Oracle signatures via devices or L2 flows are not bounded by approvals. |
+| C53 | §3, p.6 | Without tweaks a brute-force guess can match any of the public-key elements. With tweaks the guess must include the tweak, so the single-try success drops to 1/|Y|. The public parameter "can help with multi-user security". | verified (reasoning read in the source) | The exact numerator in the untweaked case was lost in extraction. | medium | Basis of F12 and A6 in the report. |
+| C74 | §13.2, p.33–34 | Regular wallets typically sign once per key. Reasons to sign more than once under one key: fee-bump replacement, accidental repeated payments, a published single address, L2 protocols, a static address for auditability, proofs of control. | verified | Text read. | high | — |
+
+## S31 — NIST PQC call for proposals (capture 2026-12-03; text dated by its 2017 deadline)
+
+| ID | Location | Claim | Status | Assumptions / basis | Conf. | Open objections |
+|---|---|---|---|---|---|---|
+| C54 | §4.A.5, p.17 | Plausible MAXDEPTH values: 2^40 logical gates (about a year of presently envisioned quantum architectures), 2^64 (about a decade of classical serial gates), up to 2^96 (atomic-scale qubits with speed-of-light propagation in a millennium). | conditional | Superscripts were lost in extraction (read "240", "264", "296"). The 2^64 value is corroborated by S03 p.29 and the prose labels by the time spans. | medium | N9. Values date from 2016. |
+| C55 | §4.A.4, p.15 | Signature security is EUF-CMA; for strength estimates the attacker may be assumed to see signatures on at most 2^64 chosen messages (attacks with more may be considered); NIST "is primarily concerned with attacks that use classical (rather than quantum) queries to the signing oracle". | verified | Text read (exponent "264" read as 2^64, as in S08 C37). | high | Basis of A-QC in the report. |
+| C56 | §4.A.5, p.17–18 | NIST's estimates: AES-128 key search costs 2^170/MAXDEPTH quantum gates or 2^143 classical gates; SHA3-256 collision search 2^146 classical gates. Categories 1, 3, 5 give "substantially more quantum security than a naive analysis might suggest". | conditional | 2016 estimates; exponents reconstructed. | medium | S33 argues the multi-key case needs revision. |
+
+## S32 — Zalka, arXiv quant-ph/9711070v2
+
+| ID | Location | Claim | Status | Assumptions / basis | Conf. | Open objections |
+|---|---|---|---|---|---|---|
+| C57 | Abstract p.1; §1 p.2 | Grover's search takes about (π/4)√N steps and is optimal. Quantum search cannot be parallelized better than assigning disjoint parts of the space to independent quantum computers: S machines of T steps each search O(S·T²) elements, not O(S²·T²). | conditional | Oracle model; theorem as stated, proof not audited here. | medium | Not a statement about structured search. |
+
+## S33 — Banegas & Bernstein, ePrint 2017/789
+
+| ID | Location | Claim | Status | Assumptions / basis | Conf. | Open objections |
+|---|---|---|---|---|---|---|
+| C58 | §1.1, p.2–3 | For a plain function, a random input is a t-target preimage with probability about t/N, so s evaluations succeed with probability about s·t/N, and high probability after N/t steps. | verified (arithmetic/definitional) | Distinct target images; no per-target tweak. | high | — |
+| C59 | §1.2, p.3 | With p ≥ t small classical processors, the parallel rho method needs about N/(p·t) steps; random access to a table of t targets costs time proportional to √t on a mesh, so naive multi-target brute force is communication-limited. | conditional | Asymptotic. | medium | — |
+| C60 | §1.5 p.4; Fig. 1.4 p.5; §2 p.6 | Quantum t-target preimage search on p small processors with a 2-D mesh needs roughly √(N/(p·√t)) steps; with free communication √(N/(p·t)); in the oracle model √(N/t). Constants and logarithmic factors are suppressed (§1.6). The authors state that NIST's AES security claims need revision. | conditional | The radical signs were lost in extraction. They are reconstructed from §2 (s ≈ √(N/(p·t^(3/2))) steps of cost about √t each). | low | N9. Not a statement about SHA-256-based signatures. |
+| C61 | §1.3, p.3–4 | Bernstein ([4] in S33) concluded that no known quantum collision-finding algorithm is faster than the classical parallel rho method once communication costs are counted; the N^(1/3) algorithm of Brassard–Høyer–Tapp is not faster in that model. | conditional | Secondary report of cited work. | medium | — |
+
+## S34 — Amy et al., ePrint 2016/992
+
+| ID | Location | Claim | Status | Assumptions / basis | Conf. | Open objections |
+|---|---|---|---|---|---|---|
+| C62 | Abstract, p.1 | A SHA-256 preimage circuit for Grover is about 2^153.8 surface-code cycles deep with about 2^12.6 logical qubits, for 2^166.4 logical-qubit-cycles. For SHA3-256: about 2^146.5 cycles, 2^20 qubits, 2^166.5 in total. Both need about 2^128 queries. | conditional | Surface-code, time-area cost model of 2016. | medium | — |
+| C63 | derived [B06] | Per Grover iteration the cost is 2^26.15 surface-code cycles (S34) against 2^14.37 Toffoli depth (S03 C47), a ratio of 2^11.77 (about 3 500). | conditional (derived comparison) | Different circuits, metrics and years; **not like-for-like**. | low | Shows the spread across cost models, not an error in either. |
+
+## S35 — Roetteler, Naehrig, Svore & Lauter, arXiv 1706.06752v3
+
+| ID | Location | Claim | Status | Assumptions / basis | Conf. | Open objections |
+|---|---|---|---|---|---|---|
+| C64 | Abstract p.1; Table 2 | ECDLP over an n-bit prime field needs at most 9n + 2·⌈log2 n⌉ + 10 logical qubits and 448·n³·log2 n + 4090·n³ Toffoli gates. For n = 256: 2330 qubits, 1.26·10^11 Toffoli gates, Toffoli depth 1.16·10^11. | verified (arithmetic: qubit formula gives 2330; gate formula gives 1.287·10^11, consistent with "at most") | Logical resources only. | high | [B06]. |
+| C65 | Table 2; §1 | The 256-bit row was simulated for NIST P-256. Its use for secp256k1 rests on equal bit length, not on a secp256k1-specific analysis. | unknown | Not established for secp256k1. | medium | N13. |
+
+## S36 — NIST SP 800-230 ipd (April 2026)
+
+| ID | Location | Claim | Status | Assumptions / basis | Conf. | Open objections |
+|---|---|---|---|---|---|---|
+| C66 | Table 1, p.2 | Six SLH-DSA parameter sets for at most 2^24 signatures per key. 128-24: n=16, h=22, d=1, a=24, k=6, lg w=2, m=21, category 1, pk 32 B, sig 3 856 B. 192-24: n=24, h=21, d=1, a=25, k=9, lg w=3, m=32, category 3, pk 48 B, sig 7 752 B. 256-24: n=32, h=21, d=1, a=25, k=12, lg w=2, m=41, category 5, pk 64 B, sig 14 944 B. | verified | Signature sizes recomputed from these parameters with the FIPS 205 formula [B01]. | high | The exponent in "2^24" was read from the set names "-24". |
+| C67 | §1, p.1; §3, p.3 | "It is a strict requirement that no more than 2^24 signatures are generated using a single signing key". The assessment must cover devices sharing the key, signing speed, frequency and lifespan. If the limit cannot be guaranteed, the sets "must not be used". The document is an Initial Public Draft. | verified | Text read. It is a draft and may change. | high | Later status unknown (US02-4). Resolves part of C39: SP 800-230 now exists as S36, as a draft. |
+
+## S08 — FIPS 205 (additional locations)
+
+| ID | Location | Claim | Status | Assumptions / basis | Conf. | Open objections |
+|---|---|---|---|---|---|---|
+| C72 | §11, p.44 | "Security strength is not described by a single number, such as '128 bits of security'." Each parameter set is claimed at least as secure as a generic block cipher of a given key size under any realistic model of computation. | verified | Text read. | high | — |
+| C73 | §11, Table 2, p.43 | 128s: n=16, h=63, d=7, h'=9, a=12, k=14, lg w=4, m=30, pk 32 B, sig 7 856 B. 128f: n=16, h=66, d=22, h'=3, a=6, k=33, lg w=4, m=34, sig 17 088 B. Sizes of 128s, 128f, 192s and 256f were recomputed. | verified | Extends C36. Recomputation: [B01]. | high | — |
+
+## Derived values from R02 (conditional on the rows they use)
+
+| ID | Location | Claim | Status | Assumptions / basis | Conf. | Open objections |
+|---|---|---|---|---|---|---|
+| C68 | [B04], R02 §3.3 | With the C51 formula: the 128-24 set gives 128.6 bits at 2^24 signatures per key, 95.9 bits at 2^30 (a loss of 32.7 bits for 6 extra bits of signatures) and 36.1 bits at 2^40 (mean-field value). The λ = 128 threshold is 2^24.14. 128s gives 133.7 bits and 128f 131.4 bits at 2^64. | conditional (derived) | C51 reading; generic estimate of a conjectured property (C41). | medium | Not a proof; the best attack may differ. |
+| C69 | [B05], R02 §4 | The linear proof term of C40–C42 is vacuous at Q* = 2^(n/2)/(12(w+2)) total quantum queries: 2^56.25 (n=128, w=16), 2^57.83 (n=128, w=4), 2^88.25 (n=192, w=16), 2^120.25 (n=256, w=16). Against generic Grover search, (π/4)·2^(n/2), the gap is 5.8–7.4 bits with no depth cap, and up to 21.4 bits at a 2^64 cap for n=128. The Q* values are of the same magnitude as S07's "2^58.0–2^59.2" (C32). | conditional (derived) | Θ-constants set to 1 except the stated 12. Ci from C47. | medium | N10: S03 states about 10 bits for a similar loss. |
+| C70 | [B07-A], R02 §3.3 | A hybrid reduction from K keys to the single-key theorem multiplies the bound by K (log2 K bits). No pinned source gives a tighter multi-key bound. | unknown (derived argument, no source) | Standard union/hybrid argument. | low | N12. |
+| C71 | [B03], R02 §3.2 | Machines needed for a single-target preimage at per-machine Toffoli depth cap D: n=128: 2^76.1 (D=2^40), 2^28.1 (D=2^64), 1 (D=2^96). n=256: 2^204.1, 2^156.1, 2^92.1. Without per-target tweaks, T targets lower the quantum exponent by log2(T)/2 (oracle model) to log2(T)/4 (mesh model). | conditional (derived) | Exponent-only for T>1 (C60). Ci from C47. | low–medium | Parameter grids, not forecasts. |
+| C75 | [B06], R02 §4.1 | At a logical Toffoli-depth rate r, one 256-bit key takes 1.16·10^11 / r seconds (3.22 h at r = 10^7/s). A 600 s window needs r ≥ 1.93·10^8/s, a one-hour window r ≥ 3.2·10^7/s. | conditional (derived) | r is a free parameter, not a forecast. Logical depth only. C65 applies. | low | N13. |
+
+## R02 negative results and inconsistencies retained
+
+- **N9** The text extraction of S30 Table 1, S31 (MAXDEPTH values), S33 Fig. 1.4 and S36 lost superscripts or radical signs. The affected values were reconstructed from context and cross-checked arithmetically (R02 §8). A human must compare them with the PDFs.
+- **N10** S03 p.31 states a QROM proof loss of about 10 bits (about 138-bit output). The constant of the linear term computed from S30 is 12·(w+2) = 216 = 2^7.75 bits for w=16. The two are not reconciled (C50, C69).
+- **N11** S30 Lemma 3 and Table 1 give an SM-UD bound that, as extracted, does not depend on the number of targets p. How multi-target gain is accounted for was not verified (C42).
+- **N12** No pinned source gives a multi-key (many-user) EUF-CMA bound for any hash-based scheme. The factor K in C70 is a derived hybrid, not a source result.
+- **N13** No source pinned here gives Shor resources for secp256k1 specifically, or any estimate after 2017 (S35). The S34 and S03 cost models differ by about 2^11.8 for one Grover iteration (C63).
+- **N14** SP 800-230 was unpinned in R01 (C39, U7). It is now S36, an Initial Public Draft. Its later status is unknown.
+- **N15** Not covered by any pinned source: classical multi-target ECDLP gain over K keys, batching of Shor over K keys, collision attacks on adversary-chosen scripts (R02 UR02-4 to UR02-6).
+
+## R02 open questions
+
+- Is there a many-key EUF-CMA proof for SPHINCS+-like schemes with loss below K (C70)?
+- How exactly does S30's SM-UD bound account for the number of targets (C42, N11)?
+- What is the source of S03's "about 10 bits" (C50, N10)?
+- Is there a depth-aware quantum proof (depth D, p machines) for the hash properties, so that a depth cap could enter the proof side as it enters the attack side?
+- Does any current estimate change the Shor resource figures of S35 (C64, N13)?
