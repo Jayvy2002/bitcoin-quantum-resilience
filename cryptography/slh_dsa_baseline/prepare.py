@@ -44,9 +44,10 @@ def fetch(name, url, limit, digest):
         contents = response.read(limit + 1)
     if len(contents) > limit or hashlib.sha256(contents).hexdigest() != digest:
         raise ValueError(f"unexpected size or SHA-256 for {name}")
-    partial = dest.with_suffix(".part")
-    partial.write_bytes(contents)
-    partial.replace(dest)
+    with TemporaryDirectory(dir=WORK, prefix=".fetch-") as directory:
+        staged = Path(directory) / name
+        staged.write_bytes(contents)
+        staged.replace(dest)
     print(f"{digest}  {dest}")
 
 
@@ -67,14 +68,18 @@ def build(jobs):
         command = ["cc", "-std=c99", "-O3", "-fPIC", "-shared", *sources, "-o", "libslhdsa.so"]
         print(" ".join(command), flush=True)
         subprocess.run(command, cwd=reference, check=True, timeout=60)
-        shutil.copyfile(reference / "libslhdsa.so", WORK / "libslhdsa.so")
         openssl = work / f"openssl-{OPENSSL}"
         with (WORK / "openssl-build.log").open("wb") as log:
             subprocess.run(["./Configure", "no-tests"], cwd=openssl, stdout=log,
                            stderr=subprocess.STDOUT, check=True, timeout=90)
             subprocess.run(["make", f"-j{jobs}", "build_libs"], cwd=openssl, stdout=log,
                            stderr=subprocess.STDOUT, check=True, timeout=480)
-        shutil.copyfile(openssl / "libcrypto.so.3", WORK / "libcrypto.so.3")
+        with TemporaryDirectory(dir=WORK, prefix=".build-") as staging:
+            libraries = (reference / "libslhdsa.so", openssl / "libcrypto.so.3")
+            for library in libraries:
+                shutil.copyfile(library, Path(staging) / library.name)
+            for library in libraries:
+                (Path(staging) / library.name).replace(WORK / library.name)
         print("Built libslhdsa.so and libcrypto.so.3")
 
 
