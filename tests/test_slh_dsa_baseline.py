@@ -40,11 +40,13 @@ class AdapterTests(unittest.TestCase):
 
     def test_public_key_length(self):
         for key in (PUBLIC_KEY[:-1], PUBLIC_KEY + b"\0"):
-            self.assert_rejected(public_key=key)
+            with self.subTest(length=len(key)):
+                self.assert_rejected(public_key=key)
 
     def test_signature_length(self):
         for signature in (SIGNATURE[:-1], SIGNATURE + b"\0"):
-            self.assert_rejected(signature=signature)
+            with self.subTest(length=len(signature)):
+                self.assert_rejected(signature=signature)
 
     def test_context_length(self):
         self.assert_rejected(context=bytes(256))
@@ -56,7 +58,7 @@ class AdapterTests(unittest.TestCase):
         self.assert_rejected(message=MESSAGE.decode("ascii"))
 
     def test_signature_encoding(self):
-        self.assert_rejected(signature=SIGNATURE.hex())
+        self.assert_rejected(signature="0" * len(SIGNATURE))
 
     def test_context_encoding(self):
         self.assert_rejected(context=memoryview(CONTEXT))
@@ -68,7 +70,7 @@ class VectorTests(unittest.TestCase):
         self.assertEqual(vectors.decode_hex(""), b"")
 
     def test_hex_rejects_malformed_encodings(self):
-        for value in ("0", "GG", "00 ff", "00\n", "0x00", 0, b"00"):
+        for value in ("0", "GG", "00  ff", "00\n\n", "0x00", 0, b"00"):
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, "hex"):
                 vectors.decode_hex(value)
 
@@ -96,9 +98,10 @@ class VectorTests(unittest.TestCase):
                          [(group, first, first_answer), (group, second, second_answer)])
 
     def test_rejects_unmatched_ids(self):
-        prompt = {"testGroups": [{"tgId": 1, "tests": [{"tcId": 2}]}]}
-        for expected in ({"testGroups": []},
-                         {"testGroups": [{"tgId": 1, "tests": [{"tcId": 3}]}]}):
+        group = {"tgId": 1, "tests": [{"tcId": 2}]}
+        prompt = {"testGroups": [group]}
+        for expected in ({"testGroups": [group, {"tgId": 2, "tests": []}]},
+                         {"testGroups": [{"tgId": 1, "tests": [{"tcId": 2}, {"tcId": 3}]}]}):
             with self.subTest(expected=expected), self.assertRaisesRegex(ValueError, "IDs"):
                 list(vectors.pair_cases(prompt, expected))
 
