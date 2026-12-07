@@ -5,7 +5,7 @@ import sys
 
 root = Path(__file__).resolve().parents[1]
 required = ["README.md", "LICENSE", "SECURITY.md", "CONTRIBUTING.md", "AGENTS.md",
-            "docs/CHARTER.md", "docs/THREAT_MODEL.md", "docs/ROADMAP.md",
+            "docs/CHARTER.md", "docs/THREAT_MODEL.md", "docs/ROADMAP.md", "docs/GETTING-STARTED.md",
             "research/SOURCES.md", "research/CANDIDATES.md", "research/DEPENDENCIES.md",
             "protocol/README.md", "migration/README.md", "wallet/README.md", "formal/README.md",
             "security/README.md", "benchmarks/README.md", "experiments/README.md",

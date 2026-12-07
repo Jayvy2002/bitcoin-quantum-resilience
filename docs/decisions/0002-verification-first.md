@@ -1,6 +1,6 @@
 # ADR 0002 — Verification-first, no trusted authorities, self-custody as a design criterion
 
-Status: accepted, 2026-12-06. Decided by Jayvy (maintainer); recorded at the maintainer's request. It does not choose a primitive, a security level, or a migration policy, and it does not change consensus or mainnet rules.
+Status: accepted, 2026-12-06. Project decision. It does not choose a primitive, a security level, or a migration policy, and it does not change consensus or mainnet rules.
 
 ## Context
 
@@ -30,4 +30,4 @@ Existing rigor is unchanged: pinned sources, classified claims, fail-first tests
 
 ## Revisit
 
-After independent expert review, after R08, or if a cited source is shown to be misquoted. The maintainer may amend or supersede this record.
+After independent expert review, after R08, or if a cited source is shown to be misquoted. The maintainers may amend or supersede this record.
