@@ -6,12 +6,13 @@
 | Author model | claude-sonnet-5-5 (AI research agent, one session) |
 | Date | 2026-12-06 |
 | Revision | Fix round 1 (2026-12-06), corrector claude-sonnet-5-5, answering the eight P2 findings of the independent review of `4939da6` (PR #19, review comment 7467091405). Changes: threshold values are now tagged **illustrative** (§0, §4); classical hash evaluations are counted in the proof-side budget (F5, B08); F3 is rewritten for adaptive key selection (B09); the B03 mesh rows are recomputed in the domain of S33 §2 (processors P ≥ T); the cross-unit machine multiplier of §5 is removed; RC04 and its worked example follow S36 §3; RC11 is restricted to paths that expose an EC key; two S03 transcriptions are corrected (§13.2 inequality direction, "factors up to 32"). |
+| Revision | Fix round 2 (2026-12-07), corrector claude-sonnet-5-5, answering the two remaining P2 findings of the independent review of `3a7315a` (PR #19, review comment 7467505935). Changes: p·D/Ci is now a count of Grover **iterations**, converted to queries to the function (two per iteration) before it is added to Q_c (F5, B08, and the same unit in B05 and §4); F3 separates the success probability **with the observed indices fixed** from its averages (B09), and its quantum heuristic uses (2I+1)² instead of (I+1)²; neutral wording; new §6.2 on the criteria of ADR 0002. |
 | Status | **Draft. Not independently reviewed.** The acceptance criterion "reviewed concrete security-budget report" is **not met** until an independent reviewer (other provider, other model family) and a human expert have checked it. No row of this report counts as reviewed under the [security gates](../security/README.md). |
 | What this is not | Not a choice of security level (OPEN), not a choice of primitive, not a Q-day or hardware forecast, not a consensus or wallet recommendation, not a statement that any candidate is secure. |
 
 ## 0. Objective, constraints, conventions
 
-**Objective.** Define the classical and quantum adversary models, the signing and hash-query budgets, the users, targets and time horizon; express budgets as explicit functions of users, keys, signatures per key, messages, time and hash queries; separate proof bounds from attacks; list assumptions, uncertainties and reject criteria. **Artifact:** this file, plus new sources S30–S36 in [SOURCES.md](../research/SOURCES.md) and new claims C40–C79 in [CLAIMS.md](../research/CLAIMS.md). **Constraints:** [AGENTS.md](../AGENTS.md); regtest-only, synthetic parameters only, no live chain or wallet data, no new cryptography, no consensus change. Sources S01–S08 are cited by ID and claim number and were **not** re-audited (R01 limits U1–U8 still apply). The pinned S03 and S08 PDFs were re-downloaded from their R01 archive URLs only to read further passages; their SHA-256 values equal the R01 records (`3c58f81a…`, `8ef34228…`). In fix round 1 the S03, S30, S33 and S36 PDFs were downloaded again from their pinned archive URLs (SHA-256 equal to the records in SOURCES.md: `3c58f81a…`, `80dcd11e…`, `7a1e6d8c…`, `62d092f7…`), and the passages named in the review (S03 pp. 31–32, S30 Thm 3 and Table 1, S33 §2 p. 6, S36 §3) were read on rendered page images.
+**Objective.** Define the classical and quantum adversary models, the signing and hash-query budgets, the users, targets and time horizon; express budgets as explicit functions of users, keys, signatures per key, messages, time and hash queries; separate proof bounds from attacks; list assumptions, uncertainties and reject criteria. **Artifact:** this file, plus new sources S30–S36 in [SOURCES.md](../research/SOURCES.md) and new claims C40–C84 in [CLAIMS.md](../research/CLAIMS.md). **Constraints:** [AGENTS.md](../AGENTS.md); regtest-only, synthetic parameters only, no live chain or wallet data, no new cryptography, no consensus change. Sources S01–S08 are cited by ID and claim number and were **not** re-audited (R01 limits U1–U8 still apply). The pinned S03 and S08 PDFs were re-downloaded from their R01 archive URLs only to read further passages; their SHA-256 values equal the R01 records (`3c58f81a…`, `8ef34228…`). In fix round 1 the S03, S30, S33 and S36 PDFs were downloaded again from their pinned archive URLs (SHA-256 equal to the records in SOURCES.md: `3c58f81a…`, `80dcd11e…`, `7a1e6d8c…`, `62d092f7…`), and the passages named in the review (S03 pp. 31–32, S30 Thm 3 and Table 1, S33 §2 p. 6, S36 §3) were read on rendered page images.
 
 **Evidence tags used in every number below.**
 
@@ -30,7 +31,7 @@
 
 ## 1. Review of `docs/THREAT_MODEL.md` (v0.1): gaps and proposed corrections
 
-This section lists findings and proposed corrections. It does **not** rewrite the threat model; that is a follow-up change for maintainers.
+This section lists findings and proposed corrections. It does **not** rewrite the threat model; that is a follow-up change for the maintainers.
 
 **Keep as is.** (a) Target security level is explicitly OPEN. (b) Hash assumptions are listed separately. (c) The non-assumptions (no Q-day date, Grover's ideal cost is not an engineering estimate). (d) The evidence rule and the ban on scanning real wallets. (e) "Distinguish a proof bound from a known attack."
 
@@ -45,7 +46,7 @@ This section lists findings and proposed corrections. It does **not** rewrite th
 | F07 | T6 vs budget | A per-key signature limit s_max is a **safety assumption enforced by wallet policy**, not by cryptography, for few-time stateless schemes. The model does not link T6 to s_max. S36 §3 says the 2^24-limit sets "must not be used" if the limit cannot be guaranteed [C67]. S03 lists six legitimate reasons to sign more than once per key (fee bump, address reuse, published address, L2, static address, proof of control) [C74]. | S36 p.3; S03 p.33–34 | Make s_max an explicit tracked parameter with a named enforcement mechanism. Reject sets where the policy maximum exceeds the set's own design limit (2^24 for the S36 sets, 2^64 for the FIPS 205 sets) or the table in [B04] (RC04). |
 | F08 | EUF-CMA vs state | The EUF-CMA game assumes the signer runs the algorithm correctly. State reuse by a stateful scheme (rollback, clone, concurrent signers) is outside the game, yet breaks security [C18, C24]. | S04 "Drawbacks" | Add an explicit state-fault game or declare it out of model and route it to R07 with a blocking gate (RC05). |
 | F09 | "short and long exposure" | Used in T2, never defined. The short-exposure window ω is a random variable set by fees and congestion. The 600 s in [C05] is the nominal block interval, not a bound. A fixed window also hides RBF replacement (T6). | S02 Phase table [C05]; S01 [C01] | Define LE and SE by what is public and from when, and only for authorization paths that Shor can attack (§2.5). Carry ω as a distribution or a worst-case value, never as 600 s. |
-| F10 | Time horizon | There is no horizon Y, no harvest model, and no representation of adversary growth. Observed signatures are public and only grow (`s_i` is monotone), and offline attacks can start at the first observation (harvest-now, forge-later). | S03 p.33 [C11] | Add Y and adversary **budget classes** instead of dates (§2.6): "class X is assumed unreachable during Y" is a maintainer-owned assumption, and bounds are reported for every class. |
+| F10 | Time horizon | There is no horizon Y, no harvest model, and no representation of adversary growth. Observed signatures are public and only grow (`s_i` is monotone), and offline attacks can start at the first observation (harvest-now, forge-later). | S03 p.33 [C11] | Add Y and adversary **budget classes** instead of dates (§2.6): "class X is assumed unreachable during Y" is an assumption that the maintainers set, and bounds are reported for every class. |
 | F11 | Hash assumption list | The list (preimage, second preimage, collision, PRF, domain separation, random oracle) omits the properties used in the SPHINCS+ proof: SM-TCR, SM-DSPR, SM-PRE, SM-UD, ITSR and PRF **per tweakable hash**, and the quantum-oracle (QROM) vs classical-oracle distinction. Three of them are conjectured or conditional in the source. | S30 Table 1, Thm 3 [C40, C41] | Require a per-scheme property table with status (proven, conjectured) and the oracle model for each row (RC08). |
 | F12 | Multi-target | The model does not say that multi-target gain is removed only by key-specific public parameters and distinct position tweaks (S30 games allow one query per tweak). Output commitments are multi-target by construction (T = number of outputs). | S30 App. C p.30 [C44]; S03 p.6 [C53]; S33 [C58, C60] | Require every hash call inside a signature to carry a per-key public parameter and a position tweak. If not, budget with T (RC09). Commitments use T explicitly. |
 | F13 | "Target security level OPEN" vs S03 | S03 argues level 1 is sufficient [C13], using the 2^28-machine figure at a 2^64 depth cap [C48]. That argument depends on the depth cap, which the model leaves open. The model should say S03's argument is an input to evaluate, not an adopted premise. | [B03]: n = 128 needs p = 1 at D = 2^96 | State that no depth cap is adopted; carry the three S31 caps as classes. |
@@ -68,7 +69,9 @@ This section lists findings and proposed corrections. It does **not** rewrite th
 | D, p, W, R | per-machine quantum depth cap (Toffoli depth); machines; logical qubits per machine; classical memory | gates; count; qubits; bits |
 | Ci | Toffoli depth of one Grover iteration against SHA-256 = 21 242 = 2^14.375 [S03 §12.2, B02] | gates |
 | I = D / Ci | Grover iterations one machine can run under the cap | iterations |
-| Q_q = p·I | quantum oracle queries made by p machines under the cap | queries |
+| J_q = p·I | Grover iterations run by p machines under the cap | iterations |
+| c_H = 2 | queries to the function per Grover iteration: one marking-oracle call, built from two reversible hash evaluations [S03 §12.1–12.2, C80; A11] | queries per iteration |
+| Q_q = c_H·J_q | quantum queries to the function made by those machines | queries |
 | Q_tot = Q_q + Q_c | total query budget used on the proof side (F4, F5, RC03, RC06): each classical evaluation counts as one query | queries |
 | r | logical Toffoli-depth rate of one machine (free parameter, **not** a forecast) | gates/s |
 | ω, Y | exposure window of a revealed key; horizon | s; years |
@@ -117,9 +120,9 @@ All functions use the symbols of §2.1. "Success" means success probability of t
 |---|---|---|---|
 | F1 | Classical preimage of any of T targets **without** per-target tweak: success ≈ Q_c·T/2^n, so Q_c ≈ 2^(n−1)/T for success ½. **With** a per-target public parameter and distinct tweak each query tests one target: success ≈ Q_c/2^n. | KA (generic) / D for the tweaked case | S33 p.2–3 [C58]; S30 games allow one query per tweak [C44]; S03 p.6 [C53] |
 | F2 | Quantum preimage, T targets, p machines. Oracle/free-communication model: I ≈ (π/4)·√(2^n/(p·T)) iterations per machine. Mesh model with realistic communication (S33 §2 p.6): each instance uses T small processors and P/T instances run in parallel on P small processors, so the model needs **P ≥ T**; steps ≈ √(2^n/(P·√T)) for P ≥ T, **exponents only**, constants suppressed. A mesh entry with P < T is outside the construction. Depth = I·Ci ≤ D, hence p_req = (π/4)²·2^n/(T·I²) (oracle model) when I < (π/4)·√(2^n/T). The mesh depth-cap rows additionally assume AS-mesh (one S33 step = one Grover iteration of depth Ci; not established, UR02-10). | KA (generic) | S03 §12.1 p.28; S32 [C57]; S33 §1.5, Fig. 1.4, §2 [C60, C78] |
-| F3 | Few-time (subset-resilience) term. For one key whose signatures use hypertree leaf ℓ γ_ℓ times, the success of one fresh-message trial is ε_key = 2^(−h)·Σ_ℓ (1−(1−1/t)^(γ_ℓ))^k (t = 2^a). Averaged over signer randomness for a key with s signatures this is the S03 formula ε_F(s) = Σ_{γ=1..s} C(s,γ)·2^(−hγ)·(1−2^(−h))^(s−γ)·(1−(1−1/t)^γ)^k. **Multi-key, adaptive:** the adversary reads the public signatures and then chooses the key with the best observed pattern, so a trial succeeds with max_i ε_key,i, not with ε_F(s_max); s_max maximises a signature count, not the FORS coverage that is visible. A conservative bound is E[max_i ε_key,i] ≤ Σ_i ε_F(s_i) ≤ K·ε_F(s_max) [D]. Classical grinding: success ≤ min(1, Q_c·K·ε_F(s_max)) in expectation over the signatures; with the observations fixed, ≤ min(1, Q_c·max_i ε_key,i). Quantum (heuristic, Grover on a trial of success ε): ≲ p·(I+1)²·max_i ε_key,i. For K = 1 these reduce to the single-key expressions. Counter-example to the s_max-only version: [B09]. | KA (generic; property conjectured) for ε_F; D for the multi-key factor | S03 §13.2 p.32 [C51, C77]; S30 Table 1, ITSR "conjectured" [C41, C45] |
+| F3 | Few-time (subset-resilience) term. Model: a fresh message hash picks a hypertree leaf uniformly among 2^h and, in each of the k FORS trees, an index uniformly among t = 2^a; it can be used for a forgery if the indices already revealed at that leaf contain all k choices. **With the observed signatures fixed**, let m_{ℓ,j} be the number of **distinct** indices revealed in tree j at leaf ℓ: one trial against that key succeeds with ε_key = 2^(−h)·Σ_ℓ Π_{j=1..k} (m_{ℓ,j}/t) [D, C81]. **Averages** (not conditional probabilities given the observed indices): over the revealed indices, with γ_ℓ signatures at leaf ℓ, E[ε_key] = 2^(−h)·Σ_ℓ (1−(1−1/t)^(γ_ℓ))^k; over the leaves as well, for a key with s signatures, E[ε_key] is the S03 formula ε_F(s) = Σ_{γ=1..s} C(s,γ)·2^(−hγ)·(1−2^(−h))^(s−γ)·(1−(1−1/t)^γ)^k. An observed pattern can lie above or below these averages [B09]. **Multi-key, adaptive:** the adversary reads the public signatures and then chooses the key with the best observed pattern, so a trial succeeds with max_i ε_key,i, not with ε_F(s_max). In expectation over signer randomness, for fixed signature counts s_i: E[max_i ε_key,i] ≤ Σ_i ε_F(s_i) ≤ K·ε_F(s_max) [D]. **Classical grinding:** with the observations fixed, success ≤ min(1, Q_c·max_i ε_key,i); in expectation over the signatures, ≤ min(1, Q_c·K·ε_F(s_max)). **Quantum grinding** (Grover strategy, heuristic: not an upper bound over all quantum adversaries): after I iterations one machine succeeds with sin²((2I+1)·arcsin√ε) ≤ (2I+1)²·ε on a trial of success ε, so p machines reach ≲ p·(2I+1)²·ε, with ε = max_i ε_key,i (observations fixed) or K·ε_F(s_max) (in expectation). For K = 1 these are the single-key expressions. Counter-examples to the s_max-only and average-as-conditional forms: [B09]. | KA (generic; property conjectured) for ε_F; D for ε_key and the multi-key factor | S03 §13.2 p.32 [C51, C77, C81]; S30 Table 1, ITSR "conjectured" [C41, C45] |
 | F4 | Proof side, **illustrative only (ILL)**. S30 Table 1 gives Θ-forms: PRF and SM-UD Θ(12q/2^(n/2)), SM-TCR, SM-DSPR and SM-PRE Θ((q+1)²/2^n), ITSR Θ((q+1)²·X) [C41]. Summing the terms of Thm 3 with every Θ constant set to 1, except the printed 12, and with the same total query count in every game gives ILL(Q) = 12·(w+2)·Q/2^(n/2) + 9·(Q+1)²/2^n + (Q+1)²·ε_F(s) (the linear part: PRF×2 and w×SM-UD; the quadratic part: 7 SM-TCR, 1 SM-PRE and 1 SM-DSPR). This is **not a proof bound**: the Θ constants are not given, the games of Thm 3 have different query budgets (q1…q8) and different adversaries, and S30 counts the classical challenge-oracle queries p separately from the quantum queries q. A concrete bound needs a derivation with constants, assumptions and a query budget per game (UR02-3). With a hybrid over K keys the illustrative value is K·ILL(Q) [D]. | ILL (single key); D (factor K) | S30 Thm 3 p.20, Table 1 p.22 [C40–C42]; hybrid argument [D] |
-| F5 | Total query budget for the proof side: Q_tot = Q_q + Q_c, with Q_q = p·D/Ci (depth-limited quantum oracle queries) and Q_c the classical hash evaluations of A-QC. Each classical evaluation is counted as one query, because a quantum adversary simulates one classical evaluation with one oracle query [D, conservative]. A mixed bound that separates classical and quantum calls could be tighter and is open (UR02-9). Table 1's p (classical queries to the challenge oracle) is a different quantity and is not Q_c. The proof side is expressed in total queries and cannot use the depth cap; the depth cap only limits Q_q. Numbers: [B08]. | accounting rule: D (conservative) | S30 Table 1 caption [C41]; S03 §12.3 [C76] |
+| F5 | Total query budget for the proof side, in **queries to the function** (the unit of q in S30 Table 1): Q_tot = Q_q + Q_c. p·D/Ci is a count of Grover **iterations** J_q, not of queries to the function. S03 §12.1 counts one call to the marking oracle per iteration, and §12.2 prices the iteration as 2·cost(SHA-256) plus two multi-controlled NOTs, that is, two reversible SHA-256 evaluations per marking-oracle call [C80]. Hence Q_q = c_H·J_q = 2·p·D/Ci, under assumption A11. Q_c is the number of classical hash evaluations of A-QC. Each is counted as one query, because a quantum adversary simulates one classical evaluation with one oracle query [D, conservative]. A mixed bound that separates classical and quantum calls could be tighter and is open (UR02-9). Table 1's p (classical queries to the challenge oracle) is a different quantity and is not Q_c. The proof side is expressed in total queries and cannot use the depth cap; the depth cap only limits Q_q. Numbers: [B08]. | accounting rule: D | S30 Table 1 caption [C41]; S03 §12.1–12.2 [C80]; [C76] |
 | F6 | Shor on one exposed EC key (LE or SE class only, §2.5): time = depth/r with depth = 1.16·10^11 Toffoli depth, 2330 logical qubits (n = 256). Needed rate to fit a window ω: r ≥ depth/ω. K keys on p machines: time = K·depth/(p·r). | KA (resource estimate) | S35 Table 2 [C64, C65]; S03 p.28 [C49] |
 | F7 | Signing-oracle throughput: s_attainable = ρ·N_dev·T_acc, with T_acc in seconds (ρ = signatures per second per device). Reference rate: 2^40 signatures in about 55 years on one core ⇒ ρ ≈ 633/s. | KA | S03 p.35 [C10] |
 | F8 | Observed (on-chain) signatures: S_chain ≤ 2^35 per 200 years at 3 KB per signature without a block-size change. | conditional | S03 p.33 [C11] |
@@ -378,11 +381,11 @@ E) access time in seconds: T_acc = f_acc*Y*31557600 s (Y years of 365.25 days, f
   Y=10 yr f_acc=0.01 : T_acc = 3.156e+06 s -> s_att = 2^30.90 (2^24 = 2.65e+04 s of access, 2^30 = 1.69e+06 s)
 ```
 
-*Reading.* (A) An illustrative hybrid reduction to a single-key value multiplies it by K, so at K = 2^25 the Θ = 1 crossing point for n = 128, w = 16 moves from Q = 2^56.25 to 2^31.25 total queries [D, ILL]. This is not a proof bound. No pinned source gives a multi-key proof (N12). (B) The 55-year figure is S03's [C10]; the shorter times for 2^24 and 2^30 use the same rate on a different parameter set and are **indicative only**. They show that an attacker with a signing oracle needs hours to months, not centuries, to exhaust a 2^24–2^30 budget on one core. That is why the limit must be enforced by policy (F07, RC04). (C) The on-chain figure bounds **observed** signatures only; it does not bound oracle signatures. (E) The access time is expressed in seconds, T_acc = f_acc·Y·31 557 600 s. The product ρ·Y of the first version mixed signatures per second with years. With ρ = 633.5/s, one core with access during 1 % of one year reaches 2^27.57 signatures, and 2^24 signatures need 7.4 hours of access. f_acc is a parameter chosen by the maintainer's threat class, not estimated here.
+*Reading.* (A) An illustrative hybrid reduction to a single-key value multiplies it by K, so at K = 2^25 the Θ = 1 crossing point for n = 128, w = 16 moves from Q = 2^56.25 to 2^31.25 total queries [D, ILL]. This is not a proof bound. No pinned source gives a multi-key proof (N12). (B) The 55-year figure is S03's [C10]; the shorter times for 2^24 and 2^30 use the same rate on a different parameter set and are **indicative only**. They show that an attacker with a signing oracle needs hours to months, not centuries, to exhaust a 2^24–2^30 budget on one core. That is why the limit must be enforced by policy (F07, RC04). (C) The on-chain figure bounds **observed** signatures only; it does not bound oracle signatures. (E) The access time is expressed in seconds, T_acc = f_acc·Y·31 557 600 s. The product ρ·Y of the first version mixed signatures per second with years. With ρ = 633.5/s, one core with access during 1 % of one year reaches 2^27.57 signatures, and 2^24 signatures need 7.4 hours of access. f_acc is a parameter of the threat class that the maintainers adopt, not estimated here.
 
 ### 3.4 Total query budget on the proof side (F5) — [B08]
 
-A-QC receives Q_c classical hash evaluations as well as the quantum queries p·D/Ci. [B08] counts both in one budget Q_tot = Q_q + Q_c (F5, A9) and compares it with the illustrative crossing point Q*_ill of [B05] (n = 128, w = 16: 2^56.25), divided by K for K keys ([B07-A]). The values of p, D, Q_c and K are grid parameters, not estimates. Every verdict in the output is ILL.
+A-QC receives Q_c classical hash evaluations as well as quantum queries. Its depth-capped machines run J_q = p·D/Ci Grover iterations, which are Q_q = 2·J_q queries to the function (F5, A11). [B08] counts both kinds in one budget Q_tot = Q_q + Q_c (F5, A9) and compares it with the illustrative crossing point Q*_ill of [B05] (n = 128, w = 16: 2^56.25), divided by K for K keys ([B07-A]). The values of p, D, Q_c and K are grid parameters, not estimates. Every verdict in the output is ILL.
 
 **Command [B08]**
 
@@ -390,45 +393,51 @@ A-QC receives Q_c classical hash evaluations as well as the quantum queries p·D
 python3 -c '
 import math
 L=math.log2
-Ci=21242
+Ci=21242; cH=2
 qs=64-L(12*18)
-print("Q_tot = Q_q + Q_c. Q_q = p*D/Ci quantum oracle queries (F5); Q_c = classical hash evaluations, each counted as one query (one oracle query simulates one classical evaluation; conservative, UR02-9).")
+print("J = p*D/Ci counts Grover iterations (p machines, D/Ci each). Q_q = cH*J counts quantum queries to the function, cH=2: one marking-oracle call per iteration = 2 reversible hash evaluations (S03 s12.1-12.2, C80; assumption A11).")
+print("Q_tot = Q_q + Q_c; Q_c = classical hash evaluations, each counted as one query (one oracle query simulates one classical evaluation; conservative, UR02-9).")
 print("illustrative crossing point, Theta=1, n=128, w=16 (B05): log2 Q* = %.2f; with K keys log2 Q*_K = log2 Q* - log2 K (B07-A)"%qs)
-print("  log2 p | log2 D | log2 Q_q | log2 Q_c | log2 Q_tot | Q_tot>=Q*_K at log2 K = 0 / 20 / 30 | Q_q alone >= Q*_K at log2 K = 0 / 20 / 30")
+print("  log2 p | log2 D | log2 J | log2 Q_q | log2 Q_c | log2 Q_tot | Q_tot>=Q*_K at log2 K = 0 / 20 / 30 | Q_q alone >= Q*_K at log2 K = 0 / 20 / 30")
 for lp,e in ((0,40),(0,64),(28.05,64)):
-    Qq=2**lp*2**e/Ci
+    J=2**lp*2**e/Ci
+    Qq=cH*J
     for lqc in (None,56,64):
         Qc=0 if lqc is None else 2**lqc
         Qt=Qq+Qc
         lq="-" if lqc is None else lqc
         f1=" / ".join("yes" if L(Qt)>=qs-lk else "no " for lk in (0,20,30))
         f2=" / ".join("yes" if L(Qq)>=qs-lk else "no " for lk in (0,20,30))
-        print(f"  {lp:6.2f} | {e:6d} | {L(Qq):8.2f} | {lq:>8} | {L(Qt):10.2f} | {f1:^35} | {f2}".rstrip())
+        print(f"  {lp:6.2f} | {e:6d} | {L(J):6.2f} | {L(Qq):8.2f} | {lq:>8} | {L(Qt):10.2f} | {f1:^35} | {f2}".rstrip())
+J1=2**40/Ci
+print("first row at K=2^30: log2 J = %.3f (iterations) < log2 Q*_K = %.3f <= log2 Q_q = %.3f (queries to the function)"%(L(J1),qs-30,L(cH*J1)))
 '
 ```
 
 **Raw output**
 
 ```text
-Q_tot = Q_q + Q_c. Q_q = p*D/Ci quantum oracle queries (F5); Q_c = classical hash evaluations, each counted as one query (one oracle query simulates one classical evaluation; conservative, UR02-9).
+J = p*D/Ci counts Grover iterations (p machines, D/Ci each). Q_q = cH*J counts quantum queries to the function, cH=2: one marking-oracle call per iteration = 2 reversible hash evaluations (S03 s12.1-12.2, C80; assumption A11).
+Q_tot = Q_q + Q_c; Q_c = classical hash evaluations, each counted as one query (one oracle query simulates one classical evaluation; conservative, UR02-9).
 illustrative crossing point, Theta=1, n=128, w=16 (B05): log2 Q* = 56.25; with K keys log2 Q*_K = log2 Q* - log2 K (B07-A)
-  log2 p | log2 D | log2 Q_q | log2 Q_c | log2 Q_tot | Q_tot>=Q*_K at log2 K = 0 / 20 / 30 | Q_q alone >= Q*_K at log2 K = 0 / 20 / 30
-    0.00 |     40 |    25.63 |        - |      25.63 |           no  / no  / no            | no  / no  / no
-    0.00 |     40 |    25.63 |       56 |      56.00 |           no  / yes / yes           | no  / no  / no
-    0.00 |     40 |    25.63 |       64 |      64.00 |           yes / yes / yes           | no  / no  / no
-    0.00 |     64 |    49.63 |        - |      49.63 |           no  / yes / yes           | no  / yes / yes
-    0.00 |     64 |    49.63 |       56 |      56.02 |           no  / yes / yes           | no  / yes / yes
-    0.00 |     64 |    49.63 |       64 |      64.00 |           yes / yes / yes           | no  / yes / yes
-   28.05 |     64 |    77.68 |        - |      77.68 |           yes / yes / yes           | yes / yes / yes
-   28.05 |     64 |    77.68 |       56 |      77.68 |           yes / yes / yes           | yes / yes / yes
-   28.05 |     64 |    77.68 |       64 |      77.68 |           yes / yes / yes           | yes / yes / yes
+  log2 p | log2 D | log2 J | log2 Q_q | log2 Q_c | log2 Q_tot | Q_tot>=Q*_K at log2 K = 0 / 20 / 30 | Q_q alone >= Q*_K at log2 K = 0 / 20 / 30
+    0.00 |     40 |  25.63 |    26.63 |        - |      26.63 |           no  / no  / yes           | no  / no  / yes
+    0.00 |     40 |  25.63 |    26.63 |       56 |      56.00 |           no  / yes / yes           | no  / no  / yes
+    0.00 |     40 |  25.63 |    26.63 |       64 |      64.00 |           yes / yes / yes           | no  / no  / yes
+    0.00 |     64 |  49.63 |    50.63 |        - |      50.63 |           no  / yes / yes           | no  / yes / yes
+    0.00 |     64 |  49.63 |    50.63 |       56 |      56.03 |           no  / yes / yes           | no  / yes / yes
+    0.00 |     64 |  49.63 |    50.63 |       64 |      64.00 |           yes / yes / yes           | no  / yes / yes
+   28.05 |     64 |  77.68 |    78.68 |        - |      78.68 |           yes / yes / yes           | yes / yes / yes
+   28.05 |     64 |  77.68 |    78.68 |       56 |      78.68 |           yes / yes / yes           | yes / yes / yes
+   28.05 |     64 |  77.68 |    78.68 |       64 |      78.68 |           yes / yes / yes           | yes / yes / yes
+first row at K=2^30: log2 J = 25.625 (iterations) < log2 Q*_K = 26.245 <= log2 Q_q = 26.625 (queries to the function)
 ```
 
-*Reading.* (1) Counting only Q_q (right-hand column, the budget of the first version) understates Q_tot as soon as Q_c is of the order of Q_q or larger. At p = 1 and D = 2^40, Q_q = 2^25.63; with Q_c = 2^64 the total is 2^64, which is above Q*_ill for every K shown. (2) Because each classical evaluation is charged as a full oracle query, the accounting is conservative. Q_c = 2^64 classical evaluations already exceed Q*_ill = 2^56.25, although a classical preimage search with that many evaluations succeeds with probability about 2^(64−128) (F1). The excess shows how loose the accounting is under the Θ = 1 reading and why a mixed bound is wanted (UR02-9). (3) Neither the crossing point nor the yes/no entries are proof statements (F4, RC03, RC06).
+*Reading.* (1) Counting only Q_q (right-hand column, the budget of the first version) understates Q_tot as soon as Q_c is of the order of Q_q or larger. At p = 1 and D = 2^40, Q_q = 2^26.63; with Q_c = 2^64 the total is 2^64, which is above Q*_ill for every K shown. (2) Because each classical evaluation is charged as a full oracle query, the accounting is conservative. Q_c = 2^64 classical evaluations already exceed Q*_ill = 2^56.25, although a classical preimage search with that many evaluations succeeds with probability about 2^(64−128) (F1). The excess shows how loose the accounting is under the Θ = 1 reading and why a mixed bound is wanted (UR02-9). (3) Neither the crossing point nor the yes/no entries are proof statements (F4, RC03, RC06). (4) The unit matters at the margin. In the first row at K = 2^30, the iteration count 2^25.625 lies below the illustrative crossing point 2^26.245 and the query count 2^26.625 lies above it; the previous version compared the iteration count and read "no".
 
 ### 3.5 Adaptive key selection (F3) — [B09]
 
-A multi-key adversary reads the public signatures before it chooses which key to attack. [B09] recomputes a synthetic counter-example to the form ε_F(s_max): the 128f parameters (h = 66, k = 33, a = 6), K = 2^30 keys with s_i = 2^18 signatures each, so s_max = 2^18. The example was proposed in the independent review of the first version; the numbers below were recomputed here with Decimal arithmetic.
+A multi-key adversary reads the public signatures before it chooses which key to attack. [B09] recomputes a synthetic counter-example to the form ε_F(s_max): the 128f parameters (h = 66, k = 33, a = 6), K = 2^30 keys with s_i = 2^18 signatures each, so s_max = 2^18. The example was proposed in the independent review of the first version; the numbers below were recomputed here with Decimal arithmetic. The second part of the output fixes the observed indices (example proposed in the independent review of `3a7315a`) and compares ε_key of F3 with its average.
 
 **Command [B09]**
 
@@ -436,6 +445,8 @@ A multi-key adversary reads the public signatures before it chooses which key to
 python3 -c '
 import math
 from decimal import Decimal as Dc, getcontext
+from fractions import Fraction as Fr
+from itertools import product
 getcontext().prec=80
 def lg(x): return float(x.ln()/Dc(2).ln())
 h,k,a=66,33,6; t=Dc(2)**a; s=2**18; K=2**30; p=Dc(1)/Dc(2)**h
@@ -447,11 +458,31 @@ print("P(a given key has a repeated hypertree leaf) = 2^%.3f"%lg(prep))
 pany=1-(1-prep)**K
 print("P(at least one of the K keys has a repeated leaf) = %.5f"%pany)
 epair=p*(Dc(s-2)*(1/t)**k+(1-(1-1/t)**2)**k)
-print("per-trial success against a key with exactly one doubly used leaf (all other leaves used once): 2^%.2f"%lg(epair))
+print("per-trial success, AVERAGED over the revealed FORS indices, of a key with exactly one doubly used leaf (all other leaves used once): 2^%.2f"%lg(epair))
 lo=pany*epair
-print("E[max_i eps_key_i] >= P(any repeat)*that value = 2^%.2f  (attacker picks that key after seeing the public signatures)"%lg(lo))
+print("E[max_i eps_key_i] >= P(any repeat)*that average = 2^%.2f  (attacker picks that key after seeing the public signatures)"%lg(lo))
 print("ratio to eps_F(s_max): %.0f = 2^%.2f"%(lo/epsF,lg(lo/epsF)))
 print("conservative multi-key bound sum_i eps_F(s_i) = K*eps_F(s_max) = 2^%.2f ; >= the value above: %s"%(lg(K*epsF),K*epsF>=lo))
+print("--- observations fixed: one leaf with two signatures that show two DISTINCT indices in each of the 33 trees")
+obs=p*(Dc(2)/t)**k
+avg=p*(1-(1-1/t)**2)**k
+col=p*(1/t)**k
+print("leaf term with observations fixed, 2^-h*prod_j(m_j/t), every m_j=2: 2^%.4f"%lg(obs))
+print("average over the indices, 2^-h*(1-(1-1/t)^2)^k: 2^%.4f ; below the observed term: %s"%(lg(avg),avg<obs))
+print("every m_j=1 (both signatures chose the same index in every tree): 2^%.4f"%lg(col))
+print("P(every m_j=2) = (63/64)^33 = %.4f"%((63/64)**33))
+mean=sum(math.comb(k,d)*(1-1/t)**d*(1/t)**(k-d)*p*(Dc(2)/t)**d*(1/t)**(k-d) for d in range(k+1))
+print("expectation of the observed term over all index patterns: 2^%.4f"%lg(mean))
+tt,kk,g=4,2,3
+tot=Fr(0)
+for draw in product(range(tt),repeat=kk*g):
+    v=Fr(1)
+    for j in range(kk): v*=Fr(len(set(draw[j*g:(j+1)*g])),tt)
+    tot+=v
+ex=tot/tt**(kk*g); fm=(1-(1-Fr(1,tt))**g)**kk
+print("exhaustive check, t=4, k=2, 3 signatures on one leaf: E[prod_j m_j/t] = %s ; (1-(1-1/t)^3)^2 = %s ; equal: %s"%(ex,fm,ex==fm))
+e=2.0**-40; I=1000
+print("Grover on one machine, eps=2^-40, I=1000 iterations: success/eps = sin^2((2I+1)asin(sqrt(eps)))/eps = %.0f ; (2I+1)^2 = %d ; (I+1)^2 = %d"%(math.sin((2*I+1)*math.asin(math.sqrt(e)))**2/e,(2*I+1)**2,(I+1)**2))
 '
 ```
 
@@ -462,26 +493,34 @@ synthetic example: 128f (S08 Tab.2: h=66, k=33, a=6), K=2^30 keys, s_i=2^18 sign
 eps_F(s_max=2^18), terms gamma=1..5 (S03 s13.2 formula): 2^-246.00
 P(a given key has a repeated hypertree leaf) = 2^-31.000
 P(at least one of the K keys has a repeated leaf) = 0.39347
-per-trial success against a key with exactly one doubly used leaf (all other leaves used once): 2^-231.37
-E[max_i eps_key_i] >= P(any repeat)*that value = 2^-232.72  (attacker picks that key after seeing the public signatures)
+per-trial success, AVERAGED over the revealed FORS indices, of a key with exactly one doubly used leaf (all other leaves used once): 2^-231.37
+E[max_i eps_key_i] >= P(any repeat)*that average = 2^-232.72  (attacker picks that key after seeing the public signatures)
 ratio to eps_F(s_max): 9953 = 2^13.28
 conservative multi-key bound sum_i eps_F(s_i) = K*eps_F(s_max) = 2^-216.00 ; >= the value above: True
+--- observations fixed: one leaf with two signatures that show two DISTINCT indices in each of the 33 trees
+leaf term with observations fixed, 2^-h*prod_j(m_j/t), every m_j=2: 2^-231.0000
+average over the indices, 2^-h*(1-(1-1/t)^2)^k: 2^-231.3734 ; below the observed term: True
+every m_j=1 (both signatures chose the same index in every tree): 2^-264.0000
+P(every m_j=2) = (63/64)^33 = 0.5947
+expectation of the observed term over all index patterns: 2^-231.3734
+exhaustive check, t=4, k=2, 3 signatures on one leaf: E[prod_j m_j/t] = 1369/4096 ; (1-(1-1/t)^3)^2 = 1369/4096 ; equal: True
+Grover on one machine, eps=2^-40, I=1000 iterations: success/eps = sin^2((2I+1)asin(sqrt(eps)))/eps = 4003996 ; (2I+1)^2 = 4004001 ; (I+1)^2 = 1002001
 ```
 
-*Reading.* (1) The adversary can pick a key that has a doubly used hypertree leaf. Such a key exists with probability 0.39347 (the expected number of them is 2^30·2^−31 = 0.5). Against it, one fresh message succeeds with probability 2^−231.37, so the expected best-key success is at least 2^−232.72, which is 9 953 = 2^13.28 times ε_F(s_max) = 2^−246.00. A bound that uses ε_F(s_max) alone is therefore too small in the multi-key adaptive case. (2) The conservative bound E[max_i ε_key,i] ≤ Σ_i ε_F(s_i) = K·ε_F(s_max) = 2^−216.00 holds [D]: the expectation of a maximum of non-negative terms is at most the expectation of their sum. It is loose by 2^16.7 in this example. Bounds that condition on the observed signatures are open. (3) The example is one parameter set and one distribution of s_i. It is not a general bound and not a security claim. It uses the key-independent average ε_F of S03 §13.2 (C51), whose printed inequality direction is UR02-11.
+*Reading.* (1) The adversary can pick a key that has a doubly used hypertree leaf. Such a key exists with probability 0.39347 (the expected number of them is 2^30·2^−31 = 0.5). Averaged over its revealed FORS indices, one fresh message succeeds against it with probability 2^−231.37 (the choice of the key above depends only on the leaves, and the indices are independent of the leaves), so the expected best-key success is at least 2^−232.72, which is 9 953 = 2^13.28 times ε_F(s_max) = 2^−246.00. A bound that uses ε_F(s_max) alone is therefore too small in the multi-key adaptive case. (2) The conservative bound E[max_i ε_key,i] ≤ Σ_i ε_F(s_i) = K·ε_F(s_max) = 2^−216.00 holds [D]: the expectation of a maximum of non-negative terms is at most the expectation of their sum. It is loose by 2^16.7 in this example. With the observed signatures fixed, the success probability is max_i ε_key,i (F3), which depends on the observed indices; no tail bound on it is derived here. (3) The example is one parameter set and one distribution of s_i. It is not a general bound and not a security claim. It uses the key-independent average ε_F of S03 §13.2 (C51), whose printed inequality direction is UR02-11. (4) An average is not a conditional probability. With two signatures at one leaf that show two distinct indices in every tree (probability 0.5947), the leaf contributes 2^(−66)·(2/64)^33 = 2^−231, more than the average 2^−231.3734; if both signatures show the same index in every tree it contributes 2^−264. (5) The last two lines check the average identity exhaustively on a small case and the Grover factor (2I+1)² used in F3.
 
 ## 4. Proof bound vs known attack
 
 | Quantity | Proof side (ILL unless marked PB) | Generic attack estimate (KA) | Gap | Documented in |
 |---|---|---|---|---|
-| Quantum SM-UD / PRF at n = 128 | Printed form Θ(12·q/2^(n/2)) per property [C41, C42]. ILL (Θ = 1, summed linear terms of Thm 3, F4): 12·(w+2)·Q/2^(n/2), equal to 1 at Q*_ill = 2^56.25 (w = 16) or 2^57.83 (w = 4) [B05]. Not a proof bound | Grover preimage search on **one hash instance**, Q_G = (π/4)·2^(n/2) = 2^63.65, no depth cap. This is the cost of one preimage search, not an estimate of the best attack on the whole signature | 7.4 bits (w = 16) and 5.8 bits (w = 4) between Q_G and Q*_ill [B05, D]. An illustrative distance, not a measured proof loss. S30 says its UD/PRF attacks match the bound only at non-negligible probability [§8, App. F] | S30 p.22, p.36 [C46, C69]; S03 p.31 prints about 10 bits [C50] |
-| Same, depth cap D = 2^64 | unchanged (ILL ignores depth) | one-instance search: Q_G = (π/4)²·2^n/I = 2^77.7 for n = 128 | **21.4 bits** (w = 16) [B05], illustrative distance | [D] |
-| Same, depth cap D = 2^96 | unchanged | one machine: Q_G = 2^63.65 | 7.4 bits [B05], illustrative distance | [D] |
+| Quantum SM-UD / PRF at n = 128 | Printed form Θ(12·q/2^(n/2)) per property [C41, C42]. ILL (Θ = 1, summed linear terms of Thm 3, F4): 12·(w+2)·Q/2^(n/2), equal to 1 at Q*_ill = 2^56.25 (w = 16) or 2^57.83 (w = 4) [B05]. Not a proof bound | Grover preimage search on **one hash instance**: J_G = (π/4)·2^(n/2) = 2^63.65 iterations, that is Q_G = 2·J_G = 2^64.65 queries to the function [A11], no depth cap. This is the cost of one preimage search, not an estimate of the best attack on the whole signature | 8.4 bits (w = 16) and 6.8 bits (w = 4) between Q_G and Q*_ill [B05, D]. An illustrative distance, not a measured proof loss. S30 says its UD/PRF attacks match the bound only at non-negligible probability [§8, App. F] | S30 p.22, p.36 [C46, C69]; S03 p.31 prints about 10 bits [C50] |
+| Same, depth cap D = 2^64 | unchanged (ILL ignores depth) | one-instance search: Q_G = 2·(π/4)²·2^n/I = 2^78.7 queries for n = 128 | **22.4 bits** (w = 16) [B05], illustrative distance | [D] |
+| Same, depth cap D = 2^96 | unchanged | one machine: Q_G = 2^64.65 queries | 8.4 bits [B05], illustrative distance | [D] |
 | SM-TCR | Θ((q+1)²/2^n), proven in the source, constants unstated | same order (Grover second-preimage) | constants only | S30 Table 1 [C41] |
 | SM-DSPR | Θ((q+1)²/2^n), **conjectured**; unconditional bound loses a factor T (number of targets) | second-preimage search | **factor T** (proof loss), unless conjecture holds | S30 p.22–23 [C43] |
 | SM-PRE | Θ((q+1)²/2^n), based on the SM-DSPR conjecture | preimage search | factor T unconditional | S30 p.22–23 [C43] |
 | ITSR (message hash) | Θ((q+1)²·X), **conjectured** | grinding, same expression (single key; for K keys see the K-keys row) | none (same formula) | S30 Table 1 [C41] |
-| K keys | K·ILL(Q_tot) by hybrid [D]; no source (N12) | per-trial success against the best observed key, E[max_i ε_key,i] ≤ K·ε_F(s_max) [D]; the example of [B09] already gives 2^13.28 × ε_F(s_max), so ε_F(s_max) alone is **not** an upper bound | up to a **factor K** (log2 K bits) | [D]; [B09]; no source (N12) |
+| K keys | K·ILL(Q_tot) by hybrid [D]; no source (N12) | per-trial success against the best observed key, in expectation over signer randomness: E[max_i ε_key,i] ≤ K·ε_F(s_max) [D]; the example of [B09] already gives 2^13.28 × ε_F(s_max), so ε_F(s_max) alone is **not** an upper bound | up to a **factor K** (log2 K bits) | [D]; [B09]; no source (N12) |
 | SPHINCS+ at SLH-DSA-128 parameters | with all property bounds taken as 2^−n: about 123 bits; with QROM bounds that "have factors up to 32" (the printed numeral 32): about 10 bits lost, needs about a 138-bit output | — | about 5 bits (128 → 123), about 10 bits (QROM) as printed in the source; the derivation of 10 bits is not shown in the text read | S03 p.31 [C50] |
 | SHRINCS (secondary) | proven 121.4–122.7 bits classical; quantum guarantee to about 2^58.0–2^59.2 hash computations; 3 unproven assumptions | stated target about 128 / 64 bits | classical 5.3–6.6 bits; quantum 4.8–6.0 bits (hand calculation: 128−122.7, 128−121.4; 64−59.2, 64−58.0) | S07 [C17, C32]; primary unpinned (U7) |
 | Shor, n = 256 | none (resource estimate, not a proof) | 1.16·10^11 Toffoli depth, 2330 logical qubits [S35, B06]; S03 states 2^37 = 1.37·10^11 | — | [C49, C64] |
@@ -495,22 +534,23 @@ conservative multi-key bound sum_i eps_F(s_i) = K*eps_F(s_max) = 2^-216.00 ; >= 
 python3 -c '
 import math
 L=math.log2
-Ci=21242; g=math.pi/4
+Ci=21242; g=math.pi/4; cH=2
 rows=[("128s",128,16),("128-24",128,4),("192s",192,16),("192-24",192,8),("256s",256,16),("256-24",256,4)]
 print("ILLUSTRATIVE (tag ILL). S30 Thm 3 + Table 1 with every Theta constant set to 1 except the printed 12; linear terms (PRF x2, w x SM-UD) summed: L(Q)=12*(w+2)*Q/2^(n/2).")
 print("Q is the same total query count in every game; Thm 3 uses different per-game query counts and S30 counts classical challenge-oracle queries separately, so L(Q) is NOT a proof bound.")
 print("Q*_ill = 2^(n/2)/(12(w+2)) is where L(Q) reaches 1 under that reading.")
-print("Generic Grover preimage search on ONE hash instance (S03 s12 / S32 / S33 s2): total queries Q_G = (pi/4)*2^(n/2) with no depth cap;")
-print("with per-machine Toffoli-depth cap D (I=D/Ci iterations): Q_G = (pi/4)^2 * 2^n / I when I < (pi/4)*2^(n/2)")
+print("Generic Grover preimage search on ONE hash instance (S03 s12 / S32 / S33 s2): total iterations J_G = (pi/4)*2^(n/2) with no depth cap;")
+print("with per-machine Toffoli-depth cap D (I=D/Ci iterations): J_G = (pi/4)^2 * 2^n / I when I < (pi/4)*2^(n/2)")
+print("Q*_ill counts queries to the function, so the search is converted to the same unit: Q_G = cH*J_G with cH=2 evaluations per iteration (S03 s12.1-12.2, C80; assumption A11).")
 print("gap = log2(Q_G/Q*_ill): distance between that one-instance search cost and the illustrative crossing point. Not a measured proof loss; says nothing about the best attack on a whole signature scheme.")
 print("set      n   w | log2 Q*_ill | gap no cap | gap D=2^40 | gap D=2^64 | gap D=2^96")
 for nm,n,w in rows:
     qs=n/2-L(12*(w+2)); out=[]
-    out.append(L(g)+n/2-qs)
+    out.append(L(cH*g)+n/2-qs)
     for e in (40,64,96):
         I=2**e/Ci
         qka=g*2**(n/2) if I>=g*2**(n/2) else g*g*2**n/I
-        out.append(L(qka)-qs)
+        out.append(L(cH*qka)-qs)
     print(f"{nm:8s}{n:3d}{w:4d} | {qs:11.2f} | {out[0]:10.2f} | {out[1]:11.2f} | {out[2]:10.2f} | {out[3]:10.2f}")
 print("order-of-magnitude comparison with S07/C32 (quantum guarantee reported to stop at about 2^58.0-2^59.2 hash computations; not a validation): log2 Q*_ill for n=128, w=4 and w=16 ->",
       "%.2f and %.2f"%(64-L(12*6),64-L(12*18)))
@@ -524,16 +564,17 @@ print("constant factor alone: log2(12*(w+2)) for w=16 is %.2f bits (S03 s13 prin
 ILLUSTRATIVE (tag ILL). S30 Thm 3 + Table 1 with every Theta constant set to 1 except the printed 12; linear terms (PRF x2, w x SM-UD) summed: L(Q)=12*(w+2)*Q/2^(n/2).
 Q is the same total query count in every game; Thm 3 uses different per-game query counts and S30 counts classical challenge-oracle queries separately, so L(Q) is NOT a proof bound.
 Q*_ill = 2^(n/2)/(12(w+2)) is where L(Q) reaches 1 under that reading.
-Generic Grover preimage search on ONE hash instance (S03 s12 / S32 / S33 s2): total queries Q_G = (pi/4)*2^(n/2) with no depth cap;
-with per-machine Toffoli-depth cap D (I=D/Ci iterations): Q_G = (pi/4)^2 * 2^n / I when I < (pi/4)*2^(n/2)
+Generic Grover preimage search on ONE hash instance (S03 s12 / S32 / S33 s2): total iterations J_G = (pi/4)*2^(n/2) with no depth cap;
+with per-machine Toffoli-depth cap D (I=D/Ci iterations): J_G = (pi/4)^2 * 2^n / I when I < (pi/4)*2^(n/2)
+Q*_ill counts queries to the function, so the search is converted to the same unit: Q_G = cH*J_G with cH=2 evaluations per iteration (S03 s12.1-12.2, C80; assumption A11).
 gap = log2(Q_G/Q*_ill): distance between that one-instance search cost and the illustrative crossing point. Not a measured proof loss; says nothing about the best attack on a whole signature scheme.
 set      n   w | log2 Q*_ill | gap no cap | gap D=2^40 | gap D=2^64 | gap D=2^96
-128s    128  16 |       56.25 |       7.41 |       45.43 |      21.43 |       7.41
-128-24  128   4 |       57.83 |       5.82 |       43.85 |      19.85 |       5.82
-192s    192  16 |       88.25 |       7.41 |       77.43 |      53.43 |      21.43
-192-24  192   8 |       89.09 |       6.56 |       76.58 |      52.58 |      20.58
-256s    256  16 |      120.25 |       7.41 |      109.43 |      85.43 |      53.43
-256-24  256   4 |      121.83 |       5.82 |      107.85 |      83.85 |      51.85
+128s    128  16 |       56.25 |       8.41 |       46.43 |      22.43 |       8.41
+128-24  128   4 |       57.83 |       6.82 |       44.85 |      20.85 |       6.82
+192s    192  16 |       88.25 |       8.41 |       78.43 |      54.43 |      22.43
+192-24  192   8 |       89.09 |       7.56 |       77.58 |      53.58 |      21.58
+256s    256  16 |      120.25 |       8.41 |      110.43 |      86.43 |      54.43
+256-24  256   4 |      121.83 |       6.82 |      108.85 |      84.85 |      52.85
 order-of-magnitude comparison with S07/C32 (quantum guarantee reported to stop at about 2^58.0-2^59.2 hash computations; not a validation): log2 Q*_ill for n=128, w=4 and w=16 -> 57.83 and 56.25
 constant factor alone: log2(12*(w+2)) for w=16 is 7.75 bits (S03 s13 prints about 10 bits; no link established, N10)
 ```
@@ -610,7 +651,8 @@ S34 abstract: 2^153.8 surface-code cycles for SHA-256 preimage Grover; per itera
 | A7 | The Ci value (S03 §12.2, from a cited depth-optimised SHA-256 circuit) is representative. | See range below. |
 | A8 | AS-mesh: one S33 mesh step corresponds to one Grover iteration of Toffoli depth Ci, so that a Toffoli-depth cap D bounds the steps per processor by D/Ci (not established, UR02-10). | The depth-capped mesh entries of [B03] are void. |
 | A9 | One classical hash evaluation is no stronger than one quantum oracle query, so Q_tot = Q_q + Q_c is a valid conservative query budget on the proof side. | F5 and [B08] are void; a mixed bound is needed (UR02-9). |
-| A10 | The adversary may read every public signature before it chooses a key to attack (F3). | If keys are not observed before an attack, K·ε_F(s_max) overstates the multi-key term; it never understates it. |
+| A10 | The adversary may read every public signature before it chooses a key to attack (F3). | If keys are not observed before an attack, K·ε_F(s_max) overstates the multi-key term. It bounds the term in expectation over signer randomness only; a particular observed pattern can exceed it. |
+| A11 | Unit conversion of F5: each Grover iteration spends c_H = 2 queries to the function [C80]; one reversible SHA-256 evaluation of S03's circuit counts as one query in the sense of S30's q; the searched predicate evaluates the function once; and each machine runs one function circuit at a time. | Q_q = 2·p·D/Ci is wrong. A predicate with several function evaluations has a different c_H. A machine that runs several circuits in parallel (more width W) makes more queries under the same depth cap, and a depth cap alone does not bound them. |
 
 | Quantity | Range or spread (source) | Effect |
 |---|---|---|
@@ -625,14 +667,14 @@ R01 limits that propagate: **U1** (S03 PDF pinned through an archive copy, live 
 
 ## 6. Reject criteria
 
-Verdicts: **REJECT** drops the claim, parameter set or candidate. **HOLD** means unknown or unresolved and is not a pass; it blocks gate G2 per [security/README](../security/README.md). **CONTINUE** means only "enter the next analysis"; it never means secure. λ_c, λ_q, D, p and Y are **maintainer inputs (target level is OPEN)**; each rule must be evaluated for every class in §2.6.
+Verdicts: **REJECT** drops the claim, parameter set or candidate. **HOLD** means unknown or unresolved and is not a pass; it blocks gate G2 per [security/README](../security/README.md). **CONTINUE** means only "enter the next analysis"; it never means secure. λ_c, λ_q, D, p and Y are **inputs that the maintainers set (target level is OPEN)**; each rule must be evaluated for every class in §2.6.
 
 | ID | Condition | Verdict | Check |
 |---|---|---|---|
 | RC01 | A security claim lacks a source ID or reproducible calculation, a parameter set, the tuple (Q_c, p_c; D, p, W, R; ω; Y), the metric, units or an uncertainty range. | REJECT the claim | F04, F16 |
 | RC02 | The argument covers one key and one target at 128-bit preimage level only. | HOLD (REJECT for G2) | THREAT_MODEL §Security definition |
-| RC03 | No multi-key bound, or K·ILL(Q_tot) ≥ 1 for the declared K and class. The illustrative value only shows where a Θ = 1 reading gives no guarantee; it is not a derived bound. | HOLD. REJECT only if a derived bound (constants, assumptions, query budget per game) is ≥ 1. | [B07-A], [B08]; Q_tot = p·D/Ci + Q_c (F5) |
-| RC04 | Any one of: (i) s_policy,max exceeds the design limit of the parameter set (2^24 for the S36 sets [C67], 2^64 for the FIPS 205 sets [C37]); (ii) s_policy,max > the largest s with K·ε_F(s) ≤ 2^(−λ_c) (K = 1 reproduces the table in [B04]; for K > 1 use the conservative factor of F3 unless a bound conditioned on the observed signatures is given); (iii) the design cannot technically guarantee s ≤ limit (S36 §3). | REJECT the parameter set (or the use case) | [B04], [B09]; F07; S36 §3 |
+| RC03 | No multi-key bound, or K·ILL(Q_tot) ≥ 1 for the declared K and class. The illustrative value only shows where a Θ = 1 reading gives no guarantee; it is not a derived bound. | HOLD. REJECT only if a derived bound (constants, assumptions, query budget per game) is ≥ 1. | [B07-A], [B08]; Q_tot = 2·p·D/Ci + Q_c (F5) |
+| RC04 | Any one of: (i) s_policy,max exceeds the design limit of the parameter set (2^24 for the S36 sets [C67], 2^64 for the FIPS 205 sets [C37]); (ii) s_policy,max > the largest s with K·ε_F(s) ≤ 2^(−λ_c) (K = 1 reproduces the table in [B04]; for K > 1 use the conservative factor of F3, a bound in expectation over signer randomness, unless a sharper bound is derived); (iii) the design cannot technically guarantee s ≤ limit (S36 §3). | REJECT the parameter set (or the use case) | [B04], [B09]; F07; S36 §3 |
 | RC05 | A stateful path has no demonstrated restore/rollback safety or no safe stateless fallback. | HOLD; REJECT the stateful path if no fallback | C18, C24; R07 |
 | RC06 | ILL(Q_tot) ≥ 1, i.e. under the Θ = 1 reading the proof gives no guarantee below the declared budget, and no independent argument covers the gap. | HOLD (no level claim may rest on the proof; REJECT only if a derived bound shows the same) | [B05], [B08]: Q*_ill = 2^56.25 – 2^57.83 for n = 128 (ILL) |
 | RC07 | A level claim holds only below a depth cap that is not stated as an assumption, or a hash of size n claims protection against a class where [B03] gives p_req = 1. | REJECT the claim (conditional acceptance only with the cap written as an assumption) | [B03]: n = 128 at D = 2^96 needs 1 machine |
@@ -653,11 +695,31 @@ From [B04] (K = 1): the largest log2 of signatures per key keeping ε_F ≤ 2^(�
 | 128f (design 2^64) | ≥ 64 | ≥ 64 | ≥ 64 | ≥ 64 |
 | 128-24 (S36 limit 2^24; entries above 2^24 are outside S36) | 32.66 | 29.99 | 27.25 | 24.14 |
 
-A policy of 2^30 signatures per key with the 128-24 set is **not an acceptable policy for any λ in the table**. S36 §3 requires at most 2^24 signatures per key [C67]; 2^30 exceeds that limit by a factor 2^6 = 64, so it fails condition (i) of RC04 whatever the value of ε_F. The ε_F condition alone would give thresholds of 32.66, 29.99, 27.25 and 24.14 for λ = 80…128; the 95.9-bit value at 2^30 ([B04]) is kept only to show how fast the few-time property degrades beyond the limit, not as an option. A policy of at most 2^24 per key passes conditions (i) and (ii) for K = 1 with the 128-24 set at every λ of the table (the λ = 128 threshold 2^24.14 lies above 2^24); condition (iii), enforcement, is a policy question that this report does not settle. For K > 1 keys the conservative factor costs log2 K bits: at K = 2^30 the 128-24 set at 2^24 signatures has 128.6 − 30 = 98.6 bits, so λ = 112 and λ = 128 fail under that conservative bound and λ = 80 and 96 pass [D, B04 arithmetic]. The 128s set has design limit 2^64, so a policy of 2^30 signatures per key passes (i) and (ii) for K = 1 at every λ shown (133.7 bits at 2^64, [B04]); its signatures are 7 856 bytes against 3 856 bytes [B01]. Which row applies is a maintainer decision, not made here. For the quantum side the same table, in iteration terms, halves the exponent (F3) and is then limited by the machine counts of [B03].
+A policy of 2^30 signatures per key with the 128-24 set is **not an acceptable policy for any λ in the table**. S36 §3 requires at most 2^24 signatures per key [C67]; 2^30 exceeds that limit by a factor 2^6 = 64, so it fails condition (i) of RC04 whatever the value of ε_F. The ε_F condition alone would give thresholds of 32.66, 29.99, 27.25 and 24.14 for λ = 80…128; the 95.9-bit value at 2^30 ([B04]) is kept only to show how fast the few-time property degrades beyond the limit, not as an option. A policy of at most 2^24 per key passes conditions (i) and (ii) for K = 1 with the 128-24 set at every λ of the table (the λ = 128 threshold 2^24.14 lies above 2^24); condition (iii), enforcement, is a policy question that this report does not settle. For K > 1 keys the conservative factor costs log2 K bits: at K = 2^30 the 128-24 set at 2^24 signatures has 128.6 − 30 = 98.6 bits, so λ = 112 and λ = 128 fail under that conservative bound and λ = 80 and 96 pass [D, B04 arithmetic]. The 128s set has design limit 2^64, so a policy of 2^30 signatures per key passes (i) and (ii) for K = 1 at every λ shown (133.7 bits at 2^64, [B04]); its signatures are 7 856 bytes against 3 856 bytes [B01]. Which row applies is a decision for the maintainers, not made here. For the quantum side the same table, in iteration terms, halves the exponent (F3) and is then limited by the machine counts of [B03].
+
+### 6.2 Criteria from ADR 0002
+
+[ADR 0002](../docs/decisions/0002-verification-first.md) (accepted) requires every evaluation to include the criteria below. This subsection reads the budgets of §3 and the rules RC01–RC13 against them. It records facts held in this repository and open questions. It adds no verdict code, chooses no primitive, security level or migration policy, and evaluates no candidate.
+
+| Criterion | Recorded in this repository, as it bears on the budgets and reject criteria | Open question |
+|---|---|---|
+| Self-custody (keep and spend alone) | RC04 (iii) requires a technical guarantee that s ≤ limit. S36 §3 asks the assessment to cover devices sharing the key, signing speed, frequency and lifespan [C67]. S03 lists reasons to sign more than once under one key [C74]. For stateful paths, reuse of a state counter enables forgery [C18] (RC05). No non-hardened derivation was found for hash-based schemes [C12]. | Can a holder acting alone, with several devices and restored backups, guarantee the limit of RC04 (iii) or the state safety of RC05 without a third party? Nothing pinned or tested here shows it (R07). |
+| Censorship resistance | The short-exposure window ω depends on fees and congestion; 600 s is a nominal block interval, not a bound (F09, §2.5, [C05]). The draft BIP 361 would disallow sends to quantum-vulnerable address types and later restrict ECDSA/Schnorr spends [C05, C06]. | The budgets take ω as a parameter and model no miner that delays a transaction (T9 is out of scope, §7). How long ω can be made, and what follows for a spender, is not analysed. |
+| No control point or allowlist | No function F1–F9 and no rule RC01–RC13 takes a trusted setup, a privileged key, a third-party service or an allowlist as an input. RC04 (iii) does not say who enforces the signature limit. | If the enforcement of s_max or of a signer state relied on a co-signer, a counter service or a vendor, would that be a control point? No rule in §6 rejects it today. |
+| Fungibility | No budget in this report measures it. The draft BIP 361 would apply different rules to legacy and post-quantum outputs after set block heights [C05]. A reply reported in S07 says that one proposed design for legacy coins can force their holders to reveal themselves [C83]. | What is the effect on fungibility of rules that treat output types differently, or of coins taken by a quantum attacker? No pinned source analyses it. |
+| Cost of a full node on ordinary hardware | The complete per-input witness of the R04 fixture is 7 897 bytes (SHA2-128s) and 17 129 bytes (SHA2-128f) [C103]; the layout is illustrative. [R04](R04-slh-dsa-baseline.md) measured median verification times of 0.490 ms and 1.656 ms for these two sets on one host, with no worst case [C104]. Signature size depends on the set that the budgets lead to: 3 856 bytes (128-24), 7 856 (128s), 16 224 (192s), 49 856 (256f) [B01]. Leaving a 2^24-limit set (RC04) or taking a larger n (RC07) can therefore enlarge every input. | Worst-case block validation time, bandwidth, storage and initial synchronisation on ordinary hardware are not measured, and neither are witnesses or verification times for the other sets. RC01–RC13 contain no resource-cost rule; whether one is needed, and with what threshold, is open (gate G3 asks for strict resource bounds). |
+
+**Unmigrated coins without the holder's consent (open question).** ADR 0002 names the refusal of any confiscation or freeze without consent as a criterion and records that the question is open. The arguments held in the pinned sources are listed below without a conclusion.
+
+- *For restricting legacy spends* (draft BIP 361, [C82]): outputs with exposed public keys could be taken by an attacker with a sufficiently powerful quantum computer; a rule that leaves them open hands them to whoever has that capability first; coins that never migrate stay unspendable and reduce supply; if rescue protocols covered most of the supply, the restriction would be "at most mildly confiscatory".
+- *Against, or limiting that case:* a reply reported in S07 holds that auctioning vulnerable coins without the owner's consent has confiscated them (it concerns another design) [C83]; a recovery rule that requires "essential" secrets destroys some coins, and one that accepts "accidental" secrets lets some be stolen [C35]; BIP 361 itself says that the coverage of rescue protocols "remains to be seen" and that none is currently believed possible for P2PK outputs [C84].
+- *Gap:* no pinned primary source sets out the case for leaving legacy spends unrestricted. Pinning one is needed before the two sides can be compared.
+
+For this question the budgets give only the resource side of an attack on an exposed EC key (F6, [C64, C75]), with the rate r and the number of machines p left free. They do not predict when such a machine exists (RC12) and do not decide what should happen to the coins.
 
 ## 7. Limitations and next blockers
 
-1. **Not independently reviewed.** One AI session produced everything; the PR waits for an independent review (other provider and model family) and then the maintainer. A human cryptographer must check the reconstructed formulas (UR02-3).
+1. **Not independently reviewed.** AI sessions of a single model wrote the report and its corrections; the PR waits for an independent review (other provider and model family), then the project merge process (see the [charter](../docs/CHARTER.md)). A human cryptographer must check the reconstructed formulas (UR02-3).
 2. **Formula transcription.** ε_F (S03 §13.2, S30 Table 1 "X") and the proof-bound forms were read from text with lost glyphs and then checked on rendered page images. S03 p.32 prints the requirement as 2^(−λ) ≤ Σ_{r=1..q_s}(…); B04 and RC04 use the opposite direction, Σ ≤ 2^(−λ), a ceiling on a success probability. That is this report's interpretation of the printed formula, not the printed direction (UR02-11, C51). It is consistent with the design values of B04: the computed sums 2^(−133.7), 2^(−131.4) and 2^(−128.6) satisfy Σ ≤ 2^(−128) and do not satisfy the printed 2^(−128) ≤ Σ. This supports the reading of the summand and the direction, but does not prove them.
 3. **Θ-constants.** S30 Table 1 gives only Θ-forms (and the printed 12 for PRF and SM-UD). Every value in §3–§6 that uses them (the ILL values of F4, B05, B07-A and B08) sets the unstated constants to 1. Those values are illustrative: they are not proof bounds, and they do not locate the point at which a guarantee stops. A derivation with constants, assumptions and a query budget per game is open (UR02-3).
 4. **No result here is a security claim.** Every KA row is a generic estimate; the best attack on a concrete scheme may be better or worse.
@@ -694,4 +756,4 @@ A policy of 2^30 signatures per key with the 128-24 set is **not an acceptable p
 
 ## 9. Reproduction notes
 
-Retrieval commands, archive URLs and hashes for S30–S36 are in [SOURCES.md](../research/SOURCES.md). The claim rows C40–C79 are in [CLAIMS.md](../research/CLAIMS.md). Commands B01–B09 are self-contained; running each in a fresh shell reproduces the blocks above.
+Retrieval commands, archive URLs and hashes for S30–S36 are in [SOURCES.md](../research/SOURCES.md). The claim rows C40–C84 are in [CLAIMS.md](../research/CLAIMS.md). Commands B01–B09 are self-contained; running each in a fresh shell reproduces the blocks above.
