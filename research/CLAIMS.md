@@ -254,3 +254,33 @@ The implementation author observed these results on the documented local setup. 
 | C103 | S01 witness layout and R04 witness serialization | The depth-zero four-item fixture serializes to 7,897 bytes for SHA2-128s and 17,129 bytes for SHA2-128f. | verified | 41 bytes above the raw signature length, with a 32-byte key, one-byte script, one-byte control block and CompactSize prefixes. Add two transaction-wide bytes if accounting for the witness marker and flag. | high | The script is illustrative, and these sizes do not predict the final integration layout. |
 | C104 | R04 raw benchmark log | The local run recorded 11 wall-clock samples for each key generation, signing and verification operation per set on slhdsa-c. | verified | One WSL2 host, fixed public benchmark seeds, deterministic signing and one warmup before each series. | high | Platform dependence, background load and input-dependent spread limit extrapolation. |
 | C105 | S24 license notice and U9 | The redistribution license for S18–S23 is established. | unknown | The pinned README provides a notice for NIST-developed software, with no artifact-specific statement for the vector JSON. | low | Retain fetch-only use pending clarification. |
+
+
+## R03 — Bitcoin Core cryptographic dependencies
+
+“Verified” denotes static inspection at S40 or a source-reported position explicitly identified as such. The [R03 map](R03-bitcoin-core-dependencies.md) records exact anchors, assumptions and raw evidence. Independent review is pending.
+
+| ID | Status | Evidence | Claim or open question |
+|---|---|---|---|
+| C160 | Verified | S40 `src/validation.cpp:2116,2163,2440,2701,4046,4267` | Header and commitment checks, then spent-output script checks, form distinct validation edges. |
+| C161 | Verified | S40 `src/primitives/transaction.cpp:81,86` | SHA256d txids exclude witnesses, and witness hashes include witness serialization when present. |
+| C162 | Verified | S40 `src/consensus/merkle.cpp:57,66,76`, `src/validation.cpp:3965,3998` | The header binds the txid tree. The coinbase output binds a separate witness tree and reserved value. |
+| C163 | Verified | S40 `src/primitives/block.cpp:11`, `src/pow.cpp:140,161`, `src/node/blockstorage.cpp:228` | SHA256d header identity also supplies the value compared against the work target, and chainwork accumulates target-derived work. |
+| C164 | Verified | S40 `src/script/sigcache.cpp:20,39,45`, `src/validation.cpp:2181,2690,4317`, `src/script/interpreter.cpp:361,1937` | SHA-256 participates in node-local verification caches; block weight, sigop and tapscript limits account for different resources. |
+| C165 | Verified | S40 `src/script/interpreter.cpp:1958,2008,2043`, `src/addresstype.cpp:123,128` | P2PKH and P2SH add distinct HASH160 commitments to a key or redeem script, respectively. |
+| C166 | Verified | S40 `src/script/interpreter.cpp:1873–1899` | P2WPKH reconstructs a HASH160-and-signature script; P2WSH binds a witness script by single SHA-256. |
+| C167 | Verified | S40 `src/script/interpreter.cpp:1828–1939`, `src/pubkey.cpp:238–256` | Taproot key-path verification uses the output key. Script-path verification checks tagged hashes, a curve tweak and parity before leaf-specific execution. |
+| C168 | Verified | S40 `src/script/interpreter.cpp:1021–1040` | The five hash opcodes dispatch to RIPEMD-160, SHA-1, SHA-256, HASH160 and SHA256d. |
+| C169 | Verified | S40 `src/script/interpreter.cpp:320,346,1083,1104`, `src/pubkey.cpp:230,277` | Legacy and witness-v0 signature checks use secp256k1 ECDSA. Defined Taproot and tapscript key checks use secp256k1 Schnorr with a tagged SHA-256 challenge. |
+| C170 | Verified | S40 `src/script/interpreter.cpp:1249,1568,1618–1632` | Legacy sighash uses SHA256d of a mode-dependent serialization, with a fixed result for the out-of-range SINGLE case. |
+| C171 | Verified | S40 `src/script/interpreter.cpp:1398,1573–1615` | Witness-v0 sighash includes the current spent amount and uses SHA256d of a different transcript. |
+| C172 | Verified | S40 `src/script/interpreter.cpp:1461,1478–1564` | Taproot sighash uses tagged SHA-256 with mode-dependent spent-output data, optional annex hash and the tapscript extension fields. |
+| C173 | Hypothesis, conditional | C161–C172 | A feasible same-digest substitution within the relevant encoding can undermine the corresponding commitment or signature transcript. The required adversary capability varies with fixed or chosen inputs, hash mode and still-enforced predicates. |
+| C174 | Verified | S40 `src/wallet/wallet.cpp:3785`, `src/key.cpp:161,292,368`, `src/pubkey.cpp:335`, `src/hash.cpp:71` | Local descriptor seed generation uses the strong RNG, and BIP32 uses HMAC-SHA512, chain codes and additive secp256k1 derivation. |
+| C175 | Conditional consequence | C174 | An unhardened child secret and its parent extended public key together determine the parent secret under the observed additive derivation relation. No key recovery experiment was run. |
+| C176 | Verified | S40 `src/wallet/scriptpubkeyman.cpp:623,2077,2498,2536,2568`, `src/wallet/external_signer_scriptpubkeyman.cpp:82` | Legacy and descriptor wallet paths supply signing material, and external-signer PSBT handling is a separate path. |
+| C177 | Verified | S40 `src/script/sign.cpp:37,62,88`, `src/key.cpp:208,272,431`, `src/secp256k1/src/secp256k1.c:471` | Wallet signing uses the verification transcript functions. ECDSA uses RFC6979 nonce generation and Schnorr uses the vendored tagged-hash nonce construction. |
+| C178 | Verified | S40 `src/wallet/wallet.cpp:810`, `src/wallet/crypter.cpp:15,41,85,102,132` | Local encrypted wallet storage uses a salted iterative SHA-512 derivation and AES-256-CBC. |
+| C179 | Verified | S40 `src/base58.cpp:137`, `src/bech32.cpp:130,327` | Address and key encodings use checksums at wallet interfaces, outside spend authorization. |
+| C180 | Open | S02 lines 107–140 and S41 lines 43–88 | How should vulnerable unmigrated coins be treated without holder consent? Sources document theft-prevention arguments and legitimate access concerns, including timelocks beyond the deadline. |
+| C181 | Open | C164 and ADR 0002 | How do these dependencies and any proposed replacements affect ordinary-hardware verification, storage, bandwidth and recovery under reproducible workloads? |
