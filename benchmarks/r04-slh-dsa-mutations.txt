@@ -1,0 +1,33 @@
+R04 targeted source mutation runner v1
+KILLED 'type(public_key) is not bytes or ' test_public_key_encoding (test_slh_dsa_baseline.AdapterTests.test_public_key_encoding): AssertionError: True is not False
+KILLED ' or len(public_key) != PUBLIC_KEY_SIZE' test_public_key_length (test_slh_dsa_baseline.AdapterTests.test_public_key_length) (length=31): AssertionError: True is not False
+KILLED ' or len(public_key) != PUBLIC_KEY_SIZE' test_public_key_length (test_slh_dsa_baseline.AdapterTests.test_public_key_length) (length=33): AssertionError: True is not False
+KILLED 'if type(message) is not bytes:' test_message_encoding (test_slh_dsa_baseline.AdapterTests.test_message_encoding): AssertionError: True is not False
+KILLED 'type(signature) is not bytes or ' test_signature_encoding (test_slh_dsa_baseline.AdapterTests.test_signature_encoding): AssertionError: True is not False
+KILLED ' or len(signature) != SIGNATURE_SIZES[parameter_set]' test_signature_length (test_slh_dsa_baseline.AdapterTests.test_signature_length) (length=7855): AssertionError: True is not False
+KILLED ' or len(signature) != SIGNATURE_SIZES[parameter_set]' test_signature_length (test_slh_dsa_baseline.AdapterTests.test_signature_length) (length=7857): AssertionError: True is not False
+KILLED 'type(context) is not bytes or ' test_context_encoding (test_slh_dsa_baseline.AdapterTests.test_context_encoding): AssertionError: True is not False
+KILLED ' or len(context) > 255:\n        return False' test_context_length (test_slh_dsa_baseline.AdapterTests.test_context_length): AssertionError: True is not False
+KILLED ' or re.fullmatch(r"[0-9a-fA-F]*", value) is None' test_hex_rejects_malformed_encodings (test_slh_dsa_baseline.VectorTests.test_hex_rejects_malformed_encodings) (value='00  ff'): AssertionError: ValueError not raised
+KILLED ' or re.fullmatch(r"[0-9a-fA-F]*", value) is None' test_hex_rejects_malformed_encodings (test_slh_dsa_baseline.VectorTests.test_hex_rejects_malformed_encodings) (value='00\n\n'): AssertionError: ValueError not raised
+KILLED 'if hashlib.sha256(payload).hexdigest() != digest:' test_vector_identity_and_digest (test_slh_dsa_baseline.VectorTests.test_vector_identity_and_digest): AssertionError: ValueError not raised
+KILLED '("SLH-DSA", "FIPS205", mode, 53, True)' test_vector_identity_and_digest (test_slh_dsa_baseline.VectorTests.test_vector_identity_and_digest): AssertionError: ValueError not raised
+KILLED 'if identifier in indexed:' test_rejects_duplicate_group_or_case (test_slh_dsa_baseline.VectorTests.test_rejects_duplicate_group_or_case) (bad={'testGroups': [{'tgId': 1, 'tests': [{'tcId': 2}]}, {'tgId': 1, 'tests': [{'tcId': 2}]}]}): AssertionError: ValueError not raised
+KILLED 'if identifier in indexed:' test_rejects_duplicate_group_or_case (test_slh_dsa_baseline.VectorTests.test_rejects_duplicate_group_or_case) (bad={'testGroups': [{'tgId': 1, 'tests': [{'tcId': 2}, {'tcId': 2}]}]}): AssertionError: ValueError not raised
+KILLED 'if groups.keys() != answers.keys():' test_rejects_unmatched_ids (test_slh_dsa_baseline.VectorTests.test_rejects_unmatched_ids) (expected={'testGroups': [{'tgId': 1, 'tests': [{'tcId': 2}]}, {'tgId': 2, 'tests': []}]}): AssertionError: ValueError not raised
+KILLED 'if cases.keys() != results.keys():' test_rejects_unmatched_ids (test_slh_dsa_baseline.VectorTests.test_rejects_unmatched_ids) (expected={'testGroups': [{'tgId': 1, 'tests': [{'tcId': 2}, {'tcId': 3}]}]}): AssertionError: ValueError not raised
+KILLED SLH-DSA-SHA2-128s randomizer: expected False, got True
+KILLED SLH-DSA-SHA2-128s fors_node: expected False, got True
+KILLED SLH-DSA-SHA2-128s ht_auth: expected False, got True
+KILLED SLH-DSA-SHA2-128s wrong_key: expected False, got True
+KILLED SLH-DSA-SHA2-128s wrong_message: expected False, got True
+KILLED SLH-DSA-SHA2-128s wrong_context: expected False, got True
+KILLED SLH-DSA-SHA2-128f randomizer: expected False, got True
+KILLED SLH-DSA-SHA2-128f fors_node: expected False, got True
+KILLED SLH-DSA-SHA2-128f ht_auth: expected False, got True
+KILLED SLH-DSA-SHA2-128f wrong_key: expected False, got True
+KILLED SLH-DSA-SHA2-128f wrong_message: expected False, got True
+KILLED SLH-DSA-SHA2-128f wrong_context: expected False, got True
+Unit mutants killed: 13/13
+Native input mutants killed: 12/12
+Mutation score: 25/25

@@ -1,6 +1,6 @@
 # Claim register
 
-Claims extracted from the pinned sources S01–S08 (see [source register](SOURCES.md) for revisions and hashes). Created in R01 on 2026-12-05. Each claim is paraphrased and must be read against the pinned artifact at the stated location. Listing a claim here does not endorse it.
+Created in R01 on 2026-12-05 for claims extracted from S01–S08. Subsequent sections cite their own pinned sources and local evidence. Each claim is paraphrased and must be read against the pinned artifact at the stated location. Listing a claim here does not endorse it. [Source register](SOURCES.md)
 
 ## How to read this register
 
@@ -8,12 +8,12 @@ Claims extracted from the pinned sources S01–S08 (see [source register](SOURCE
 
 | Status | Meaning in this register |
 |---|---|
-| verified | This project checked the claim itself. Either it was recomputed locally from numbers in the pinned sources (arithmetic only), or it is a definitional statement read directly from the normative pinned text (S08). A verified claim says nothing about security beyond what was checked. |
+| verified | This project checked the claim itself against pinned normative text, by local arithmetic or by a reproduction under the documented conditions. The status applies to the specific claim and evidence. |
 | conditional | The claim holds only under the stated assumptions, or it is an argument or design premise that has not been tested here. |
 | disputed | Another pinned source, our recomputation or the same source contradicts the claim, or it has been superseded. |
 | unknown | Not reproduced and not checked. Unknown is **not** a pass. Most size, performance and security figures are unknown until R04/R05/R06 reproduce them. |
 
-**Confidence** is in the status assignment, not in the claim: high = checked against the exact pinned bytes or recomputed; medium = depends on reading prose or secondary reporting; low = depends on dynamic or unpinned material. All rows were produced by one AI research agent. **No independent human review has taken place yet**, so no row counts as reviewed under the [security gates](../security/README.md).
+**Confidence** is in the status assignment, not in the claim: high = checked against the exact pinned bytes or recomputed; medium = depends on reading prose or secondary reporting; low = depends on dynamic or unpinned material. The R01 rows were produced by one AI research agent. **No independent human review has taken place yet**, so no row counts as reviewed under the [security gates](../security/README.md).
 
 Page numbers for PDFs are the printed page numbers. For mediawiki and markdown files, locations are section headings plus line numbers in the pinned file.
 
@@ -235,3 +235,16 @@ Added by the R02 task (AI research agent, claude-sonnet-5-5), same format and st
 - Which direction does S03 §13.2 intend for its few-time inequality (N16, UR02-11)?
 - Is there a depth-aware quantum proof (depth D, p machines) for the hash properties, so that a depth cap could enter the proof side as it enters the attack side?
 - Does any current estimate change the Shor resource figures of S35 (C64, N13)?
+
+## R04 — Stateless SLH-DSA baseline (S01, S08, S16–S24)
+
+The implementation author observed these results on the documented local setup. Independent expert reproduction is pending. Commands, assumptions and raw evidence are in the [R04 report](R04-slh-dsa-baseline.md).
+
+| ID | Location | Claim | Status | Assumptions / basis | Conf. | Open objections |
+|---|---|---|---|---|---|---|
+| C100 | S08 §11 Table 2 | SHA2-128s and SHA2-128f are category 1 sets with 32-byte public keys and signatures of 7,856 and 17,088 bytes, respectively. | verified | Normative parameter and length values corroborated by the R04 KATs. | high | Security and operational budgets remain separate questions. |
+| C101 | S18–S23 and R04 vector log | For each selected set, 10 key-generation cases and 14 external Pure signing cases matched the pinned public keys, private keys and signatures byte for byte. The 14 external Pure verification cases matched their expected decisions. | verified | Both pinned implementations computed matching outputs. Eight malformed signatures were rejected by the shared adapter length check before either backend. | high | Scope excludes internal and prehash variants, other parameter sets, and certification. |
+| C102 | R04 vector and mutation logs | Three signature-region bit flips and single-bit changes to the key, message and context were rejected for each set by both implementations. All 25 targeted source mutations were caught. | verified | Two official positive fixtures, bounded negative checks and the in-tree mutation runner v1. | high | This is a finite set of mutation operators. Independent review and broader fuzzing remain open. |
+| C103 | S01 witness layout and R04 witness serialization | The depth-zero four-item fixture serializes to 7,897 bytes for SHA2-128s and 17,129 bytes for SHA2-128f. | verified | 41 bytes above the raw signature length, with a 32-byte key, one-byte script, one-byte control block and CompactSize prefixes. Add two transaction-wide bytes if accounting for the witness marker and flag. | high | The script is illustrative, and these sizes do not predict the final integration layout. |
+| C104 | R04 raw benchmark log | The local run recorded 11 wall-clock samples for each key generation, signing and verification operation per set on slhdsa-c. | verified | One WSL2 host, fixed public benchmark seeds, deterministic signing and one warmup before each series. | high | Platform dependence, background load and input-dependent spread limit extrapolation. |
+| C105 | S24 license notice and U9 | The redistribution license for S18–S23 is established. | unknown | The pinned README provides a notice for NIST-developed software, with no artifact-specific statement for the vector JSON. | low | Retain fetch-only use pending clarification. |
