@@ -8,7 +8,8 @@ Deliver reproducible research, candidate specifications, and a regtest-only inte
 
 - No trusted setup, secret parameter generation, privileged signing or upgrade key, or centrally controlled allowlist.
 - Publish assumptions, derivations, rejected designs, negative results, and test vectors. Reproducible parameters constrain designer discretion but do not prove security.
-- Evaluate public standards on technical merit, using independent papers and implementations. Institutional origin is neither a proof nor a disproof of a backdoor.
+- Evaluate public standards on technical merit, using independent papers and implementations. Institutional origin is neither a proof nor a disproof of a backdoor. No authority (standards body, vendor, or well-known implementer) is an argument; a standard is a source among others and must be checked. Official test vectors used as evidence are cross-checked against independent implementations and, where possible, regenerated from the pinned specification. See [ADR 0002](decisions/0002-verification-first.md) (proposed).
+- Self-custody, censorship resistance, fungibility, the absence of a control point or allowlist, and the cost of running a full node on ordinary hardware are explicit evaluation criteria. The treatment of unmigrated coins without the holder's consent remains an open question, to be documented with sourced arguments, not settled in this charter.
 - Distinguish proven, conditional, experimentally observed, hypothesized and unknown claims. No unsupported security claims, no assertions about private institutional knowledge.
 - Avoid inventing new primitives unless a documented gap survives reproduction and peer review.
 
