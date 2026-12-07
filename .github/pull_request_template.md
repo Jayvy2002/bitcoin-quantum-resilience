@@ -14,4 +14,4 @@
 - [ ] Applicable tests and documentation checks run
 - [ ] Sources and licenses verified for new material
 - [ ] Independent review requested for security-sensitive changes
-- [ ] AI assistance disclosed where applicable
+- [ ] AI assistance disclosed where applicable (`Author-model:` line with the model name, if any)
