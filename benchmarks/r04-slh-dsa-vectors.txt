@@ -1,0 +1,94 @@
+ACVP=c719d09ba78c58c8a2083f0967c23fafb2e088bc
+slhdsa-c=4d41884ab277ad7511fdc54123744a565b79b9a1
+OpenSSL=286ddeaac037533bbdce65b3c689e3f7ffebf0f6 (OpenSSL 3.5.6 7 Apr 2026)
+keyGen SLH-DSA-SHA2-128s tgId=1 tcId=1 PASS public_key_sha256=1b81680d683498ceecb740fad5a33de5bbf63e49a241008ebdafb26447be9b82
+keyGen SLH-DSA-SHA2-128s tgId=1 tcId=2 PASS public_key_sha256=04ae8f5d82b5249bca2e468f0913bdabf7ccf2d7a42e1b76a56d80f337d9b898
+keyGen SLH-DSA-SHA2-128s tgId=1 tcId=3 PASS public_key_sha256=091eeedb19d5cdb25c911f38188657c9f4587c0bf641178ec66aef140674bbfd
+keyGen SLH-DSA-SHA2-128s tgId=1 tcId=4 PASS public_key_sha256=ada26272a3e601a78692a68c2b2483b0e21645d81e8a73e2b7a8d8b9e38b62b9
+keyGen SLH-DSA-SHA2-128s tgId=1 tcId=5 PASS public_key_sha256=69a306637b434b640a645d6489c6707b73122339516fdc060a3c31cf2bf7e13b
+keyGen SLH-DSA-SHA2-128s tgId=1 tcId=6 PASS public_key_sha256=1caa04050146660073734d98d4693aeb6f435add154d9e66d9786752853416b9
+keyGen SLH-DSA-SHA2-128s tgId=1 tcId=7 PASS public_key_sha256=64365c04d411f16aff79f5a7823e631680e0888025c0fb306e277e866733eb4e
+keyGen SLH-DSA-SHA2-128s tgId=1 tcId=8 PASS public_key_sha256=c1aed849087b0f8cfd55f696a2ca1eaa423f995cb762f7c9e65bb125efbdc9ff
+keyGen SLH-DSA-SHA2-128s tgId=1 tcId=9 PASS public_key_sha256=5d8b80ac6b978a6f37df26d97b8154df00f32ef1c72184f51134bfbe623e54ed
+keyGen SLH-DSA-SHA2-128s tgId=1 tcId=10 PASS public_key_sha256=7935505545a1d4b875540fa30ba2270a7d43a26b14ef689e984fc218ee49ad29
+keyGen SLH-DSA-SHA2-128f tgId=3 tcId=21 PASS public_key_sha256=34882da3bd979aeafabcee7836fb847c918fa99744944a41d97c17928519b1ab
+keyGen SLH-DSA-SHA2-128f tgId=3 tcId=22 PASS public_key_sha256=603a30036123b98d3d34de1c9faa9a57188da80a9b3abc4b75e7897a76cb61e7
+keyGen SLH-DSA-SHA2-128f tgId=3 tcId=23 PASS public_key_sha256=5ff23cf5c2c434fc8385cf0305482da06b727cd6832171f268b8654c59f130dd
+keyGen SLH-DSA-SHA2-128f tgId=3 tcId=24 PASS public_key_sha256=58969fd9b68022df759a530cd32eca0d1ca51d7f86055aa897407f85958874ed
+keyGen SLH-DSA-SHA2-128f tgId=3 tcId=25 PASS public_key_sha256=f58bbe7f9d6ad7c43fb36191c980a5be1783412e3c16454140be66732ecfa293
+keyGen SLH-DSA-SHA2-128f tgId=3 tcId=26 PASS public_key_sha256=9117a6fd0e1eb50230a424f05363fc25a1385ac9e65d562bc2e954a7b7a22460
+keyGen SLH-DSA-SHA2-128f tgId=3 tcId=27 PASS public_key_sha256=14eecce98d4af545cea7e219327bc02491d3651e8e8a7659753ece5450507d46
+keyGen SLH-DSA-SHA2-128f tgId=3 tcId=28 PASS public_key_sha256=d351769944ab06724d6a2d1177fa43c6959045549ec5d8b73f483ec3ba122876
+keyGen SLH-DSA-SHA2-128f tgId=3 tcId=29 PASS public_key_sha256=681514be448ee389359c59c62789391e74564572d57d498b8635b71cc1a27fe1
+keyGen SLH-DSA-SHA2-128f tgId=3 tcId=30 PASS public_key_sha256=ad57568120c3b3762f4b21e80091591d2fa0ce0c35b0441f1e184baf3412266f
+sigGen SLH-DSA-SHA2-128f tgId=1 tcId=1 PASS deterministic=True verify=True signature_sha256=bbb6d871d044d556479ec254c41c961a398d720052bad526592525a338eaf645
+sigGen SLH-DSA-SHA2-128f tgId=1 tcId=2 PASS deterministic=True verify=True signature_sha256=1fad53bd39c411b9e25dae16efda929414fa980092a472896e620583262bbc8a
+sigGen SLH-DSA-SHA2-128f tgId=1 tcId=3 PASS deterministic=True verify=True signature_sha256=6c5e0b06d2d47d89ef2a820bb34ec403ccae4ae05e393dc039481e4fcd775b44
+sigGen SLH-DSA-SHA2-128f tgId=1 tcId=4 PASS deterministic=True verify=True signature_sha256=1fc7c2f71d5ce21ea1aaf22d59fe793e69a54c7ca17cd31f67bed5ef4cc634d9
+sigGen SLH-DSA-SHA2-128f tgId=1 tcId=5 PASS deterministic=True verify=True signature_sha256=bd187a576486fcd925f685ed197405d67c80edb7fcaac08e155a6cf33a0bc72d
+sigGen SLH-DSA-SHA2-128f tgId=1 tcId=6 PASS deterministic=True verify=True signature_sha256=7628bdc6d34f189ba2e2bc897793b974ac1d2b9637fe2665244822138a16d894
+sigGen SLH-DSA-SHA2-128f tgId=1 tcId=7 PASS deterministic=True verify=True signature_sha256=795dfc0be3bac375afb2311353daf12e257fa57753f87107adf9e391c2d27741
+sigGen SLH-DSA-SHA2-128s tgId=19 tcId=157 PASS deterministic=True verify=True signature_sha256=8879dda149e5f0095952e9f330014ec2c056dc688fb73e7673dfcd126f3fba4a
+sigGen SLH-DSA-SHA2-128s tgId=19 tcId=158 PASS deterministic=True verify=True signature_sha256=6482d4a9ed2109559973e854ac764f441a77dfc29122e3ba7718d61fb4dc44fc
+sigGen SLH-DSA-SHA2-128s tgId=19 tcId=159 PASS deterministic=True verify=True signature_sha256=71f2cb2c36363790d492a19aa345df5f907a85db00a485d521392eb856b94a78
+sigGen SLH-DSA-SHA2-128s tgId=19 tcId=160 PASS deterministic=True verify=True signature_sha256=174d85454652fac6a43517dbc38012de37acf14ff603291ba754d46c4a0cc83a
+sigGen SLH-DSA-SHA2-128s tgId=19 tcId=161 PASS deterministic=True verify=True signature_sha256=4040dbf454393108894f8aafddc46404b939cc2fc3023f376946711dc948a40d
+sigGen SLH-DSA-SHA2-128s tgId=19 tcId=162 PASS deterministic=True verify=True signature_sha256=b54fec0707111e05b8b15a8b193a1f4ed026adcbbdd43222bb975db03fd05672
+sigGen SLH-DSA-SHA2-128s tgId=19 tcId=163 PASS deterministic=True verify=True signature_sha256=88d15e33372fcb2c112421969f1eda94e3a818cdeab6917303da91e5cb6093d0
+sigGen SLH-DSA-SHA2-128f tgId=37 tcId=313 PASS deterministic=False verify=True signature_sha256=aa8fb613467f70cc35ff83ee85b57cd22d9134e15c450a4763700c365b5baaaa
+sigGen SLH-DSA-SHA2-128f tgId=37 tcId=314 PASS deterministic=False verify=True signature_sha256=73897184b721a25456107da67779d4b111b788145a339095b068e0f4ad085aa8
+sigGen SLH-DSA-SHA2-128f tgId=37 tcId=315 PASS deterministic=False verify=True signature_sha256=e93a4d575d03ed71019c245c345743e011dc03a52c75a7f99f8379b6c776a1d1
+sigGen SLH-DSA-SHA2-128f tgId=37 tcId=316 PASS deterministic=False verify=True signature_sha256=84e4a2a43a35a2bc7a10d7dd573db52f3f42df30e6f0a85193b07a9f5132f0a0
+sigGen SLH-DSA-SHA2-128f tgId=37 tcId=317 PASS deterministic=False verify=True signature_sha256=8614a98d1868a0a10cd50ee403cd3f8648275248762d09023fda510a7d16db52
+sigGen SLH-DSA-SHA2-128f tgId=37 tcId=318 PASS deterministic=False verify=True signature_sha256=f14772b70948fa8a4f8f7b0e91dee2a6f35e1ace9e4884731d39dd359d600670
+sigGen SLH-DSA-SHA2-128f tgId=37 tcId=319 PASS deterministic=False verify=True signature_sha256=ecc0448f3410fd6ff28f6e660121a4becfefafaf4bbf6a375d0c0bc467031d0a
+sigGen SLH-DSA-SHA2-128s tgId=55 tcId=469 PASS deterministic=False verify=True signature_sha256=88adc816e89eeb790e789f92d16aca13875a8fe33e2ffd6bf897c9539f2b1efd
+sigGen SLH-DSA-SHA2-128s tgId=55 tcId=470 PASS deterministic=False verify=True signature_sha256=dd8f852060ad9dd55ad405fcd2a85bd1c4e2a90a510081c53e8fb872e2ba9df5
+sigGen SLH-DSA-SHA2-128s tgId=55 tcId=471 PASS deterministic=False verify=True signature_sha256=cea55610c82fffe76e5d5a5bb47c87b1dc3f87411af795d7b2c252984c12bb46
+sigGen SLH-DSA-SHA2-128s tgId=55 tcId=472 PASS deterministic=False verify=True signature_sha256=61d3642e15f24020f03f6e900b75b59066b4a4cbddc580fd6070cbc48d3f2fa1
+sigGen SLH-DSA-SHA2-128s tgId=55 tcId=473 PASS deterministic=False verify=True signature_sha256=fe260c21029044cb8298ca016b5f8fdd08246e8e0612f5109a58a4b760071e9a
+sigGen SLH-DSA-SHA2-128s tgId=55 tcId=474 PASS deterministic=False verify=True signature_sha256=a4907ba3b95b01ad46170e4810fa4928afe8b4098fce595dc63c7d509594a5a7
+sigGen SLH-DSA-SHA2-128s tgId=55 tcId=475 PASS deterministic=False verify=True signature_sha256=0f069c766488682f0ba9fdd119d79bd1823703214233effaef8ac0a7da69ffad
+sigVer SLH-DSA-SHA2-128f tgId=1 tcId=1 PASS decision=True verification=native
+sigVer SLH-DSA-SHA2-128f tgId=1 tcId=2 PASS decision=False verification=native
+sigVer SLH-DSA-SHA2-128f tgId=1 tcId=3 PASS decision=False verification=length-guard
+sigVer SLH-DSA-SHA2-128f tgId=1 tcId=4 PASS decision=False verification=native
+sigVer SLH-DSA-SHA2-128f tgId=1 tcId=5 PASS decision=False verification=native
+sigVer SLH-DSA-SHA2-128f tgId=1 tcId=6 PASS decision=False verification=native
+sigVer SLH-DSA-SHA2-128f tgId=1 tcId=7 PASS decision=False verification=length-guard
+sigVer SLH-DSA-SHA2-128f tgId=1 tcId=8 PASS decision=False verification=native
+sigVer SLH-DSA-SHA2-128f tgId=1 tcId=9 PASS decision=False verification=native
+sigVer SLH-DSA-SHA2-128f tgId=1 tcId=10 PASS decision=False verification=native
+sigVer SLH-DSA-SHA2-128f tgId=1 tcId=11 PASS decision=True verification=native
+sigVer SLH-DSA-SHA2-128f tgId=1 tcId=12 PASS decision=False verification=length-guard
+sigVer SLH-DSA-SHA2-128f tgId=1 tcId=13 PASS decision=False verification=length-guard
+sigVer SLH-DSA-SHA2-128f tgId=1 tcId=14 PASS decision=False verification=native
+sigVer SLH-DSA-SHA2-128s tgId=19 tcId=253 PASS decision=False verification=length-guard
+sigVer SLH-DSA-SHA2-128s tgId=19 tcId=254 PASS decision=False verification=native
+sigVer SLH-DSA-SHA2-128s tgId=19 tcId=255 PASS decision=False verification=native
+sigVer SLH-DSA-SHA2-128s tgId=19 tcId=256 PASS decision=False verification=native
+sigVer SLH-DSA-SHA2-128s tgId=19 tcId=257 PASS decision=False verification=length-guard
+sigVer SLH-DSA-SHA2-128s tgId=19 tcId=258 PASS decision=True verification=native
+sigVer SLH-DSA-SHA2-128s tgId=19 tcId=259 PASS decision=False verification=native
+sigVer SLH-DSA-SHA2-128s tgId=19 tcId=260 PASS decision=False verification=length-guard
+sigVer SLH-DSA-SHA2-128s tgId=19 tcId=261 PASS decision=False verification=native
+sigVer SLH-DSA-SHA2-128s tgId=19 tcId=262 PASS decision=False verification=native
+sigVer SLH-DSA-SHA2-128s tgId=19 tcId=263 PASS decision=True verification=native
+sigVer SLH-DSA-SHA2-128s tgId=19 tcId=264 PASS decision=False verification=length-guard
+sigVer SLH-DSA-SHA2-128s tgId=19 tcId=265 PASS decision=False verification=native
+sigVer SLH-DSA-SHA2-128s tgId=19 tcId=266 PASS decision=False verification=native
+negative SLH-DSA-SHA2-128s tcId=258 randomizer PASS decision=False
+negative SLH-DSA-SHA2-128s tcId=258 fors_node PASS decision=False
+negative SLH-DSA-SHA2-128s tcId=258 ht_auth PASS decision=False
+negative SLH-DSA-SHA2-128s tcId=258 wrong_key PASS decision=False
+negative SLH-DSA-SHA2-128s tcId=258 wrong_message PASS decision=False
+negative SLH-DSA-SHA2-128s tcId=258 wrong_context PASS decision=False
+witness SLH-DSA-SHA2-128s tcId=258 bytes=7897 with_marker_and_flag=7899 sha256=2cc25682e41d5f0ccbc52d31f3a6d4ac91bd499dd1d60c02d035ee2b8842590b
+negative SLH-DSA-SHA2-128f tcId=1 randomizer PASS decision=False
+negative SLH-DSA-SHA2-128f tcId=1 fors_node PASS decision=False
+negative SLH-DSA-SHA2-128f tcId=1 ht_auth PASS decision=False
+negative SLH-DSA-SHA2-128f tcId=1 wrong_key PASS decision=False
+negative SLH-DSA-SHA2-128f tcId=1 wrong_message PASS decision=False
+negative SLH-DSA-SHA2-128f tcId=1 wrong_context PASS decision=False
+witness SLH-DSA-SHA2-128f tcId=1 bytes=17129 with_marker_and_flag=17131 sha256=65213a932dd4f6b64d1c686831b201daac480c28ab23dda7fa64145b58bdd22a
+ACVP cases passed per implementation: 76

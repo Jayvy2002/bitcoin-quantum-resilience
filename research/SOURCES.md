@@ -107,3 +107,25 @@ The four timed downloads were saved with their headers, and each digest came wit
 ## Evidence record template
 
 Source ID; exact version/commit; date; archival URL; SHA-256 of artifact; license; claim; location (section/page); assumptions; reproduction steps; observed output; reviewer; confidence; open objections. Keep raw logs and negative results. Never infer authors' motives from curve choice alone.
+
+## Pinned evidence records S16–S24 (R04)
+
+Retrieved 2026-12-06 UTC. SHA-256 covers the exact downloaded bytes. S18–S23 are the NIST Automated Cryptographic Validation Protocol (ACVP) public sample vectors in release v1.1.0.44, with `vsId=53`, `algorithm=SLH-DSA`, `revision=FIPS205`, and `isSample=true`. The repository's MIT license applies to the R04 adapter and tests. R04 fetches and verifies upstream files locally and carries no copies of the upstream sources, binaries, or vector JSON.
+
+| ID | Pinned artifact | Exact revision | SHA-256 of artifact (bytes) | License (as stated by source) | Archive / immutable URL |
+|---|---|---|---|---|---|
+| S16 | PQ Code Package `slhdsa-c` source tarball | `4d41884ab277ad7511fdc54123744a565b79b9a1` | `65ee67e78b341f0f258563b26c8b4167055f805ee2f0b4cef90a09c86cd70025` (108 096) | Apache-2.0 OR ISC OR MIT in C source headers and included `LICENSE` | https://codeload.github.com/pq-code-package/slhdsa-c/tar.gz/4d41884ab277ad7511fdc54123744a565b79b9a1 |
+| S17 | OpenSSL 3.5.6 source tarball | tag `openssl-3.5.6`, commit `286ddeaac037533bbdce65b3c689e3f7ffebf0f6` | `135c4c043db5d480d7dd4d3c0e96f0cb3cbee574e48c3cc505c540e65ffa1746` (53 312 784) | Apache-2.0 in `LICENSE.txt` and SLH-DSA provider source headers | https://codeload.github.com/openssl/openssl/tar.gz/286ddeaac037533bbdce65b3c689e3f7ffebf0f6 |
+| S18 | NIST ACVP keyGen prompt | `c719d09ba78c58c8a2083f0967c23fafb2e088bc` | `20a6614abc77fb6e9a6046727e07eddcd1d49bfad6d9b2cd6b8f01b5e05c2dc6` (32 454) | Vector-specific license unverified (U9) | https://raw.githubusercontent.com/usnistgov/ACVP-Server/c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files/SLH-DSA-keyGen-FIPS205/prompt.json |
+| S19 | NIST ACVP keyGen expected results | same commit as S18 | `d3f5ba0b5e729b1dfe7907ef8fd600b6318e98c2879baec73dbad8c1e55ad092` (45 192) | Vector-specific license unverified (U9) | https://raw.githubusercontent.com/usnistgov/ACVP-Server/c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files/SLH-DSA-keyGen-FIPS205/expectedResults.json |
+| S20 | NIST ACVP sigGen prompt | same commit as S18 | `b261941fdb250fa3f8613a1109b344d40fc96907afc327b0517780b387d4ed8a` (5 570 836) | Vector-specific license unverified (U9) | https://raw.githubusercontent.com/usnistgov/ACVP-Server/c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files/SLH-DSA-sigGen-FIPS205/prompt.json |
+| S21 | NIST ACVP sigGen expected results | same commit as S18 | `4e0954ddcb751fd081ac46dcf96333cffb628ac6d1fcf1302804cd685b5cdeaf` (32 595 492) | Vector-specific license unverified (U9) | https://raw.githubusercontent.com/usnistgov/ACVP-Server/c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files/SLH-DSA-sigGen-FIPS205/expectedResults.json |
+| S22 | NIST ACVP sigVer prompt | same commit as S18 | `42c00dcb860901b310ab6b3b3e25c6cb18d473306cb6a173a8675e93c88245ad` (30 579 590) | Vector-specific license unverified (U9) | https://raw.githubusercontent.com/usnistgov/ACVP-Server/c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files/SLH-DSA-sigVer-FIPS205/prompt.json |
+| S23 | NIST ACVP sigVer expected results | same commit as S18 | `f7a5744806df55bd603fbefc637f438756246f963cd5160c5596ec3c7919d3fe` (39 216) | Vector-specific license unverified (U9) | https://raw.githubusercontent.com/usnistgov/ACVP-Server/c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files/SLH-DSA-sigVer-FIPS205/expectedResults.json |
+| S24 | NIST ACVP-Server README and license notice | same commit as S18 | `46e2f346d7ba4755427bd34dac35b091567ebc6778838ab839565d5724525e39` (21 473) | NIST-developed software notice in the License section (U9) | https://raw.githubusercontent.com/usnistgov/ACVP-Server/c719d09ba78c58c8a2083f0967c23fafb2e088bc/README.md |
+
+### R04 inaccessible or unresolved sources
+
+| # | Source | Status | What is missing / next step |
+|---|---|---|---|
+| U9 | S18–S24 ACVP vector license | The six JSON artifacts and the README were reachable. The GitHub repository license API returned HTTP 404. The pinned README notice covers NIST-developed software and the JSON files contain no license field. | Applicability of the notice to generated vector JSON is unverified. The [reproduction command](R04-slh-dsa-baseline.md#reproduction) downloads the pinned JSON for local use. Obtain explicit license confirmation before redistributing it. |
