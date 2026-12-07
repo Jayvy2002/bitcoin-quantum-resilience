@@ -129,3 +129,13 @@ Retrieved 2026-12-06 UTC. SHA-256 covers the exact downloaded bytes. S18–S23 a
 | # | Source | Status | What is missing / next step |
 |---|---|---|---|
 | U9 | S18–S24 ACVP vector license | The six JSON artifacts and the README were reachable. The GitHub repository license API returned HTTP 404. The pinned README notice covers NIST-developed software and the JSON files contain no license field. | Applicability of the notice to generated vector JSON is unverified. The [reproduction command](R04-slh-dsa-baseline.md#reproduction) downloads the pinned JSON for local use. Obtain explicit license confirmation before redistributing it. |
+
+
+## Pinned evidence records S40–S59 (R03)
+
+- **S40 — Bitcoin Core source archive.** Tag `v29.0`, annotated tag object `be613e616f499adaf841042de54bdc8e5e885328`, peeled commit `f490f5562d4b20857ef8d042c050763795fd43da`. Retrieved 2026-12-07 UTC. SHA-256 `0411727f61e013b11effe21275d9b36950b9f7e86ae301ab67c830a0bf7e9075` (12,941,163 bytes of downloaded gzip). License: MIT in root `COPYING`; vendored secp256k1 has a separate MIT `src/secp256k1/COPYING`. Tag resolution and one extracted file's Git blob identity were checked through GitHub's API. [Commit archive](https://codeload.github.com/bitcoin/bitcoin/tar.gz/f490f5562d4b20857ef8d042c050763795fd43da)
+- **S41 — Bitcoin Optech newsletter source, 2025-04-04.** `_posts/en/newsletters/2025-04-04-newsletter.md`, commit `4ab88bb0f76bfbdfec2db37efbd6ca79aca4a752`. Retrieved 2026-12-07 UTC. SHA-256 `353cbb4636929bf6d5e8b6809fccfdb8ac862b17eca56c845d48c3632292f0ea` (47,630 bytes). License: MIT, same tree and `LICENSE.txt` as S06 and S07. It records arguments around restrictions, including the issue of timelocks extending beyond a deadline. The discussion summary is evidence of the arguments reported there. [Pinned raw source](https://raw.githubusercontent.com/bitcoinops/bitcoinops.github.io/4ab88bb0f76bfbdfec2db37efbd6ca79aca4a752/_posts/en/newsletters/2025-04-04-newsletter.md)
+
+### R03 inaccessible or unresolved sources
+
+S40 and S41 were accessible. The trace uses the commit archive and does not establish signed-tag or release-distribution authenticity. S41's linked primary discussion and rescue implementation evidence remain unpinned in R03; the policy question stays open. Discovery references S13 and S14 were not needed to derive the code observations, and no formal reduction or independent proof was established from them. External mnemonic and signer implementations are unevaluated. The archive and search commands and their observed output are in the [R03 report](R03-bitcoin-core-dependencies.md#reproduction-and-raw-evidence).
