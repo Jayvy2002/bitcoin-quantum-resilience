@@ -186,3 +186,67 @@ sha256sum hk-2022-346.pdf nist-pqc-call-2016.pdf zalka-9711070.pdf bb-2017-789.p
 ### R03 inaccessible or unresolved sources
 
 S40 and S41 were accessible. The trace uses the commit archive and does not establish signed-tag or release-distribution authenticity. S41's linked primary discussion and rescue implementation evidence remain unpinned in R03; the policy question stays open. Discovery references S13 and S14 were not needed to derive the code observations, and no formal reduction or independent proof was established from them. External mnemonic and signer implementations are unevaluated. The archive and search commands and their observed output are in the [R03 report](R03-bitcoin-core-dependencies.md#reproduction-and-raw-evidence).
+
+## Watch 2026-12-07
+
+Sources S60–S68 of the watch dated 2026-12-07 (tracking [issue #24](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/24)). They were **retrieved on 2026-12-09, 17:34–17:38 ET (22:34–22:38 UTC)** by an AI research agent (claude-sonnet-5-5), so they show the state of each source on that day, not on 2026-12-07. S69–S79 are unused. SHA-256 values are of the exact bytes downloaded (`curl` 8.11.0, `sha256sum` 8.32). A pin records *what was read*, not that its content is correct. No artifact is committed here. Pinning a source does not endorse it, and no authority, vendor or institution named below is treated as an argument ([ADR 0002](../docs/decisions/0002-verification-first.md)). One claim per source is in the [claim register](CLAIMS.md). The pinning agent is a model made by the publisher of S61; no assessment of S61 is made here, and a review of any later assessment should take this into account.
+
+| ID | Source | Role |
+|---|---|---|
+| S60 | [Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities (ONCD, NSA, CISA; 2026-12-02)](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities) | **Context signal, not an authority.** It names no algorithm. No conclusion is drawn from it |
+| S61 | [Anthropic, "Galactic quasi-polynomial quantum algorithms for integral and module lattices" (November 2026)](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf) | Primary source of the stated results. Not read in full; proofs not checked. **Applicability to ML-DSA is an open question** |
+| S62 | [CIRG, "Initial Assessment of Anthropic's Findings on Lattice Cryptography" (2026-11-30)](https://cirg.org/statements/1/) | Secondary source on S61. Not evidence for any property of S61 |
+| S63 | [Delving Bitcoin topic 3288, "Separate leaf types for ECC and PQC scripts"](https://delvingbitcoin.org/t/separate-leaf-types-for-ecc-and-pqc-scripts/3288) | Design discussion linked to issue #24. A discussion, not a specification |
+| S64 | [`bitcoin/bips` pull request #2398, P2MR ML-DSA-65 transaction authorization](https://github.com/bitcoin/bips/pull/2398) | Draft proposal; open and not merged at retrieval |
+| S65 | [`bitcoin/bips` pull request #2388, BIP 360 depth-zero script execution](https://github.com/bitcoin/bips/pull/2388) | **Merged** on 2026-12-09, before retrieval. Changes the BIP 360 text pinned as S01; see the C103 dependency note in the claim register |
+| S66 | [`bitcoin/bips` pull request #2294, BIP 362 output public key exposure classification](https://github.com/bitcoin/bips/pull/2294) | Draft proposal; open and not merged at retrieval |
+| S67 | [ePrint 2026/1916, ECDLP resource estimate for secp256k1 on a trapped-ion architecture](https://eprint.iacr.org/2026/1916) | Resource **estimate** for the elliptic-curve discrete logarithm. Not a demonstration |
+| S68 | [ePrint 2026/2194, black-box impossibility result for threshold signing of standard hash-based signatures](https://eprint.iacr.org/2026/2194) | Bears on multisig and self-custody (ADR 0002): whether a threshold key can replace several on-chain keys for hash-based signatures. **No conclusion for this project until the paper is read and checked** |
+
+### Pinned evidence records S60–S68
+
+| ID | Pinned artifact | Exact revision | SHA-256 of artifact (bytes) | License | Archive / immutable URL |
+|---|---|---|---|---|---|
+| S60 | HTML of the statement page | "Released December 02, 2026"; no version identifier | live: `181c66cd91388c5937a0faf1e38006c8ac1380a25854f29c0d5500c113220362` (57 960). Archive capture, after gunzip: `069e3a9c518228905bb138c05ec6e9dca84a2d699d46f9793aa978c239cbb395` (57 960); as served (gzip): `3a2cfedc13af15ed07544fbb08bde2311b9f25cce9974bc4e91834bc834215d9`. Page bytes differ; the text from "Released December 02" to "Related Articles" is identical. The live hash does not reproduce (see UW-5) | **Not verified.** No licence statement found on the page | https://web.archive.org/web/20261209100708id_/https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities |
+| S61 | `lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf` in `anthropics/formal-math` (283 pages) | repo commit `6bb031d7ecd6f25331359cd20e5d4333f389da9b` (main, 2026-12-02T18:16:55Z); last commit touching the file `44431b0b294e191241f480adc840c811fda1f44e` (2026-11-30); git blob `7923d429bb02cff07f82cf4959090bba23b36d74` | `7b71950d47bea41760b3e32908c7f90f470074d2d8e289c5daec01c139559b22` (2 777 948) | Apache-2.0: `lattices/NOTICE` states that the papers are included under it; `LICENSE` and `lattices/LICENSE` are the Apache 2.0 text (git blob `261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64`). No licence mention found in the PDF text | https://raw.githubusercontent.com/anthropics/formal-math/6bb031d7ecd6f25331359cd20e5d4333f389da9b/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf |
+| S62 | HTML of the statement | dated November 30, 2026; no version identifier | `778ea625971b4ceaa59a18072444ffb51cb2b8be9d392f3a7887330b84177246` (11 053); the archive capture is byte-identical | **Not verified.** No licence statement found on the page | https://web.archive.org/web/20261208221307id_/https://cirg.org/statements/1/ |
+| S63 | Topic JSON (`…/3288.json`) | **19 posts** at retrieval, post ids `9417` to `9789`; created 2026-12-06T22:28:52Z; last post 2026-12-09T21:58:08Z. Issue #24 recorded 6 posts on 2026-12-07 | live: `10ec921f449441833aba8df60dc7fb69d73db5b488516e9fd3610fbb34f3bef9` (101 797). Archive capture made at retrieval, as served (gzip): `e50bac508e0e631693f00a6be89c04f418db71008bf7cf996ab90a6823fcbade`. The 19 post bodies and versions are identical in both. The live JSON holds changing counters, so its hash is not expected to reproduce | **Not verified.** The forum terms page says submitted content belongs to the poster; no open licence found for this topic | https://web.archive.org/web/20261209223742id_/https://delvingbitcoin.org/t/separate-leaf-types-for-ecc-and-pqc-scripts/3288.json |
+| S64 | `bip-p2mr-mldsa65.md` at the PR head | head `65722eafdf7ca42a8461d1df0c7367169da86ff9`; base `8a959f1c18583398b56f5e727c26ce2d2619020e`; **open, `mergedAt` null**, updated 2026-12-09T21:59:00Z; git blob `3d55212c8a0ddac3504a6180ba4f8141966db6c0` | `b62e1be37259319a0f8cbf92dab6be6046e5d0d8057fcab3609eaaa5f38e492c` (12 538) | BSD-3-Clause (preamble and Copyright section) | https://github.com/bitcoin/bips/blob/65722eafdf7ca42a8461d1df0c7367169da86ff9/bip-p2mr-mldsa65.md |
+| S65 | `bip-0360.mediawiki` at the PR head and at the merge commit (identical bytes) | head `59520473c15be207f36155a0c83f0351de260436`; base `c597d68e983096f623817c9feb1692d46722eb89` (the S01 repo commit); **merged 2026-12-09T15:20:18Z**, merge commit `c1adae92e056679a24d0849d46a9909e5f3cbf93`; git blob `7f8ab5f1fad8ee4957d25e1133816dd5d113cb7b`; header `Version: 0.13.0`, `Status: Draft`. The PR also changes `bip-0360/ref-impl/common/tests/data/p2mr_spending.json` (git blob `77330a1c33e163eb81d6321660c29fd069db3720`) | BIP: `26573af2d70fd099f065824f8ce768a4f4f16e1eca98406e3a4632949b3f79c1` (35 782). Vector file at the head: `99f1e3eaf672f1b19370503ac037edd191a54d95692a3aa67e0dc552794ed49e` (142 473) | BSD-3-Clause (header `License:` field) | https://github.com/bitcoin/bips/blob/c1adae92e056679a24d0849d46a9909e5f3cbf93/bip-0360.mediawiki |
+| S66 | `bip-0362.md` at the PR head | head `89b9ef8ea23564372654097ddc5e0618172a7a8d`; base `f9cff97a6baa76ad213fbc4acfb286e016efdbef`; **open, `mergedAt` null**, updated 2026-12-09T14:41:59Z; header `Version: 0.8.1`; git blob `71c509fef6dd0b254e802a6a0d5c14d614516a00`. The head recorded on 2026-12-07, `b5d67cb77d7c0d9162b3371412b2d85f1de06116`, is 29 commits behind this one | `6fdb3e014f48b64e8a44b3918be5500250aaf44ddea1dae7e27a17986f42ebc6` (38 758) | BSD-2-Clause OR CC0-1.0 (preamble and Copyright section) | https://github.com/bitcoin/bips/blob/89b9ef8ea23564372654097ddc5e0618172a7a8d/bip-0362.md |
+| S67 | ePrint 2026/1916 PDF (70 pages) | title page "Dated: September 7, 2026"; landing page history: received 2026-09-08, approved 2026-09-10, no later revision listed | PDF: `94d77219a5793fbcd1141b7b8a80991570629244ca4e9aa5e5ff7f72c53b6102` (1 685 959). Landing page: `beba1da0118d123748f31f2f885eab1e2479e231db49bbe96b6dd8703321a97e` (20 541), byte-identical to capture `20261205154359` | CC BY 4.0 (licence link on the landing page) | https://web.archive.org/web/20260918234438id_/https://eprint.iacr.org/2026/1916.pdf |
+| S68 | ePrint 2026/2194 PDF (27 pages) | title page "September 23, 2026"; landing page history: received 2026-09-23, approved 2026-09-26, no later revision listed | PDF: `40e40994db86599b2f4b70a182a6938c7a82350fbeaf0902cf4a62fb0fe94839` (689 433). Landing page: `4a915bc13a99195a05366e6d3ba44dfa9c688add7fd92d6ef165dca992fe70f2` (16 140), byte-identical after gunzip to capture `20261209223816`, made at retrieval | CC BY 4.0 (licence link on the landing page) | https://web.archive.org/web/20260928162400id_/https://eprint.iacr.org/2026/2194.pdf |
+
+### Integrity cross-checks (S60–S68)
+
+- S61, S64, S65, S66: `git hash-object` of each downloaded file equals the blob SHA that the GitHub API reports, so the bytes are tied to the commit.
+- S62: SHA-1 (base32) of the live page is `IJ2IH3DKZZP45YUGLZZXRLF5GL2GGYS3`, equal to the CDX digest of capture `20261208221307`.
+- S67: SHA-1 (base32) of the PDF is `MQHVJANPYM4TFZHUT2L34NKRM4WQEXPQ`, equal to the CDX digest of capture `20260918234438`.
+- S68: SHA-1 (base32) of the PDF is `UUPDRMCVLLW5TOTSYLSHJA5M3GIIYQ6X`, equal to the CDX digest of capture `20260928162400`.
+
+### Inaccessible or unresolved sources (watch 2026-12-07)
+
+| # | Source | Status | What is missing / next step |
+|---|---|---|---|
+| UW-1 | S67 and S68 origin PDFs (`eprint.iacr.org/2026/<number>.pdf`) | **Inaccessible to automated retrieval**: HTTP 403 on both. The landing pages and the Wayback PDFs were reachable. The PDFs pinned here come from the archive and were not compared with the origin. | A human downloads each PDF in a browser and compares SHA-256. |
+| UW-2 | Licences of S60, S62, S63 | **Not verified.** | Do not redistribute these texts; confirm with each publisher before any redistribution. |
+| UW-3 | S61 Lean formalization and papers 2–4 in the same folder | Not pinned beyond the repository commit, not built, not checked. | Needed before any statement about the correctness of S61. |
+| UW-4 | Linked sources inside S63 and S64 (other threads, a social-media post cited in S63, the S64 reference implementation) | Not pinned. | Pin before any claim depends on them. |
+| UW-5 | S60 and S63 live bytes | **Not stable.** A second download a few minutes after the first gave different SHA-256 values for both. The S60 article text, and the S63 post count, bodies and versions, were identical to the first download. The other eight files of the retrieval commands reproduced. | Compare content, not live-page hashes. For fixed bytes, use the archive captures. |
+
+Retrieval commands (do not pass `--compressed`):
+
+```sh
+curl -sSfL -o cisa.html https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities
+curl -sSfL -o cirg1.html https://cirg.org/statements/1/
+curl -sSfL -o delving-3288.json https://delvingbitcoin.org/t/separate-leaf-types-for-ecc-and-pqc-scripts/3288.json
+curl -sSfL -o anthropic-01.pdf https://raw.githubusercontent.com/anthropics/formal-math/6bb031d7ecd6f25331359cd20e5d4333f389da9b/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf
+R=https://raw.githubusercontent.com/bitcoin/bips
+curl -sSfL -o bip-pr2398.md $R/65722eafdf7ca42a8461d1df0c7367169da86ff9/bip-p2mr-mldsa65.md
+curl -sSfL -o bip-0360-2388.mediawiki $R/c1adae92e056679a24d0849d46a9909e5f3cbf93/bip-0360.mediawiki
+curl -sSfL -o p2mr_spending.json $R/59520473c15be207f36155a0c83f0351de260436/bip-0360/ref-impl/common/tests/data/p2mr_spending.json
+curl -sSfL -o bip-pr2294.md $R/89b9ef8ea23564372654097ddc5e0618172a7a8d/bip-0362.md
+curl -sSfL -o eprint-2026-1916.pdf https://web.archive.org/web/20260918234438id_/https://eprint.iacr.org/2026/1916.pdf
+curl -sSfL -o eprint-2026-2194.pdf https://web.archive.org/web/20260928162400id_/https://eprint.iacr.org/2026/2194.pdf
+sha256sum cisa.html cirg1.html delving-3288.json anthropic-01.pdf bip-pr2398.md bip-0360-2388.mediawiki p2mr_spending.json bip-pr2294.md eprint-2026-1916.pdf eprint-2026-2194.pdf
+```
