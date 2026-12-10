@@ -326,3 +326,118 @@ C103 depends on the outcome of `bitcoin/bips` #2388, which restores script execu
 | C234 | Verified | S84 and [Debian run](R04-followup-adr0002.md#reproduction-and-raw-evidence) | Both libraries rebuilt on Debian 12.15 and reproduced the Ubuntu logs byte for byte, including 76 ACVP cases per implementation and 25 targeted mutants killed. |
 | C235 | Open | C234 | The second userspace shares the same x86-64 machine and kernel. Cross-machine, cross-architecture, non-glibc and cross-kernel behavior are unverified. |
 | C236 | Open (security assessment) | C226–C228, T4, G2/G5 | Public constants and local verification reduce certain sources of discretion and dependency. The tests do not establish resistance to concealed design weaknesses or the policy risks of a future integration. |
+
+## C103 re-verification (#30)
+
+Added by an AI research agent (claude-sonnet-5-5) on 2026-12-10 for [issue #30](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/30), against the merged BIP 360 0.13.0 text (S65) and BIP 341 / BIP 342 (S100, S101). See the [source records](SOURCES.md#c103-re-verification-30). Existing rows, including C103, are unchanged. C243–C259 are unused. **No row below has been independently reviewed**, and none is a security claim. No design or primitive is selected.
+
+**Result: the C103 sizes are unchanged** (7,897 and 17,129 bytes). **C103 keeps the status `verified`**, now checked against S01 and S65, as a serialization size only. What changed is the context of the fixture: under S65 it would not be a valid spend (C241).
+
+| ID | Location | Claim | Status | Assumptions / basis | Conf. | Open objections |
+|---|---|---|---|---|---|---|
+| C240 | Re-verifies C103. S65 lines 224–238 (witness elements, control block, commitment) | The C103 fixture serializes to 7,897 bytes (SHA2-128s) and 17,129 bytes (SHA2-128f) under the S65 witness layout, as under S01. Version 0.13.0 does not change the control block length rule (1 + 32·*m* bytes) or which stack elements are the script and control block. | verified | Recomputed twice: with the R04 serializer, and from the item lengths without repository code. Zero bytes stand in for signature and key, since only lengths affect the size. 41 bytes above the signature length; 2 more with marker and flag. | high | The native SLH-DSA libraries were not rebuilt. A size, not a statement about validity, fees or a future output type. |
+| C241 | Qualifies C103. S01 line 252; S65 line 239; S101 lines 63, 93 and 132; S100 lines 139–144 | Under 0.13.0 the C103 fixture bytes would fail script validation: the depth-zero script is executed, and the raw signature (7,856 or 17,088 bytes) exceeds the 520-byte limit on initial stack elements. Under 0.12.1, a depth-zero spend whose commitment matched succeeded without reaching that rule. | verified | Read of the pinned text. Control byte `c1` gives leaf version `0xc0`, so S101 applies, and the script `ac` contains no `OP_SUCCESSx`. Independently of the limit, `OP_CHECKSIG` with a 32-byte key accepts only a 64- or 65-byte BIP 340 signature. | high | Not executed in any interpreter. The fixture builds no output or transaction. This says nothing against SLH-DSA itself or against a future opcode or leaf version with other rules. |
+| C242 | S65 `p2mr_spending.json`; S65 line 263 | The one depth-zero accept vector (`OP_CHECKSIG` leaf) has a 103-byte witness, matching the figure in the BIP text. The invalid vector `p2mr_spend_depth_zero_missing_signature` has a 38-byte witness (script and control block only) and expects the error "missing signature". For both, the recomputed `TapLeaf` hash matches the spent `scriptPubKey`. | verified | Local parse, serialization and tagged-hash recomputation. | high | The expected accept and reject results are the vector authors' statements: the signature was not verified and no script was executed here. |
+
+### Effect on C103 and related rows
+
+- **C103** stays `verified` for the stated sizes. Its note "the script is illustrative" now matters more: the fixture is a size model, and R04 describes it as taking its shape from the S01 draft. It must not be read as a spend that BIP 360 0.13.0 accepts.
+- The 520-byte limit applies to tapscript at any depth. In S01, the depth-zero shortcut was what kept this fixture from reaching it.
+- **Not re-verified here:** other rows read from S01. The S01-to-S65 diff changes text that C02 (version string) and C03 (witness-size examples, heading and line numbers) refer to. Their statuses are unchanged and a follow-up is needed before citing them for 0.13.0.
+
+### Commands and raw output
+
+Run from the repository root, in the same shell as the [retrieval commands](SOURCES.md#c103-retrieval-commands-and-raw-output) (`$D` holds the downloaded files). Environment: Windows 11, Git Bash, Python 3.13.3; use `python3` where `python` is not available.
+
+Rule locations (long lines are cut):
+
+```sh
+grep -n -e "m = 0'', succeed immediately" -e "Execute the script, according" "$D"/bip-0360-s01.mediawiki "$D"/bip-0360-s65.mediawiki | sed "s|$D/||" | cut -c1-119
+grep -n -e "violates any resource limits" -e "Stack element size limit" -e "signature is validated against the public key" "$D/bip-0342.mediawiki" | cut -c1-160
+grep -n -e "bytes long, return" -e "^\* Otherwise, fail" "$D/bip-0341.mediawiki" | cut -c1-60
+```
+
+```text
+bip-0360-s01.mediawiki:252:** If ''m = 0'', succeed immediately.
+bip-0360-s01.mediawiki:253:** Execute the script, according to the script rules specified in BIP 342, using the witness
+bip-0360-s65.mediawiki:239:** Execute the script, according to the script rules specified in BIP 342, using the witness
+63:# If the '''initial stack''' as defined in BIP341 (i.e., the witness stack after removing both the optional annex and the two last stack elements after that)
+93:** If the signature is not the empty vector, the signature is validated against the public key (see the next subsection). Validation failure in this case imm
+132:* '''Stack element size limit''' The existing limit of maximum 520 bytes per stack element remains, both in the initial stack and in push opcodes.
+142:* If the ''sig'' is 64 bytes long, return ''Verify(q, ha
+143:* If the ''sig'' is 65 bytes long, return ''sig[64] &ne;
+144:* Otherwise, fail<ref>'''Why permit two signature length
+```
+
+C103 size, two derivations (C240, C241):
+
+```sh
+PYTHONPATH=cryptography python - <<'PY'
+from slh_dsa_baseline.witness import serialize_witness
+for name, n in (("SHA2-128s", 7856), ("SHA2-128f", 17088)):
+    w = serialize_witness(bytes(n), bytes(32))
+    print(name, "repo_serializer", len(w), "with_marker_flag", len(w) + 2, "above_signature", len(w) - n)
+PY
+python -I - <<'PY'
+def cs(n): return 1 if n < 253 else 3 if n <= 0xffff else 5
+for name, sig in (("SHA2-128s", 7856), ("SHA2-128f", 17088)):
+    items = [sig, 32, 1, 1 + 32 * 0]
+    total = cs(len(items)) + sum(cs(n) + n for n in items)
+    print(name, "independent", total, "initial_stack", items[:2], "over_520", [n for n in items[:2] if n > 520])
+PY
+```
+
+```text
+SHA2-128s repo_serializer 7897 with_marker_flag 7899 above_signature 41
+SHA2-128f repo_serializer 17129 with_marker_flag 17131 above_signature 41
+SHA2-128s independent 7897 initial_stack [7856, 32] over_520 [7856]
+SHA2-128f independent 17129 initial_stack [17088, 32] over_520 [17088]
+```
+
+Depth-zero upstream vectors (C242):
+
+```sh
+python -I - "$D/p2mr_spending.json" <<'PY'
+import hashlib, io, json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+def cs(n): return bytes([n]) if n < 253 else b"\xfd" + n.to_bytes(2, "little")
+def num(f):
+    n = f.read(1)[0]
+    return n if n < 253 else int.from_bytes(f.read({253: 2, 254: 4, 255: 8}[n]), "little")
+def tagged(tag, m):
+    t = hashlib.sha256(tag.encode()).digest()
+    return hashlib.sha256(t + t + m).digest()
+def witness0(raw):  # witness stack of input 0
+    f = io.BytesIO(bytes.fromhex(raw)); f.read(4); assert f.read(2) == b"\x00\x01"
+    nin = num(f)
+    for _ in range(nin): f.read(36); f.read(num(f)); f.read(4)
+    for _ in range(num(f)): f.read(8); f.read(num(f))
+    return [f.read(num(f)) for _ in range(num(f))]
+def report(label, w, spk):
+    s, c = w[-2], w[-1]
+    ser = cs(len(w)) + b"".join(cs(len(x)) + x for x in w)
+    root = tagged("TapLeaf", bytes([c[0] & 0xfe]) + cs(len(s)) + s)
+    print(label, "items", [len(x) for x in w], "witness_bytes", len(ser),
+          "control", c.hex(), "commitment_matches", "5220" + root.hex() == spk)
+for g in d["scriptPathSpending"]:
+    for i in g["inputSpending"]:
+        w = [bytes.fromhex(x) for x in i.get("expected", {}).get("witness", [])]
+        if w and len(w[-1]) == 1:
+            n = i["given"]["txinIndex"]
+            report("accept-vector txin %d" % n, w, g["given"]["utxosSpent"][n]["scriptPubKey"])
+for v in d["invalidSpending"]:
+    if "depth_zero" in v["id"]:
+        report(v["id"] + " error=" + repr(v["expected"]["error"]), witness0(v["given"]["rawTx"]), v["given"]["utxoSpent"]["scriptPubKey"])
+PY
+```
+
+```text
+accept-vector txin 3 items [64, 34, 1] witness_bytes 103 control c1 commitment_matches True
+p2mr_spend_depth_zero_missing_signature error='missing signature' items [34, 1] witness_bytes 38 control c1 commitment_matches True
+```
+
+### Limits
+
+- Text reading, byte counting and hashing only. No script, signature or transaction was validated, and nothing was run on regtest.
+- S65 is a draft BIP, not activated consensus. A later revision can change these rules again.
+- No statement is made about the safety of any output type, parameter set or depth-zero tree.

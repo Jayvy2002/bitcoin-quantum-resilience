@@ -275,3 +275,65 @@ S82 file hashes from the pinned tree:
 S83 is a mutable URL. The U9 status in the original R04 section remains open.
 
 PDF inspection used [pypdf 6.4.2](https://pypi.org/project/pypdf/6.4.2/) (BSD-3-Clause, wheel SHA-256 `014dcff867fd99fc0b6fc90ed1f7e1347ef2317ae038a489c2caa64106d268f4`) and rendered key pages with [pypdfium2 4.30.0](https://pypi.org/project/pypdfium2/4.30.0/) (Windows amd64 wheel SHA-256 `90dbb2ac07be53219f56be09961eb95cf2473f834d01a42d901d13ccfad64b4c`, Apache-2.0 or BSD-3-Clause with bundled notices). These are local reading tools.
+
+## C103 re-verification (#30)
+
+Added by an AI research agent (claude-sonnet-5-5) for [issue #30](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/30). Retrieved 2026-12-10, 13:31:56–13:31:57 UTC. Results are in the [claim register](CLAIMS.md#c103-re-verification-30). S102–S119 are unused. A pin records *what was read*, not that its content is correct. No artifact is committed here.
+
+### Revisions of BIP 360 and the S01 decision
+
+- **S01** (`c597d68e`, version 0.12.1) **stays pinned as the historical revision.** Existing rows cite its line numbers and its text, so it is not replaced or re-pinned.
+- **S65** is already the pin of the merged text (version 0.13.0, merge commit `c1adae92e056679a24d0849d46a9909e5f3cbf93`, merged 2026-12-09T15:20:18Z). It is reused here and no second BIP 360 record is added. At retrieval, `bitcoin/bips` `master` was still at that commit, and the last commit touching `bip-0360.mediawiki` was `59520473c15be207f36155a0c83f0351de260436`.
+- **Note on S01:** its rule "If *m* = 0, succeed immediately" (line 252) is not in S65. A statement read from S01 about depth-zero trees describes version 0.12.1 only.
+- The S65 vector file `p2mr_spending.json` has the same bytes at the PR head and at the merge commit (git blob `77330a1c33e163eb81d6321660c29fd069db3720`).
+
+### Pinned evidence records S100–S101
+
+| ID | Pinned artifact | Exact revision | SHA-256 of artifact (bytes) | License (as stated by source) | Archive / immutable URL |
+|---|---|---|---|---|---|
+| S100 | `bip-0341.mediawiki` in `bitcoin/bips` (Taproot spending rules, including signature validation) | repo commit `c1adae92e056679a24d0849d46a9909e5f3cbf93`; last commit touching the file `24e96e870fffaa257b465ce1f0370c14aac588e8` (2026-01-12); git blob `0764e6cb762b6c17d3b3430af5532e0c63365993`; header `Status: Deployed` | `463690d4c409587759c0ff6e8b8fc3a2bf6cb2cdda0c06ff193d317e0ed898ec` (44 162) | BSD-3-Clause (header `License:` field) | https://github.com/bitcoin/bips/blob/c1adae92e056679a24d0849d46a9909e5f3cbf93/bip-0341.mediawiki |
+| S101 | `bip-0342.mediawiki` in `bitcoin/bips` (tapscript validation and resource limits) | same repo commit; last commit touching the file `24e96e870fffaa257b465ce1f0370c14aac588e8`; git blob `d073b701ce785ab497d5d409640a16727af3a25b`; header `Status: Deployed` | `29641340adec741b695be99ae3dc6e2fd025ea6566f9d6c2544ed5d47db4d822` (23 988) | BSD-3-Clause (header `License:` field) | https://github.com/bitcoin/bips/blob/c1adae92e056679a24d0849d46a9909e5f3cbf93/bip-0342.mediawiki |
+
+The "Deployed" header is the source's own statement. It is recorded as metadata and is not used as an argument.
+
+### C103 retrieval commands and raw output
+
+Run in one shell (Git Bash on Windows; `curl` 8.11.0, `sha256sum` 8.32, `git` 2.47.1):
+
+```sh
+M=c1adae92e056679a24d0849d46a9909e5f3cbf93
+O=c597d68e983096f623817c9feb1692d46722eb89
+R=https://raw.githubusercontent.com/bitcoin/bips
+D=$(mktemp -d)
+curl -sSfL -o "$D/bip-0360-s01.mediawiki" $R/$O/bip-0360.mediawiki
+curl -sSfL -o "$D/bip-0360-s65.mediawiki" $R/$M/bip-0360.mediawiki
+curl -sSfL -o "$D/p2mr_spending.json" $R/$M/bip-0360/ref-impl/common/tests/data/p2mr_spending.json
+curl -sSfL -o "$D/bip-0341.mediawiki" $R/$M/bip-0341.mediawiki
+curl -sSfL -o "$D/bip-0342.mediawiki" $R/$M/bip-0342.mediawiki
+(cd "$D" && sha256sum * && git hash-object --no-filters *)
+```
+
+```text
+463690d4c409587759c0ff6e8b8fc3a2bf6cb2cdda0c06ff193d317e0ed898ec *bip-0341.mediawiki
+29641340adec741b695be99ae3dc6e2fd025ea6566f9d6c2544ed5d47db4d822 *bip-0342.mediawiki
+d010d3ec60bc04a049960b62939433a75301c57d88c9e77ecc9a48f4fd0cafcd *bip-0360-s01.mediawiki
+26573af2d70fd099f065824f8ce768a4f4f16e1eca98406e3a4632949b3f79c1 *bip-0360-s65.mediawiki
+99f1e3eaf672f1b19370503ac037edd191a54d95692a3aa67e0dc552794ed49e *p2mr_spending.json
+0764e6cb762b6c17d3b3430af5532e0c63365993
+d073b701ce785ab497d5d409640a16727af3a25b
+5192129f2d72514b86aabfe0da55fadcdb711fce
+7f8ab5f1fad8ee4957d25e1133816dd5d113cb7b
+77330a1c33e163eb81d6321660c29fd069db3720
+```
+
+The `bip-0360` and vector-file hashes equal the values recorded for S01 and S65. All five git blob hashes equal the values that the GitHub contents API reports at the pinned commits.
+
+### Inaccessible or unresolved sources (#30)
+
+| # | Source | Status | What is missing / next step |
+|---|---|---|---|
+| U30-1 | Mailing-list thread linked by the S65 rationale (concerns that led to version 0.12.0) | Not pinned, not read. | Pin before any claim depends on it. |
+| U30-2 | S65 reference implementation and construction vectors | Not built or run. | Needed before any statement about implementation behavior. |
+| U30-3 | An implementation of the P2MR script rules (any node or script interpreter) | None run; none is pinned by this project. | R10: execute depth-zero cases on regtest at a pinned commit. |
+
+No source needed for this re-verification was inaccessible.
