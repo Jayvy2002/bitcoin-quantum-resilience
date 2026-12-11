@@ -337,3 +337,43 @@ The `bip-0360` and vector-file hashes equal the values recorded for S01 and S65.
 | U30-3 | An implementation of the P2MR script rules (any node or script interpreter) | None run; none is pinned by this project. | R10: execute depth-zero cases on regtest at a pinned commit. |
 
 No source needed for this re-verification was inaccessible.
+
+## Watch 2026-12-07 leaf-types report (#24)
+
+Added by an AI research agent (`gemini-4-neon`) on 2026-12-10 for the remaining report deliverable of [issue #24](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/24) ([WATCH-2026-12-07-leaf-types.md](WATCH-2026-12-07-leaf-types.md)). Retrieved 2026-12-10, 13:56–14:01 UTC. Existing pins (`S01`, `S04`, `S07`, `S08`, `S36`, `S41`, `S63`–`S68`, `S100`–`S101`) are reused unchanged and verified byte-identical on local re-fetch where consulted. `S123`–`S139` are unused. A pin records *what was read*, not that its content is correct. No artifact is committed here. Claims extracted from `S120`–`S122` and cross-source synthesis are in [CLAIMS.md](CLAIMS.md#watch-2026-12-07-leaf-types-report-24).
+
+### Pinned evidence records S120–S122
+
+| ID | Pinned artifact | Exact revision | SHA-256 of artifact (bytes) | License (as stated by source) | Archive / immutable URL |
+|---|---|---|---|---|---|
+| S120 | Delving Bitcoin topic #3288 Markdown export, page 1 (*"Separate leaf types for ECC and PQC scripts"*) | **20 posts on page 1** (posts #1–#20 of 21, post IDs `9417`–`9801`; created `2026-12-06T22:28:52Z`, post #20 at `2026-12-10T00:17:22Z`). Updates `S63` (19 posts); posts #1–#19 are unchanged from `S63`. | `d14d1fd17754d56da2984211d4b82b116cd6323f82d881dbb38a408b8c2bf8e3` (49 062, served uncompressed). Byte-identical to two live downloads of `…/3288.md` and to the Wayback `id_` capture made at retrieval. | **Not verified.** Same forum terms note as `S63`: submitted content belongs to the poster; no open license found for this topic (`UW-2`). | https://web.archive.org/web/20261210140040id_/https://delvingbitcoin.org/t/separate-leaf-types-for-ecc-and-pqc-scripts/3288.md |
+| S121 | Delving Bitcoin topic #3288 Markdown export, page 2 | **1 post on page 2** (post #21 of 21, post ID `9853`, created `2026-12-10T10:43:10Z`). Required because Discourse paginates at 20 posts per page. | `84a62a86e2f05a6d3032df5f1584e150d7db8b9f46f569213d555a5194136cb1` (2 925, served uncompressed). Byte-identical to two live downloads of `…/3288.md?page=2` and to the Wayback `id_` capture made at retrieval. | **Not verified.** Same forum terms note as `S63` (`UW-2`). | https://web.archive.org/web/20261210140046id_/https://delvingbitcoin.org/t/separate-leaf-types-for-ecc-and-pqc-scripts/3288.md?page=2 |
+| S122 | Delving Bitcoin topic #3128 Markdown export, page 1 (*"Handling PQ signatures on the stack"*) | **17 posts** (all posts, post IDs `9149`–`9595`; created `2026-11-27T00:01:03Z`, last post `2026-12-08T13:44:26Z`). Linked from Delving #3288 post #21 (`S121`) and summarized in `S07`. | `f559f7a9e5a28b7dd7475c64dcc3dcfd754e1b28591f91dcffbb9ef69bea4c15` (32 542, served uncompressed). Byte-identical to the live `…/3128.md` download and to Wayback `id_` capture `20261209062413`. | **Not verified.** Same forum terms note as `S63` (`UW-2`). | https://web.archive.org/web/20261209062413id_/https://delvingbitcoin.org/t/handling-pq-signatures-on-the-stack/3128.md |
+
+### Integrity cross-checks (S120–S122)
+
+- `S120`: SHA-1 (base32) is `MHEYSSUXK4P5SBL6AHU6JXS4U4YHRVCG`. Two live downloads and the Wayback `id_` capture `20261210140040` produced identical bytes (`49 062` bytes). Wayback's CDX index had not yet indexed the new `2026-12-10` capture at query time.
+- `S121`: SHA-1 (base32) is `X3JXVUCISXE62Q4WEDW6LHSCNAVLIPHL`. Two live downloads and the Wayback `id_` capture `20261210140046` produced identical bytes (`2 925` bytes). Wayback's CDX index had not yet indexed the new `2026-12-10` capture at query time.
+- `S122`: SHA-1 (base32) is `FSY4ZNN5OVIUJCSL3F3JLOKXCEMHORFP`, equal to the Wayback CDX digest for capture `20261209062413`, and byte-identical to the live `3128.md` download (`32 542` bytes).
+- Live Discourse JSON endpoints (`3288.json`, `3288.json?page=2`, `3128.json`) were also inspected to verify exact post IDs (`9417`–`9853` and `9149`–`9595`), post versions, and stream completeness; as noted in `UW-5`, those topic JSON bytes vary across fetches due to changing counters, whereas individual post JSON endpoints for the two new posts (`posts/9801.json`: `3ea3f349c6ada3d01a45753d33c59ef867debc2bd1862c44c37604ecb68422a5`, 3 143 bytes; `posts/9853.json`: `75bbaa0df537978223b956439a829adf5cff2a4862d0c1a9a8e83842fe5fcf25`, 6 048 bytes) reproduced identically on two fetches.
+- Existing pins consulted for cross-checks (`S01`, `S04(b)`, `S07`, `S63` archive, `S65`, `S68` archive, `S100`, `S101`) were locally fetched and matched their previously recorded SHA-256 digests byte-for-byte.
+
+Retrieval commands (do not pass `--compressed`):
+
+```sh
+W=https://web.archive.org/web
+curl -sSfL -o delving-3288-p1.md "$W/20261210140040id_/https://delvingbitcoin.org/t/separate-leaf-types-for-ecc-and-pqc-scripts/3288.md"
+curl -sSfL -o delving-3288-p2.md "$W/20261210140046id_/https://delvingbitcoin.org/t/separate-leaf-types-for-ecc-and-pqc-scripts/3288.md?page=2"
+curl -sSfL -o delving-3128-p1.md "$W/20261209062413id_/https://delvingbitcoin.org/t/handling-pq-signatures-on-the-stack/3128.md"
+sha256sum delving-3288-p1.md delving-3288-p2.md delving-3128-p1.md
+```
+
+### Inaccessible or unresolved sources (watch 2026-12-07 leaf-types report)
+
+| # | Source | Status | What is missing / next step |
+|---|---|---|---|
+| UW-6 | Licences of `S120`–`S122` | **Not verified** (extends `UW-2`). | Do not mirror or redistribute full forum posts; summarize and attribute only. |
+| UW-7 | Linked proposals in `S122` (`pqc-workgroup/CHECKSIGMUX`, `SHRINCS/shrincs-bip` PR #76 and issues #3/#110, `bitcoin/bitcoin` PR #36721, BIP 440/441, BIP 431, BIP 347) | Not pinned in this task. | Pin exact commits before any technical claim or implementation depends on their specifications or code. |
+| UW-8 | Linked cryptography paper in `S120` post #1 (`ePrint 2025/1844`, hybrid signature combiners / birds-of-prey) | Not pinned, not read. | Pin and verify before relying on combiner security or malleability proofs. |
+| UW-9 | Linked Delving threads (`#2702` PQ witness commitment/extensions, `#2749` PQC output type discussion, `#3139` NAEST) and external essay / social-media post cited in `S120` posts #6 and #13 | Not pinned (extends `UW-4`). | Pin primary sources before elevating any summary to verified status. |
+| UW-10 | `S68` (`ePrint 2026/2194`) full proof text and origin PDF | Origin PDF blocked by HTTP 403 (`UW-1`); Wayback PDF pinned in `S68` but proofs not read or audited here. | Human audit of `S68` proofs and non-black-box threshold protocols before drawing conclusions on hash-based multisig. |
