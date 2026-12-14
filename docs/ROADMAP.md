@@ -1,6 +1,6 @@
 # Roadmap and initial backlog
 
-All tasks are OPEN except M0 scaffold. No calendar deadline, budget, assignee or security claim has been approved.
+No calendar deadline, budget, assignee or security claim has been approved. Live task status is tracked on GitHub issues (the initial R01–R14 backlog below is preserved verbatim; baseline issues [#1](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/1)–[#4](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/4) for R01–R04 are closed, while R05–R14 remain open).
 
 | ID | Task / acceptance | Dependency |
 |---|---|---|
@@ -20,3 +20,29 @@ All tasks are OPEN except M0 scaffold. No calendar deadline, budget, assignee or
 | R14 | Publish research report and unnumbered draft if gates satisfied | R13 |
 
 Milestones: M1 evidence and baseline reproduction (R01–R06); M2 candidate and wallet safety (R07–R09); M3 isolated integration and migration (R10–R12); M4 independent validation and publication (R13–R14). A negative result is acceptable; stop any unsafe candidate. Do not promote a milestone merely because all automated checks pass.
+
+## Build track
+
+Tracking issue: [#40](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/40) (open).
+
+The build track moves toward a concrete, isolated regtest-only prototype of post-quantum transaction authorization so that witness serialization, script limits, sighash transcripts, wallet recovery, and ordinary-hardware full-node costs can be measured directly. The prototype remains strictly an experimental candidate: it selects no final cryptographic primitive, makes no security claim, introduces no new cryptography without an approved decision record, and changes no Bitcoin consensus or mainnet rules. Research and watch work continue in support. All steps are evaluated under the [charter](CHARTER.md), [ADR 0002](decisions/0002-verification-first.md) (verification-first, no appeal to authority, minimal publicly verifiable assumptions where hash-based schemes are under study, self-custody, censorship resistance, fungibility, absence of control points or allowlists, ordinary-hardware full-node cost, and open sourced documentation on unmigrated coins), and the [security gates](../security/README.md).
+
+The four ordered build steps below span existing milestones M1–M4 without reassigning any milestone:
+
+| Step | Goal | Linked issues | Milestone span (no reassignment) |
+|---|---|---|---|
+| (a) | Reference SLH-DSA verification (official vectors, differential tests, fuzzing) behind a prototype decision record | [#35](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/35) (closed; [ADR 0003](decisions/0003-regtest-prototype-scope.md), status `proposed` — separate acceptance decision required before prototype code), [#36](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/36) (open); builds on R04 ([#4](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/4), closed) and [#22](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/22) (closed) | Builds on M1 (R04); spans M1–M2 (`#35` and `#36` target M2; fuzzing and verification evidence also feed M4 / R13) |
+| (b) | P2MR spend with a post-quantum signature on a modified regtest node, addressing `C241` (the 520-byte stack-element limit under BIP 360 `0.13.0`, verified from pinned specification text in [CLAIMS.md](../research/CLAIMS.md) and not yet executed in an interpreter) and comparing mechanisms (new leaf version, dedicated opcode, chunking, off-stack witness) | [#37](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/37) (open; experimental specification and vectors), [#10](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/10) (open; R10), [#9](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/9) (open; R09) | Spans M2 (R09) and M3 (`#37`, R10) |
+| (c) | Reproducible prototype benchmarks (witness weight, verification cost, fees) on synthetic regtest data | [#38](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/38) (open) | Targets M3 (`#38`) and supports M4 (R13 independent benchmark reproduction) |
+| (d) | Non-confiscation migration plan as an alternative to the Delving #3338 Tripwire, kept separate from new output design; treatment of unmigrated coins without holder consent remains an open question documented with sourced arguments from each side | [#39](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/39) (open), [#11](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/11) (open; R11); informed by [#33](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/33) (open) and [#24](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/24) (closed) | Aligns with M3 (`#39`, R11) |
+
+## Support and watch
+
+- **R05** [#5](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/5) (open) and [#34](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/34) (open): SHRINCS draft reproduction and S04 pin re-check; candidate comparison supporting steps (a) and (c).
+- **R06** [#6](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/6) (open): lattice and alternative hash baselines at matched budgets; supporting steps (a) and (c).
+- **R07** [#7](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/7) (open): wallet state transitions, restore and concurrency failure modeling; supporting step (b) and stateful-candidate evaluation.
+- **R08** [#8](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/8) (open): candidate shortlist and reject/accept conditions; supporting steps (a), (b) and (d).
+- **R12** [#12](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/12) (open): proof obligations and implementation correspondence; supporting step (b) after the regtest prototype.
+- **R13** [#13](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/13) (open) and **R14** [#14](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/14) (open): independent crypto/consensus review, fuzzing, benchmark reproduction, and publication if gates are satisfied (M4).
+- [#17](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/17) (open), [#26](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/26) (open), and [#27](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/27) (open): remaining source gaps and editorial follow-ups from R01, R03 and R02 reviews.
+- [#24](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/24) (closed) and [#33](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/33) (open): watch reports and design comparisons feeding steps (b) and (d).
