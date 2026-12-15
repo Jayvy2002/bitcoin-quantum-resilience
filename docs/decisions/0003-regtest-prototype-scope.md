@@ -2,10 +2,10 @@
 
 ## Status / date / reviewers
 
-- **Status:** `proposed` (2026-12-11)
+- **Status:** accepted, 2026-12-14. Project decision (originally proposed 2026-12-11 in [PR #41](https://github.com/Jayvy2002/bitcoin-quantum-resilience/pull/41), merged as `c3fbe26`). It scopes an isolated regtest-only prototype baseline; it does not choose a final primitive, a security level, or a migration policy, and it does not change Bitcoin consensus or mainnet rules.
 - **Track:** Build track, step (a) ([issue #35](https://github.com/Jayvy2002/bitcoin-quantum-resilience/issues/35); Milestone M2 in [ROADMAP.md](../ROADMAP.md))
-- **Reviewers:** Pending independent review (different provider and model family from the authoring agent) and separate acceptance decision
-- **Governance boundary:** This record is **proposed** and **does not authorize code or cryptographic integration by itself**. Transition to `accepted` requires a separate pull request and project decision after green CI on the exact commit SHA, an independent `APPROVE` from a different provider and model family, and verified conformance with [ADR 0002](0002-verification-first.md) ([CHARTER.md](../CHARTER.md)). Independent human expert review remains a precondition for any security claim and for any upstream Bitcoin proposal ([security/README.md](../../security/README.md)).
+- **Reviewers:** Independent validation review `APPROVE` on [PR #41](https://github.com/Jayvy2002/bitcoin-quantum-resilience/pull/41) at commit `185f249bf44e9ffeecd5a9e6bdcfe3ac6a10328a` (`185f249`, different provider and model family from the authoring agent; CI `checks` green on that SHA), merged as `c3fbe26`. Independent human expert review has not yet occurred and remains required for any security claim or upstream Bitcoin proposal.
+- **Governance boundary:** This record is **accepted** as the scope boundary for isolated regtest-only prototype work under [CHARTER.md](../CHARTER.md) and [ADR 0002](0002-verification-first.md), and **does not authorize mainnet, production, or unreviewed cryptographic integration by itself**. Every subsequent code or cryptographic pull request in this regtest-only repository still requires green CI on the exact commit SHA, an independent `APPROVE` from a different provider and model family, fail-first proof, and verified conformance with [ADR 0002](0002-verification-first.md) ([CHARTER.md](../CHARTER.md)). Independent human expert review remains a precondition for any security claim and for any upstream Bitcoin proposal ([security/README.md](../../security/README.md)).
 - **Non-selection statement:** This record selects **no** final cryptographic primitive, parameter set, security level, consensus opcode, witness/leaf version, or legacy-coin migration policy.
 
 ## Context and threat model
@@ -41,7 +41,7 @@ Per [THREAT_MODEL.md](../THREAT_MODEL.md), the prototype addresses on-chain spen
 
 ### Options considered
 
-1. **Option A (Proposed): Scope a regtest-only prototype anchored to the pinned R04 SLH-DSA verification baseline (`SLH-DSA-SHA2-128s` and `SLH-DSA-SHA2-128f`) as a candidate reference, keeping SHRINCS and other candidates open for comparison without selecting a final primitive.**
+1. **Option A (Accepted): Scope a regtest-only prototype anchored to the pinned R04 SLH-DSA verification baseline (`SLH-DSA-SHA2-128s` and `SLH-DSA-SHA2-128f`) as a candidate reference, keeping SHRINCS and other candidates open for comparison without selecting a final primitive.**
    - *Evidence:* `S08`, `S16`–`S24`, `S40`, `S65`, `S80`–`S87`, `S100`–`S101`; `C100`–`C105`, `C160`–`C181`, `C220`–`C236`, `C240`–`C242`.
    - *Rationale:* Reuses the only post-quantum signature baseline already reproduced locally across multiple independent implementations in this repository, relies on stateless hash-based signing (avoiding unmodeled stateful rollback hazards `C18`, `C24` prior to R07), and enables concrete regtest measurement of witness weight, script limits (`C241`), sighash binding, and full-node cost (`C231`, `C232`) without making a primitive decision.
 2. **Option B (Rejected for initial baseline): Build the initial regtest prototype solely around SHRINCS (`S03`–`S05`) or reduced-budget draft parameter sets (`S36`, `S03`).**
@@ -77,7 +77,7 @@ All versions, commits, SHA-256 hashes, byte counts, and license records below ar
 
 ## Decision and assumptions
 
-### Prototype scope decision (proposed)
+### Prototype scope decision (accepted)
 
 1. **Candidate-only regtest objective:** The prototype's goal is to build and evaluate an isolated, **regtest-only** post-quantum transaction authorization path treated strictly as an experimental **candidate**, not a final primitive choice, security certification, or upstream Bitcoin proposal.
 2. **Reference verification baseline:** The initial verification backend uses the existing pinned R04 SLH-DSA baseline (`cryptography/slh_dsa_baseline/`, `SLH-DSA-SHA2-128s` and `SLH-DSA-SHA2-128f`, external Pure mode, `S08`, `S16`, `S17`, `S18`–`S24`, optional cross-check `S82`). Upstream sources, binaries, and ACVP JSON files remain fetch-only and hash-verified at build/test time (`U9`, `C105`, `C229`). Prototype verification interfaces must remain modular so other candidates can be plugged into the same differential, fuzzing, and benchmarking harness.
