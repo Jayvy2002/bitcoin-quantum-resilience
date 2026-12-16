@@ -166,11 +166,8 @@ def mutate_field(stream, fixture, field, fixtures):
         bits = {8 * pick_offset(stream, fixture, field, size) + stream.below(8) for _ in range(count)}
         return field, family, tuple(sorted(bits))
     if family == "set_byte":
-        offset = pick_offset(stream, fixture, field, size)
-        byte = pick_byte(stream)
-        if byte == value[offset]:
-            byte ^= 0x01
-        return field, family, (offset, byte)
+        # Recipes depend only on fixture names and sizes; an unchanged byte is a positive control.
+        return field, family, (pick_offset(stream, fixture, field, size), pick_byte(stream))
     if family == "truncate":
         lengths = [0, size - 1, stream.below(size)]
         lengths += [length for length in adapter.SIGNATURE_SIZES.values() if length < size]

@@ -15,7 +15,7 @@ finally:
 
 SEED = fuzz.DEFAULT_SEED.encode("ascii")
 # Recipe digest for the first 2,000 cases of the default seed; the native logs print the same value.
-RECIPES_2000 = "e2ee3ac69f4d02434d7372a802e8a9768a348b73e834aa38e0629a29d0333bb3"
+RECIPES_2000 = "9f515c7caacb842fb6dcdcbbc24d41af31f87989790f67fc57fbf68a44ceb6f3"
 
 
 class ModelBackend:
@@ -89,6 +89,13 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(fuzz.recipe_digest(SEED, 2000, self.fixtures), RECIPES_2000)
         self.assertNotEqual(fuzz.recipe_digest(b"other seed", 2000, self.fixtures), RECIPES_2000)
         self.assertEqual([recipe for _, recipe in self.cases[:6]], [()] * 6)
+
+    def test_recipes_depend_only_on_fixture_names_and_sizes(self):
+        # Regression: set_byte once inspected fixture bytes, so native and offline digests differed.
+        altered = {name: fuzz.Fixture(name, f.parameter, bytes(32), f.message,
+                                      bytes(len(f.signature)), f.context)
+                   for name, f in self.fixtures.items()}
+        self.assertEqual(fuzz.recipe_digest(SEED, 2000, altered), RECIPES_2000)
 
     def test_covers_every_field_family_and_encoding_class(self):
         seen, shapes = set(), set()
