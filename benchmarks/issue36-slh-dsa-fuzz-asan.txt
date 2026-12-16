@@ -1,0 +1,197 @@
+harness=bqr-slhdsa-fuzz-v1 seed=bqr-issue-36-v1 cases=20000 fault_cases=2000
+utc_start=2026-12-16T13:47:42.855317+00:00
+python=3.12.3 machine=x86_64 system=Linux release=6.18.58.1-microsoft-standard-WSL2
+reference=slhdsa-c 4d41884ab277ad7511fdc54123744a565b79b9a1 library=libslhdsa-asan.so library_sha256=af1d0616fa1781a228fb3a75b40775f97dabb1f72772f856d9f8f0df7d5b2fb3
+fixture SLH-DSA-SHA2-128s/basic message_bytes=30 context_bytes=7 public_key_sha256=b853e04909de183a287efb1ea6c1158730f2320829332a522a0aa5132d9ae530 signature_sha256=7b7b04a1035a947356e1c68971290b7dc54b912f347eb209ca06305d23936ad1 regenerated_identically_by=reference
+fixture SLH-DSA-SHA2-128s/empty message_bytes=0 context_bytes=0 public_key_sha256=ae797d87d9f3dcd72d850bc538dc980d72f7cfca57422cf01d6fb8f5b0dbad64 signature_sha256=f227f88cd8c49fe6302ef1bbf9e008fe980960e367979a68de8d850fde3375d9 regenerated_identically_by=reference
+fixture SLH-DSA-SHA2-128s/max_context message_bytes=1024 context_bytes=255 public_key_sha256=606294fbf29c7f6cef8f8c567e6c2d982c14964addcdbd7bce0edd58bb9466d0 signature_sha256=b90b6fce282cc3a6cca75afe3b5d92df07a8d5c0c83cfd7a3a20e3167178c645 regenerated_identically_by=reference
+fixture SLH-DSA-SHA2-128f/basic message_bytes=30 context_bytes=7 public_key_sha256=9dbed8392cf035fe2f6dccc42d681198e9bba37f212b543144b01a8bceb5cd00 signature_sha256=d1988f725fbc2048ef465885aa3ac645067980de6601e545c3531a1d28e85bd3 regenerated_identically_by=reference
+fixture SLH-DSA-SHA2-128f/empty message_bytes=0 context_bytes=0 public_key_sha256=98c4aa007169b69f13014afc9e595e93d0c4f0a5c0d5927bd0b6afad94de0021 signature_sha256=11fb88189e45cfa33750489276f6751b1c8c34f9a3d882df54cfbf2b48aa94fd regenerated_identically_by=reference
+fixture SLH-DSA-SHA2-128f/max_context message_bytes=1024 context_bytes=255 public_key_sha256=b81d336783bbd2ffdb5d37c9a9106bf72ce60c8c13898ae991ce8b48d072681b signature_sha256=00e7222b0221e2614a359de14dbdeb3375c33042ba68913daf177b8556e5595a regenerated_identically_by=reference
+native-probe SLH-DSA-SHA2-128f/basic signature:truncate(17087) reference=False
+native-probe SLH-DSA-SHA2-128f/basic signature:append(1,0) reference=False
+native-probe SLH-DSA-SHA2-128f/basic signature:truncate(7856) reference=False
+native-probe SLH-DSA-SHA2-128f/basic public_key:truncate(31) reference=error:ValueError
+native-probe SLH-DSA-SHA2-128f/basic public_key:append(1,0) reference=True
+native-probe SLH-DSA-SHA2-128f/basic context:append(249,0) reference=False
+native-probe SLH-DSA-SHA2-128s/basic signature:truncate(7855) reference=False
+native-probe SLH-DSA-SHA2-128s/basic signature:append(1,0) reference=False
+native-probe SLH-DSA-SHA2-128s/basic signature:append(9232,0) reference=False
+native-probe SLH-DSA-SHA2-128s/basic public_key:truncate(31) reference=error:ValueError
+native-probe SLH-DSA-SHA2-128s/basic public_key:append(1,0) reference=True
+native-probe SLH-DSA-SHA2-128s/basic context:append(249,0) reference=False
+corpus 128s-basic-identity SLH-DSA-SHA2-128s/basic identity input=e98fefacb2702345 expected=accept observed=accept
+corpus 128s-empty-identity SLH-DSA-SHA2-128s/empty identity input=20aa1ea60c30547e expected=accept observed=accept
+corpus 128s-max_context-identity SLH-DSA-SHA2-128s/max_context identity input=f4a4dbb39b154bf7 expected=accept observed=accept
+corpus 128s-sig-empty SLH-DSA-SHA2-128s/basic signature:truncate(0) input=663f8902008d5c69 expected=reject observed=reject
+corpus 128s-sig-short-1 SLH-DSA-SHA2-128s/basic signature:truncate(7855) input=cd438117ed67e611 expected=reject observed=reject
+corpus 128s-sig-long-1 SLH-DSA-SHA2-128s/basic signature:append(1,0) input=2662a31be4ccfb47 expected=reject observed=reject
+corpus 128s-sig-other-length SLH-DSA-SHA2-128s/basic signature:append(9232,0) input=4f3fda70bd21717e expected=reject observed=reject
+corpus 128s-sig-cross-parameter SLH-DSA-SHA2-128s/basic signature:splice(SLH-DSA-SHA2-128f/basic) input=53dc6f30b82101b6 expected=reject observed=reject
+corpus 128s-sig-randomizer-bit0 SLH-DSA-SHA2-128s/basic signature:flip_bits(0) input=7e0d2d50288b9cae expected=reject observed=reject
+corpus 128s-sig-last-bit SLH-DSA-SHA2-128s/basic signature:flip_bits(62847) input=d7a262179669e82b expected=reject observed=reject
+corpus 128s-sig-zero SLH-DSA-SHA2-128s/basic signature:fill(0) input=c42937a79792812d expected=reject observed=reject
+corpus 128s-sig-bytearray SLH-DSA-SHA2-128s/basic signature:retype(bytearray) input=e6bf6eef731a31f6 expected=reject observed=reject
+corpus 128s-sig-memoryview SLH-DSA-SHA2-128s/basic signature:retype(memoryview) input=4beeebc019bda6a0 expected=reject observed=reject
+corpus 128s-sig-str SLH-DSA-SHA2-128s/basic signature:retype(str) input=eab81d1fd0bacdf4 expected=reject observed=reject
+corpus 128s-sig-none SLH-DSA-SHA2-128s/basic signature:retype(none) input=4e16d2b37e29f1df expected=reject observed=reject
+corpus 128s-pk-short-1 SLH-DSA-SHA2-128s/basic public_key:truncate(31) input=7492ce9ad07f29bb expected=reject observed=reject
+corpus 128s-pk-long-1 SLH-DSA-SHA2-128s/basic public_key:append(1,0) input=236fa7fad0c45979 expected=reject observed=reject
+corpus 128s-pk-long-32 SLH-DSA-SHA2-128s/basic public_key:append(32,0) input=f0b7d312c0d0f113 expected=reject observed=reject
+corpus 128s-pk-seed-bit0 SLH-DSA-SHA2-128s/basic public_key:flip_bits(0) input=53b0d417f2406772 expected=reject observed=reject
+corpus 128s-pk-root-last-bit SLH-DSA-SHA2-128s/basic public_key:flip_bits(255) input=799c015fc47bbf8d expected=reject observed=reject
+corpus 128s-pk-other-fixture SLH-DSA-SHA2-128s/basic public_key:splice(SLH-DSA-SHA2-128s/empty) input=6a87797e1695073a expected=reject observed=reject
+corpus 128s-pk-bytearray SLH-DSA-SHA2-128s/basic public_key:retype(bytearray) input=e540e58f9f4b9fef expected=reject observed=reject
+corpus 128s-msg-bit0 SLH-DSA-SHA2-128s/basic message:flip_bits(0) input=111b1af68fc6e12d expected=reject observed=reject
+corpus 128s-msg-extended SLH-DSA-SHA2-128s/basic message:append(1,0) input=d843214140ec4bde expected=reject observed=reject
+corpus 128s-msg-empty SLH-DSA-SHA2-128s/basic message:truncate(0) input=56f12f590a041a05 expected=reject observed=reject
+corpus 128s-msg-nonempty SLH-DSA-SHA2-128s/empty message:append(1,0) input=6c6d32a13ba62ccc expected=reject observed=reject
+corpus 128s-msg-str SLH-DSA-SHA2-128s/basic message:retype(str) input=41aa8336ac861176 expected=reject observed=reject
+corpus 128s-ctx-bit0 SLH-DSA-SHA2-128s/basic context:flip_bits(0) input=a199fff536a51bc6 expected=reject observed=reject
+corpus 128s-ctx-empty SLH-DSA-SHA2-128s/basic context:truncate(0) input=85a6d618f6ac1419 expected=reject observed=reject
+corpus 128s-ctx-nonempty SLH-DSA-SHA2-128s/empty context:append(1,0) input=2998ade9fc3ebe10 expected=reject observed=reject
+corpus 128s-ctx-255 SLH-DSA-SHA2-128s/basic context:append(248,0) input=53fc5e49759e5fa5 expected=reject observed=reject
+corpus 128s-ctx-256-basic SLH-DSA-SHA2-128s/basic context:append(249,0) input=d61ab2efa32b4ab1 expected=reject observed=reject
+corpus 128s-ctx-256-max SLH-DSA-SHA2-128s/max_context context:append(1,0) input=241790dd3636f56b expected=reject observed=reject
+corpus 128s-ctx-memoryview SLH-DSA-SHA2-128s/basic context:retype(memoryview) input=2b17eeb012816535 expected=reject observed=reject
+corpus 128s-sig-pk-other-fixture SLH-DSA-SHA2-128s/basic signature:splice(SLH-DSA-SHA2-128s/empty)+public_key:splice(SLH-DSA-SHA2-128s/empty) input=1305f440a1c33b40 expected=reject observed=reject
+corpus 128s-all-fields-other-fixture SLH-DSA-SHA2-128s/basic signature:splice(SLH-DSA-SHA2-128s/empty)+public_key:splice(SLH-DSA-SHA2-128s/empty)+message:splice(SLH-DSA-SHA2-128s/empty)+context:splice(SLH-DSA-SHA2-128s/empty) input=20aa1ea60c30547e expected=accept observed=accept
+corpus 128f-basic-identity SLH-DSA-SHA2-128f/basic identity input=b400231ce2099845 expected=accept observed=accept
+corpus 128f-empty-identity SLH-DSA-SHA2-128f/empty identity input=6e2236d9a403a8f4 expected=accept observed=accept
+corpus 128f-max_context-identity SLH-DSA-SHA2-128f/max_context identity input=4e941c6c73985488 expected=accept observed=accept
+corpus 128f-sig-empty SLH-DSA-SHA2-128f/basic signature:truncate(0) input=9f174479aea3dc1e expected=reject observed=reject
+corpus 128f-sig-short-1 SLH-DSA-SHA2-128f/basic signature:truncate(17087) input=9d28741baabc039f expected=reject observed=reject
+corpus 128f-sig-long-1 SLH-DSA-SHA2-128f/basic signature:append(1,0) input=674f625448681d31 expected=reject observed=reject
+corpus 128f-sig-other-length SLH-DSA-SHA2-128f/basic signature:truncate(7856) input=a4b2c0ea7eff90a3 expected=reject observed=reject
+corpus 128f-sig-cross-parameter SLH-DSA-SHA2-128f/basic signature:splice(SLH-DSA-SHA2-128s/basic) input=3207956dce3abbc7 expected=reject observed=reject
+corpus 128f-sig-randomizer-bit0 SLH-DSA-SHA2-128f/basic signature:flip_bits(0) input=69972c990f00cdcb expected=reject observed=reject
+corpus 128f-sig-last-bit SLH-DSA-SHA2-128f/basic signature:flip_bits(136703) input=fd92b6c99ba24d43 expected=reject observed=reject
+corpus 128f-sig-zero SLH-DSA-SHA2-128f/basic signature:fill(0) input=bce7dae49305caa5 expected=reject observed=reject
+corpus 128f-sig-bytearray SLH-DSA-SHA2-128f/basic signature:retype(bytearray) input=1c5d1563e4e304a6 expected=reject observed=reject
+corpus 128f-sig-memoryview SLH-DSA-SHA2-128f/basic signature:retype(memoryview) input=cd01c31b70a8cf80 expected=reject observed=reject
+corpus 128f-sig-str SLH-DSA-SHA2-128f/basic signature:retype(str) input=eaa7284732bbdda7 expected=reject observed=reject
+corpus 128f-sig-none SLH-DSA-SHA2-128f/basic signature:retype(none) input=4f56ffff05670e5c expected=reject observed=reject
+corpus 128f-pk-short-1 SLH-DSA-SHA2-128f/basic public_key:truncate(31) input=59f6d4fc71058f75 expected=reject observed=reject
+corpus 128f-pk-long-1 SLH-DSA-SHA2-128f/basic public_key:append(1,0) input=1cf294a4773dbfdd expected=reject observed=reject
+corpus 128f-pk-long-32 SLH-DSA-SHA2-128f/basic public_key:append(32,0) input=199a4a9550667215 expected=reject observed=reject
+corpus 128f-pk-seed-bit0 SLH-DSA-SHA2-128f/basic public_key:flip_bits(0) input=94b1e51b511307f4 expected=reject observed=reject
+corpus 128f-pk-root-last-bit SLH-DSA-SHA2-128f/basic public_key:flip_bits(255) input=198d6116bb078a85 expected=reject observed=reject
+corpus 128f-pk-other-fixture SLH-DSA-SHA2-128f/basic public_key:splice(SLH-DSA-SHA2-128f/empty) input=4f1b0c43ad11ae67 expected=reject observed=reject
+corpus 128f-pk-bytearray SLH-DSA-SHA2-128f/basic public_key:retype(bytearray) input=20ca748c96138a3a expected=reject observed=reject
+corpus 128f-msg-bit0 SLH-DSA-SHA2-128f/basic message:flip_bits(0) input=2aa18aeea83394da expected=reject observed=reject
+corpus 128f-msg-extended SLH-DSA-SHA2-128f/basic message:append(1,0) input=b88d929afde92880 expected=reject observed=reject
+corpus 128f-msg-empty SLH-DSA-SHA2-128f/basic message:truncate(0) input=48452926bc31fbb6 expected=reject observed=reject
+corpus 128f-msg-nonempty SLH-DSA-SHA2-128f/empty message:append(1,0) input=5347baf32b56493a expected=reject observed=reject
+corpus 128f-msg-str SLH-DSA-SHA2-128f/basic message:retype(str) input=050c917201383fa7 expected=reject observed=reject
+corpus 128f-ctx-bit0 SLH-DSA-SHA2-128f/basic context:flip_bits(0) input=7c2dcf06b487a505 expected=reject observed=reject
+corpus 128f-ctx-empty SLH-DSA-SHA2-128f/basic context:truncate(0) input=a4b0bbb2f03b4289 expected=reject observed=reject
+corpus 128f-ctx-nonempty SLH-DSA-SHA2-128f/empty context:append(1,0) input=9321b0dc093af7fa expected=reject observed=reject
+corpus 128f-ctx-255 SLH-DSA-SHA2-128f/basic context:append(248,0) input=a275f464dc32a134 expected=reject observed=reject
+corpus 128f-ctx-256-basic SLH-DSA-SHA2-128f/basic context:append(249,0) input=f638f517f8d7dab4 expected=reject observed=reject
+corpus 128f-ctx-256-max SLH-DSA-SHA2-128f/max_context context:append(1,0) input=dbc27560e9902009 expected=reject observed=reject
+corpus 128f-ctx-memoryview SLH-DSA-SHA2-128f/basic context:retype(memoryview) input=832f83a4b1012f72 expected=reject observed=reject
+corpus 128f-sig-pk-other-fixture SLH-DSA-SHA2-128f/basic signature:splice(SLH-DSA-SHA2-128f/empty)+public_key:splice(SLH-DSA-SHA2-128f/empty) input=4522d957857a7426 expected=reject observed=reject
+corpus 128f-all-fields-other-fixture SLH-DSA-SHA2-128f/basic signature:splice(SLH-DSA-SHA2-128f/empty)+public_key:splice(SLH-DSA-SHA2-128f/empty)+message:splice(SLH-DSA-SHA2-128f/empty)+context:splice(SLH-DSA-SHA2-128f/empty) input=6e2236d9a403a8f4 expected=accept observed=accept
+fault ignores_pk_seed DETECTED after 247 cases: 246 SLH-DSA-SHA2-128f/max_context public_key:set_byte(0,255) input=73f77f9757f6fa20 expected=reject observed=accept :: wrong_decision reference accept expected=reject
+fault ignores_randomizer DETECTED after 181 cases: 180 SLH-DSA-SHA2-128f/empty signature:flip_bits(55) input=f192cb73a9136c9e expected=reject observed=accept :: wrong_decision reference accept expected=reject
+fault ignores_last_signature_byte DETECTED after 163 cases: 162 SLH-DSA-SHA2-128f/empty signature:set_byte(17087,128) input=f7c82c579b51808b expected=reject observed=accept :: wrong_decision reference accept expected=reject
+fault ignores_context DETECTED after 9 cases: 8 SLH-DSA-SHA2-128s/basic context:truncate(6) input=29504c7c405e85c6 expected=reject observed=accept :: wrong_decision reference accept expected=reject
+fault ignores_message_suffix DETECTED after 16 cases: 15 SLH-DSA-SHA2-128s/empty message:splice(SLH-DSA-SHA2-128s/max_context) input=659cf5bac7191bc6 expected=reject observed=accept :: wrong_decision reference accept expected=reject
+fault nondeterministic DETECTED after 4 cases: 3 SLH-DSA-SHA2-128s/basic identity input=e98fefacb2702345 expected=accept observed=split:reference=reject/accept :: nondeterministic reference reject/accept; wrong_decision reference reject expected=accept
+fault raises_on_long_message DETECTED after 46 cases: 45 SLH-DSA-SHA2-128f/empty message:append(65536,255) input=271ce3baaa4bdc32 expected=reject observed=error:RuntimeError :: crash reference error:RuntimeError
+fault returns_int DETECTED after 1 cases: 0 SLH-DSA-SHA2-128f/basic identity input=b400231ce2099845 expected=accept observed=nonbool:int :: non_bool reference nonbool:int
+fault adapter_without_public_key_length DETECTED after 52 cases: 51 SLH-DSA-SHA2-128f/basic public_key:append(32,128) input=21814ac053d021f9 expected=reject observed=accept :: wrong_decision reference accept expected=reject
+count SLH-DSA-SHA2-128f context append 871
+count SLH-DSA-SHA2-128f context delete 156
+count SLH-DSA-SHA2-128f context fill 189
+count SLH-DSA-SHA2-128f context flip_bits 177
+count SLH-DSA-SHA2-128f context insert 277
+count SLH-DSA-SHA2-128f context randomize 185
+count SLH-DSA-SHA2-128f context retype 298
+count SLH-DSA-SHA2-128f context set_byte 189
+count SLH-DSA-SHA2-128f context splice 270
+count SLH-DSA-SHA2-128f context truncate 163
+count SLH-DSA-SHA2-128f message append 874
+count SLH-DSA-SHA2-128f message delete 194
+count SLH-DSA-SHA2-128f message fill 199
+count SLH-DSA-SHA2-128f message flip_bits 175
+count SLH-DSA-SHA2-128f message insert 292
+count SLH-DSA-SHA2-128f message randomize 188
+count SLH-DSA-SHA2-128f message retype 291
+count SLH-DSA-SHA2-128f message set_byte 182
+count SLH-DSA-SHA2-128f message splice 297
+count SLH-DSA-SHA2-128f message truncate 176
+count SLH-DSA-SHA2-128f public_key append 312
+count SLH-DSA-SHA2-128f public_key delete 290
+count SLH-DSA-SHA2-128f public_key fill 294
+count SLH-DSA-SHA2-128f public_key flip_bits 266
+count SLH-DSA-SHA2-128f public_key insert 287
+count SLH-DSA-SHA2-128f public_key randomize 302
+count SLH-DSA-SHA2-128f public_key retype 289
+count SLH-DSA-SHA2-128f public_key set_byte 267
+count SLH-DSA-SHA2-128f public_key splice 293
+count SLH-DSA-SHA2-128f public_key truncate 310
+count SLH-DSA-SHA2-128f signature append 305
+count SLH-DSA-SHA2-128f signature delete 279
+count SLH-DSA-SHA2-128f signature fill 287
+count SLH-DSA-SHA2-128f signature flip_bits 285
+count SLH-DSA-SHA2-128f signature insert 279
+count SLH-DSA-SHA2-128f signature randomize 283
+count SLH-DSA-SHA2-128f signature retype 308
+count SLH-DSA-SHA2-128f signature set_byte 263
+count SLH-DSA-SHA2-128f signature splice 278
+count SLH-DSA-SHA2-128f signature truncate 293
+count SLH-DSA-SHA2-128s context append 829
+count SLH-DSA-SHA2-128s context delete 180
+count SLH-DSA-SHA2-128s context fill 171
+count SLH-DSA-SHA2-128s context flip_bits 180
+count SLH-DSA-SHA2-128s context insert 280
+count SLH-DSA-SHA2-128s context randomize 183
+count SLH-DSA-SHA2-128s context retype 269
+count SLH-DSA-SHA2-128s context set_byte 173
+count SLH-DSA-SHA2-128s context splice 282
+count SLH-DSA-SHA2-128s context truncate 170
+count SLH-DSA-SHA2-128s message append 783
+count SLH-DSA-SHA2-128s message delete 185
+count SLH-DSA-SHA2-128s message fill 190
+count SLH-DSA-SHA2-128s message flip_bits 196
+count SLH-DSA-SHA2-128s message insert 287
+count SLH-DSA-SHA2-128s message randomize 212
+count SLH-DSA-SHA2-128s message retype 275
+count SLH-DSA-SHA2-128s message set_byte 182
+count SLH-DSA-SHA2-128s message splice 292
+count SLH-DSA-SHA2-128s message truncate 185
+count SLH-DSA-SHA2-128s public_key append 292
+count SLH-DSA-SHA2-128s public_key delete 244
+count SLH-DSA-SHA2-128s public_key fill 281
+count SLH-DSA-SHA2-128s public_key flip_bits 258
+count SLH-DSA-SHA2-128s public_key insert 287
+count SLH-DSA-SHA2-128s public_key randomize 268
+count SLH-DSA-SHA2-128s public_key retype 256
+count SLH-DSA-SHA2-128s public_key set_byte 275
+count SLH-DSA-SHA2-128s public_key splice 288
+count SLH-DSA-SHA2-128s public_key truncate 294
+count SLH-DSA-SHA2-128s signature append 289
+count SLH-DSA-SHA2-128s signature delete 286
+count SLH-DSA-SHA2-128s signature fill 266
+count SLH-DSA-SHA2-128s signature flip_bits 263
+count SLH-DSA-SHA2-128s signature insert 273
+count SLH-DSA-SHA2-128s signature randomize 320
+count SLH-DSA-SHA2-128s signature retype 289
+count SLH-DSA-SHA2-128s signature set_byte 287
+count SLH-DSA-SHA2-128s signature splice 289
+count SLH-DSA-SHA2-128s signature truncate 239
+count dispatch boundary 7707
+count dispatch native 12293
+count expected accept 249
+count expected reject 19751
+max_call_ns reference SLH-DSA-SHA2-128f 9306699
+max_call_ns reference SLH-DSA-SHA2-128s 3685300
+max_rss_kib before_campaign=79088 after_campaign=178852 growth=99764
+corpus_entries=72 corpus_findings=0
+campaign_cases=20000 campaign_findings=0 slow_calls=0
+recipe_sha256=cfe6746b2282b1a33a8e0ef995e5a33246cb815a853fa59a28a382709c2ed658
+transcript_sha256=ac2fa584b7558948ddfe73f6586d9f3fd649c5852c46f4696b9f790c70d462f9
+faults_survived=0
+utc_end=2026-12-16T13:49:00.621518+00:00 duration_s=77.8
+RESULT PASS

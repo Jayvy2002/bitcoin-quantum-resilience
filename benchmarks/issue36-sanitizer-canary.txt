@@ -1,0 +1,4 @@
+canary: slh_verify with a 7855-byte buffer declared as 7856 bytes
+==3878183==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x5240000f1faf at pc 0x767b012fb42e bp 0x7ffee975d290 sp 0x7ffee975ca38
+SUMMARY: AddressSanitizer: heap-buffer-overflow ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors_memintrinsics.inc:115 in memcpy
+exit=134

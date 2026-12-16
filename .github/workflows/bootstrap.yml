@@ -14,3 +14,40 @@ jobs:
           persist-credentials: false
       - run: python3 scripts/check_repo.py
       - run: python3 -m unittest discover -s tests -v
+  slh-dsa-fuzz:
+    # Issue #36: deterministic fuzz campaign on the hash-pinned slhdsa-c (S16) only.
+    # The OpenSSL differential and ACVP runs stay local (larger pinned downloads, longer build).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: cryptography
+      # Transcript SHA-256 of the 2,000-case default-seed campaign recorded locally with both backends.
+      TRANSCRIPT_2000: ba93e2fc1280ac7482849d845fef761cbffab6c87f365962f6db4d224f8fc034
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch the pinned slhdsa-c tarball and build plain and ASan/UBSan libraries
+        run: |
+          timeout 120 python3 cryptography/slh_dsa_baseline/prepare.py fetch --reference-only
+          timeout 300 python3 cryptography/slh_dsa_baseline/prepare.py build --reference-only --sanitizers
+      - name: Fuzz campaign, regression corpus and fault injection (slhdsa-c)
+        run: timeout 300 python3 -m slh_dsa_baseline.fuzz --backends reference --cases 2000 --expect-transcript "$TRANSCRIPT_2000"
+      - name: Same campaign on the ASan/UBSan build
+        run: |
+          LD_PRELOAD="$(cc -print-file-name=libasan.so)" PYTHONMALLOC=malloc \
+          ASAN_OPTIONS=detect_leaks=0:abort_on_error=1:quarantine_size_mb=64 \
+          UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 \
+          timeout 300 python3 -m slh_dsa_baseline.fuzz --backends reference \
+            --reference-lib build/r04/libslhdsa-asan.so --cases 2000 --expect-transcript "$TRANSCRIPT_2000"
+      - name: Sanitizer canary must abort on a deliberate over-read
+        run: |
+          set +e
+          LD_PRELOAD="$(cc -print-file-name=libasan.so)" PYTHONMALLOC=malloc \
+          ASAN_OPTIONS=detect_leaks=0:abort_on_error=1 \
+          timeout 60 python3 -m slh_dsa_baseline.fuzz --canary --reference-lib build/r04/libslhdsa-asan.so > canary.txt 2>&1
+          status=$?
+          set -e
+          grep -E "canary|ERROR: AddressSanitizer|SUMMARY" canary.txt
+          test "$status" -ne 0
+          grep -q "ERROR: AddressSanitizer: heap-buffer-overflow" canary.txt

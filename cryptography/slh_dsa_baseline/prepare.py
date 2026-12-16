@@ -1,4 +1,8 @@
-"""Fetch hash-pinned public inputs or build the two local libraries offline."""
+"""Fetch hash-pinned public inputs or build the two local libraries offline.
+
+`--reference-only` limits either action to slhdsa-c (used by the CI fuzz job), and
+`build --sanitizers` adds an AddressSanitizer/UBSan build of slhdsa-c for the fuzz harness.
+"""
 
 import argparse
 import hashlib
@@ -51,9 +55,15 @@ def fetch(name, url, limit, digest):
     print(f"{digest}  {dest}")
 
 
-def build(jobs):
+SANITIZER_FLAGS = ["-O1", "-g", "-fno-omit-frame-pointer", "-fsanitize=address,undefined",
+                   "-fno-sanitize-recover=all"]
+
+
+def build(jobs, reference_only=False, sanitizers=False):
     archives = {}
     for name, (_, _, digest) in ARCHIVES.items():
+        if reference_only and name != "slhdsa-c.tar.gz":
+            continue
         path = (WORK / name).resolve()
         if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise ValueError(f"unexpected SHA-256 for {name}")
@@ -68,35 +78,48 @@ def build(jobs):
         command = ["cc", "-std=c99", "-O3", "-fPIC", "-shared", *sources, "-o", "libslhdsa.so"]
         print(" ".join(command), flush=True)
         subprocess.run(command, cwd=reference, check=True, timeout=60)
-        openssl = work / f"openssl-{OPENSSL}"
-        with (WORK / "openssl-build.log").open("wb") as log:
-            subprocess.run(["./Configure", "no-tests"], cwd=openssl, stdout=log,
-                           stderr=subprocess.STDOUT, check=True, timeout=90)
-            subprocess.run(["make", f"-j{jobs}", "build_libs"], cwd=openssl, stdout=log,
-                           stderr=subprocess.STDOUT, check=True, timeout=480)
+        libraries = [reference / "libslhdsa.so"]
+        if sanitizers:
+            command = ["cc", "-std=c99", *SANITIZER_FLAGS, "-fPIC", "-shared", *sources,
+                       "-o", "libslhdsa-asan.so"]
+            print(" ".join(command), flush=True)
+            subprocess.run(command, cwd=reference, check=True, timeout=120)
+            libraries.append(reference / "libslhdsa-asan.so")
+        if not reference_only:
+            openssl = work / f"openssl-{OPENSSL}"
+            with (WORK / "openssl-build.log").open("wb") as log:
+                subprocess.run(["./Configure", "no-tests"], cwd=openssl, stdout=log,
+                               stderr=subprocess.STDOUT, check=True, timeout=90)
+                subprocess.run(["make", f"-j{jobs}", "build_libs"], cwd=openssl, stdout=log,
+                               stderr=subprocess.STDOUT, check=True, timeout=480)
+            libraries.append(openssl / "libcrypto.so.3")
         with TemporaryDirectory(dir=WORK, prefix=".build-") as staging:
-            libraries = (reference / "libslhdsa.so", openssl / "libcrypto.so.3")
             for library in libraries:
                 shutil.copyfile(library, Path(staging) / library.name)
             for library in libraries:
                 (Path(staging) / library.name).replace(WORK / library.name)
-        print("Built libslhdsa.so and libcrypto.so.3")
+        print("Built " + " and ".join(library.name for library in libraries))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("fetch", "build"))
     parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument("--reference-only", action="store_true", help="only slhdsa-c (S16)")
+    parser.add_argument("--sanitizers", action="store_true", help="also build libslhdsa-asan.so")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
     WORK.mkdir(parents=True, exist_ok=True)
     if args.action == "build":
-        build(args.jobs)
+        build(args.jobs, args.reference_only, args.sanitizers)
     else:
         for name, pin in ARCHIVES.items():
-            fetch(name, *pin)
+            if not args.reference_only or name == "slhdsa-c.tar.gz":
+                fetch(name, *pin)
         for (mode, kind), (size, digest) in VECTOR_PINS.items():
+            if args.reference_only:
+                break
             fetch(f"{mode}-{kind}.json", f"{ACVP_URL}/SLH-DSA-{mode}-FIPS205/{kind}.json",
                   size, digest)
 

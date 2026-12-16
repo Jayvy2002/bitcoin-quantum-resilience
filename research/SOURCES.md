@@ -377,3 +377,20 @@ sha256sum delving-3288-p1.md delving-3288-p2.md delving-3128-p1.md
 | UW-8 | Linked cryptography paper in `S120` post #1 (`ePrint 2025/1844`, hybrid signature combiners / birds-of-prey) | Not pinned, not read. | Pin and verify before relying on combiner security or malleability proofs. |
 | UW-9 | Linked Delving threads (`#2702` PQ witness commitment/extensions, `#2749` PQC output type discussion, `#3139` NAEST) and external essay / social-media post cited in `S120` posts #6 and #13 | Not pinned (extends `UW-4`). | Pin primary sources before elevating any summary to verified status. |
 | UW-10 | `S68` (`ePrint 2026/2194`) full proof text and origin PDF | Origin PDF blocked by HTTP 403 (`UW-1`); Wayback PDF pinned in `S68` but proofs not read or audited here. | Human audit of `S68` proofs and non-black-box threshold protocols before drawing conclusions on hash-based multisig. |
+
+## SLH-DSA verifier hardening (#36)
+
+Recorded 2026-12-16 UTC. The fuzz harness, its regression corpus and its tests are in-tree work under the repository MIT license. No third-party fuzzing engine, external corpus or new vector set was used. The R04 pins `S16` (slhdsa-c), `S17` (OpenSSL 3.5.6) and `S18`–`S23` (ACVP sample vectors) are reused unchanged and are rehashed by `prepare.py` before each use. The new entries below are the local toolchain packages that built the plain and sanitizer libraries for the committed logs. SHA-256 values come from the Ubuntu 24.04 archive metadata (`apt-cache show`) for the installed version. The installed runtime file hashes were computed on the measured host. [Report](R04-fuzz-hardening.md)
+
+| ID | Artifact and exact revision | SHA-256 (bytes) | License |
+|---|---|---|---|
+| S160 | Ubuntu package `gcc-13` `13.3.0-6ubuntu2~24.04.2` (amd64), `pool/main/g/gcc-13/gcc-13_13.3.0-6ubuntu2~24.04.2_amd64.deb`. It compiled `libslhdsa.so` and `libslhdsa-asan.so`. | `07f6b710dcaecc2e68e30252b8a568b4c717eda4144ba011f0a7e2447aeab36f` (494,246) | GPL-3.0-or-later. Runtime libraries are under the GCC Runtime Library Exception (Debian `copyright` file of `gcc-13-base`, SHA-256 `08c6f3dee4c19aa1e57eb7d4ad45829b2e99656313bd07fa0922e2553f500be5`). |
+| S161 | Ubuntu package `libasan8` `14.2.0-4ubuntu2~24.04.2` (amd64, source `gcc-14`), `pool/main/g/gcc-14/libasan8_14.2.0-4ubuntu2~24.04.2_amd64.deb`. It provides the AddressSanitizer runtime loaded with `LD_PRELOAD`. The installed `libasan.so.8.0.0` has SHA-256 `0d71dad566897e1ac823fc30a0fa7e669aeb8f28a0acba523f02fa0cc00b465d`. | `85a547d2792e3d3507a27432c8f804fdac021f08cf51a61126eb76a51d553695` (3,026,532) | LLVM `libsanitizer` terms (University of Illinois/NCSA Open Source License and MIT dual notice), as reproduced in the same `gcc-13-base` copyright file. |
+| S162 | Ubuntu package `libubsan1` `14.2.0-4ubuntu2~24.04.2` (amd64, source `gcc-14`), `pool/main/g/gcc-14/libubsan1_14.2.0-4ubuntu2~24.04.2_amd64.deb`. It provides the UndefinedBehaviorSanitizer runtime. The installed `libubsan.so.1.0.0` has SHA-256 `e640f480d54edf6fa3af079960ab46a0892c4dc8d03535323876a3f2e44a677d`. | `856177a609220daf3ceae87bd31df6945fcc2d930ec4328d2ae00d2bd6a1196e` (1,183,856) | Same LLVM `libsanitizer` terms as S161. |
+
+### Inaccessible or unresolved sources (#36)
+
+| # | Item | Status | Next step |
+|---|---|---|---|
+| U36-1 | GitHub Actions `ubuntu-24.04` runner image used by the `slh-dsa-fuzz` job | Not pinned by image digest. Its GCC and sanitizer package versions are whatever the image provides on the day of the run. | Pin a container image digest or record `cc --version` and package hashes in the job if CI evidence must be reproducible across time. |
+| U36-2 | Coverage-guided fuzzing engines (libFuzzer, AFL++, Atheris) | Not pinned or used in #36. This was a scope choice: the harness is deterministic and in-tree. | Pin an engine (version, license, SHA-256) and run a coverage-guided campaign on slhdsa-c and the OpenSSL provider in a follow-up. |
