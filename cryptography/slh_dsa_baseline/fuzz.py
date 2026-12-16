@@ -244,6 +244,8 @@ def encode_value(value):
         payload = bytes(value)
     elif value is None:
         payload = b""
+    elif type(value) is int:  # str() of a retyped signature exceeds CPython's digit limit
+        payload = value.to_bytes((value.bit_length() + 7) // 8, "big")
     else:
         payload = str(value).encode("ascii")
     return type(value).__name__.encode("ascii") + len(payload).to_bytes(8, "big") + payload

@@ -115,6 +115,18 @@ class GeneratorTests(unittest.TestCase):
         self.assertTrue({("context", 255), ("context", 256), ("signature", False)} <= shapes)
 
 
+class EncodingTests(unittest.TestCase):
+    def test_input_digest_handles_every_retyped_signature(self):
+        # Regression: str() of a 7,856-byte signature retyped to int exceeded CPython's
+        # 4,300-digit conversion limit and crashed the harness in the first red run.
+        signature = b"\xff" * adapter.SIGNATURE_SIZES["SLH-DSA-SHA2-128f"]
+        digests = set()
+        for kind in fuzz.RETYPES:
+            values = dict(public_key=bytes(32), message=b"", context=b"", signature=fuzz.retype(signature, kind))
+            digests.add(fuzz.input_digest(values))
+        self.assertEqual(len(digests), len(fuzz.RETYPES))
+
+
 class OracleTests(unittest.TestCase):
     def test_classifies_outcomes(self):
         self.assertEqual(fuzz.check_outcomes(False, {"a": ("reject", "reject")}), [])
