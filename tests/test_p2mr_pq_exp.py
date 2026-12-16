@@ -1,0 +1,113 @@
+"""Offline tests for the experimental P2MR post-quantum rules (issue #37).
+
+Signatures are checked here against the recorded tuples only (no cryptography). The CI job
+`p2mr-pq-vectors` regenerates and verifies the vector file with the pinned slhdsa-c library.
+"""
+
+import json
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "protocol"))
+try:
+    from p2mr_pq_exp import rules, vectors
+finally:
+    sys.path.pop(0)
+
+VECTOR_BYTES = (ROOT / "protocol/vectors/p2mr-pq-regtest-v0.json").read_bytes()
+DOC = json.loads(VECTOR_BYTES)
+BIP360 = json.loads((ROOT / "tests/data/bip360-s65-excerpt.json").read_bytes())
+
+
+def parse_unsigned_tx(raw, spent):
+    """Minimal parser for the unsigned (witness-free) transactions of the BIP 360 excerpt."""
+    data = bytes.fromhex(raw)
+    position = 0
+
+    def take(size):
+        nonlocal position
+        part = data[position:position + size]
+        position += size
+        return part
+
+    def number(size):
+        return int.from_bytes(take(size), "little")
+
+    version = number(4)
+    inputs = []
+    for index in range(number(1)):
+        txid, vout, script = take(32), number(4), take(number(1))
+        assert script == b""
+        inputs.append(rules.TxIn(txid, vout, number(4), spent[index]["amountSats"],
+                                 bytes.fromhex(spent[index]["scriptPubKey"])))
+    outputs = []
+    for _ in range(number(1)):
+        amount = number(8)
+        outputs.append(rules.TxOut(amount, take(number(1))))
+    locktime = number(4)
+    assert position == len(data)
+    return rules.Tx(version, locktime, tuple(inputs), tuple(outputs))
+
+
+class Bip360CrossCheck(unittest.TestCase):
+    """SigMsg, TapLeaf and TapBranch against the BIP 360 (S65) vectors."""
+
+    def test_sigmsg_merkle_and_sighash_match_published_vectors(self):
+        self.assertEqual(len(BIP360["cases"]), 3)
+        for case in BIP360["cases"]:
+            with self.subTest(group=case["group"], input=case["txinIndex"]):
+                tx = parse_unsigned_tx(case["rawUnsignedTx"], case["utxosSpent"])
+                control = bytes.fromhex(case["controlBlock"])
+                leaf = rules.leaf_hash(case["leafVersion"], bytes.fromhex(case["script"]))
+                path = [control[i:i + 32] for i in range(1, len(control), 32)]
+                self.assertEqual(leaf.hex(), case["leafHash"])
+                self.assertEqual(rules.merkle_root(leaf, path).hex(), case["merkleRoot"])
+                preimage = rules.signing_preimage(tx, case["txinIndex"], leaf)
+                self.assertEqual(preimage.hex(), case["sigMsg"])
+                self.assertEqual(rules.digest(tx, case["txinIndex"], leaf, b"TapSighash").hex(),
+                                 case["sigHash"])
+
+
+class VectorTests(unittest.TestCase):
+    def test_every_vector_has_the_specified_outcome(self):
+        self.assertEqual(vectors.check(DOC, vectors.recorded_oracle(DOC)), [])
+
+    def test_every_rule_is_needed_by_some_vector(self):
+        oracle = vectors.recorded_oracle(DOC)
+        self.assertEqual(vectors.check(DOC, oracle), [])
+        for rule in rules.RULES:
+            with self.subTest(rule=rule):
+                self.assertNotEqual(vectors.check(DOC, oracle, skip={rule}), [])
+
+    def test_accept_all_verifier_is_reported(self):
+        problems = vectors.check(DOC, lambda *arguments: True)
+        for case_id in ("signature-first-byte", "wrong-sighash-tag", "binding-output-amount"):
+            self.assertIn(f"{case_id}: expected reject R12, got accept None", problems)
+
+    def test_generator_reproduces_the_committed_bytes(self):
+        first = vectors.encode(vectors.generate(vectors.ReplaySigner(DOC)))
+        second = vectors.encode(vectors.generate(vectors.ReplaySigner(DOC)))
+        self.assertEqual(first, second)
+        self.assertEqual(first, VECTOR_BYTES)
+
+    def test_witness_sizes_match_the_specification(self):
+        sizes = {case["id"]: case["witness_bytes"] for case in DOC["valid"]}
+        self.assertEqual(sizes, {"E1-128s-m0": 7896, "E1-128f-m0": 17128,
+                                 "E2-128s-m0": 7939, "E2-128f-m0": 17224,
+                                 "E1-128s-m1": 7928, "E2-128s-m1": 7971})
+
+    def test_chunk_layout(self):
+        for size, count, last in ((7856, 16, 56), (17088, 33, 448)):
+            elements = rules.signature_elements(rules.LEAF_CHUNKED, bytes(size))
+            self.assertEqual([len(e) for e in elements], [520] * (count - 1) + [last])
+
+    def test_experimental_leaf_versions_avoid_reserved_values(self):
+        for version in (rules.LEAF_SINGLE, rules.LEAF_CHUNKED):
+            self.assertEqual(version & 1, 0)
+            self.assertNotIn(version, (0x50, 0xc0, 0xc2, 0xc4))
+
+
+if __name__ == "__main__":
+    unittest.main()

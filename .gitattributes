@@ -1,0 +1,2 @@
+protocol/vectors/*.json text eol=lf
+tests/data/*.json text eol=lf
