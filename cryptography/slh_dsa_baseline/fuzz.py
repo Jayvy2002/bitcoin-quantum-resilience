@@ -272,7 +272,21 @@ def observe(backend, verify, parameter, values):
 
 def check_outcomes(expected, observed):
     """Classify outcomes: observed maps backend name -> (first run, second run)."""
-    return []  # placeholder: oracle not implemented yet (fail-first step)
+    findings = []
+    want = "accept" if expected else "reject"
+    for name, runs in observed.items():
+        if len(set(runs)) > 1:
+            findings.append(f"nondeterministic {name} {'/'.join(runs)}")
+        for outcome in sorted(set(runs)):
+            if outcome.startswith("error:"):
+                findings.append(f"crash {name} {outcome}")
+            elif outcome.startswith("nonbool:"):
+                findings.append(f"non_bool {name} {outcome}")
+            elif outcome != want:
+                findings.append(f"wrong_decision {name} {outcome} expected={want}")
+    if len({outcome for runs in observed.values() for outcome in runs}) > 1 and len(observed) > 1:
+        findings.append("disagreement")
+    return findings
 
 
 @dataclass
