@@ -117,29 +117,100 @@ def signature_elements(leaf_version, signature):
     return [signature[i:i + CHUNK_SIZE] for i in range(0, len(signature), CHUNK_SIZE)]
 
 
-def evaluate(witness, tx, input_index, verify, skip=frozenset()):
-    """Return ("accept", None), ("reject", rule) or ("outside-spec", rule).
+def parse_witness(data, strict=True):
+    """Return the stack items, or None if the serialization is invalid (rule R1).
 
-    PLACEHOLDER (fail-first step): concatenates the stack and checks the signature only.
+    Lengths must be minimal CompactSize values, every length must fit in the remaining
+    bytes and no byte may follow the last item. strict=False exists for mutation tests.
     """
-    data, items = witness, []
+    position = 0
 
     def take(size):
-        nonlocal data
-        part, data = data[:size], data[size:]
+        nonlocal position
+        if size > len(data) - position and strict:
+            raise ValueError("truncated")
+        part = data[position:position + size]
+        position += size
         return part
 
     def read_size():
         first = int.from_bytes(take(1), "little")
-        return first if first < 253 else int.from_bytes(take(1 << (first - 252)), "little")
+        if first < 253:
+            return first
+        width = 1 << (first - 252)
+        value = int.from_bytes(take(width), "little")
+        if strict and value < {2: 253, 4: 0x10000, 8: 0x100000000}[width]:
+            raise ValueError("non-minimal CompactSize")
+        return value
 
-    for _ in range(read_size()):
-        items.append(take(read_size()))
-    if len(items) < 2:
-        return "reject", "R12"
+    try:
+        count = read_size()
+        if count > len(data):  # every item needs at least its length byte
+            raise ValueError("item count exceeds the data")
+        items = [take(read_size()) for _ in range(count)]
+    except ValueError:
+        return None
+    return None if strict and position != len(data) else items
+
+
+def evaluate(witness, tx, input_index, verify, skip=frozenset()):
+    """Apply the specification to one input.
+
+    Return ("accept", None), ("reject", rule) or ("outside-spec", rule). "outside-spec" is
+    not acceptance: the input is governed by other rules that this module does not evaluate.
+
+    verify(parameter_set, public_key, message, signature) -> bool is the signature check.
+    skip names rules to leave out and exists only to show that each rule is tested.
+    """
+    items = parse_witness(witness, strict="R1" not in skip)
+    if items is None:
+        return "reject", "R1"
+    spk = tx.inputs[input_index].script_pubkey
+    if "R2" not in skip and not (len(spk) == 34 and spk[:2] == b"\x52\x20"):
+        return "outside-spec", "R2"
+    root = spk[2:34]
+
+    if "R3" not in skip and (len(items) < 2 or (len(items) == 2 and items[-1][:1] == b"\x50")):
+        return "reject", "R3"
+    annex = None
+    if len(items) >= 3 and items[-1][:1] == bytes([ANNEX_TAG]):
+        annex = items.pop()
+    if len(items) < 2:  # only reachable when R3 is skipped
+        return "reject", "R3"
     control, script = items.pop(), items.pop()
-    leaf = leaf_hash(control[0] & 0xfe if control else 0, script)
-    name = SUITES.get(script[0] if script else 0, SUITES[0x01])[0]
-    if not verify(name, script[1:33], digest(tx, input_index, leaf), b"".join(items)):
+
+    well_formed = (len(control) - 1) % 32 == 0 and 1 <= len(control) <= 1 + 32 * MAX_PATH
+    if not control or ("R4" not in skip and not well_formed):
+        return "reject", "R4"
+    if "R5" not in skip and not control[0] & 1:
+        return "reject", "R5"
+    version = control[0] & 0xfe
+    leaf = leaf_hash(version, script)
+    path = [control[i:i + 32] for i in range(1, len(control) - 31, 32)]
+    if "R6" not in skip and merkle_root(leaf, path) != root:
+        return "reject", "R6"
+
+    if "D" not in skip and version not in (LEAF_SINGLE, LEAF_CHUNKED):
+        return "outside-spec", "D"
+
+    if "R7" not in skip and annex is not None:
+        return "reject", "R7"
+    if not script or ("R8" not in skip and len(script) != SCRIPT_SIZE):
+        return "reject", "R8"
+    if "R9" not in skip and script[0] not in SUITES:
+        return "reject", "R9"
+    name, size = SUITES.get(script[0], SUITES[0x01])
+
+    lengths = [size]
+    if version == LEAF_CHUNKED:
+        full, last = divmod(size, CHUNK_SIZE)
+        lengths = [CHUNK_SIZE] * full + ([last] if last else [])
+    if "R10" not in skip and len(items) != len(lengths):
+        return "reject", "R10"
+    if "R11" not in skip and [len(item) for item in items] != lengths:
+        return "reject", "R11"
+
+    message = digest(tx, input_index, leaf)
+    if "R12" not in skip and not verify(name, script[1:SCRIPT_SIZE], message, b"".join(items)):
         return "reject", "R12"
     return "accept", None
