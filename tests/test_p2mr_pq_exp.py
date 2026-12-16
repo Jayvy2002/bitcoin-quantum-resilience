@@ -98,6 +98,19 @@ class VectorTests(unittest.TestCase):
                                  "E2-128s-m0": 7939, "E2-128f-m0": 17224,
                                  "E1-128s-m1": 7928, "E2-128s-m1": 7971})
 
+    def test_control_block_depth_128_is_accepted(self):
+        # Parsing bound only: the signature check is replaced by a stub that always succeeds.
+        witness, tx, index = vectors.materialize(DOC, DOC["valid"][0])
+        items = rules.parse_witness(witness)
+        path = [bytes([n]) * 32 for n in range(rules.MAX_PATH)]
+        items[-1] += b"".join(path)
+        leaf = rules.leaf_hash(rules.LEAF_SINGLE, items[-2])
+        spk = rules.script_pubkey(rules.merkle_root(leaf, path))
+        spent = rules.TxIn(tx.inputs[1].txid, 1, tx.inputs[1].sequence, tx.inputs[1].amount, spk)
+        deep = rules.Tx(tx.version, tx.locktime, (tx.inputs[0], spent), tx.outputs)
+        got = rules.evaluate(rules.serialize_witness(items), deep, index, lambda *arguments: True)
+        self.assertEqual(got, ("accept", None))
+
     def test_chunk_layout(self):
         for size, count, last in ((7856, 16, 56), (17088, 33, 448)):
             elements = rules.signature_elements(rules.LEAF_CHUNKED, bytes(size))
