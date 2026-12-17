@@ -279,6 +279,9 @@ def generate(signer):
             op("recommit", script=(base_script + b"\x00").hex()))
     invalid("leaf-script-no-suite", s, "R8", "leaf script is the bare 32-byte key",
             op("recommit", script=base_script[1:].hex()))
+    invalid("leaf-script-empty", s, "R8",
+            "empty leaf script committed under E1 (requires 33 bytes)",
+            op("recommit", script=""))
 
     invalid("unknown-suite-00", s, "R9", "suite identifier 0x00",
             op("recommit", script="00" + base_script[1:].hex()))
@@ -318,8 +321,14 @@ def generate(signer):
     invalid("signature-last-byte", sf, "R12", "one bit of the signature flipped",
             op("flip", item=0, byte=-1))
     invalid("e2-chunks-swapped", c, "R12", "two full chunks exchanged", op("swap_items", a=0, b=1))
+    def flip_first_hex_byte(hex_value):
+        raw = bytearray.fromhex(hex_value)
+        raw[0] ^= 1
+        return raw.hex()
+
     for case_id, why, path, value in (
             ("tx-version", "nVersion changed", ["version"], 3),
+            ("tx-version-negative", "negative signed int32 nVersion changed", ["version"], -1),
             ("tx-locktime", "nLockTime changed", ["locktime"], 1),
             ("output-amount", "output amount changed", ["outputs", 0, "amount"], 150_001),
             ("output-script", "output scriptPubKey changed", ["outputs", 1, "script_pubkey"],
@@ -331,7 +340,11 @@ def generate(signer):
              ["inputs", 0, "script_pubkey"], "5220" + "00" * 32),
             ("sequence", "nSequence changed", ["inputs", 1, "sequence"], 0xfffffffe),
             ("own-outpoint", "spent outpoint changed", ["inputs", 1, "vout"], 7),
-            ("other-outpoint", "another outpoint changed", ["inputs", 0, "vout"], 7)):
+            ("other-outpoint", "another outpoint changed", ["inputs", 0, "vout"], 7),
+            ("own-txid", "txid of the spent outpoint changed", ["inputs", 1, "txid"],
+             flip_first_hex_byte(cases[s]["tx"]["inputs"][1]["txid"])),
+            ("other-txid", "txid of another outpoint changed", ["inputs", 0, "txid"],
+             flip_first_hex_byte(cases[s]["tx"]["inputs"][0]["txid"]))):
         invalid(f"binding-{case_id}", s, "R12", why, op("set_tx", path=path, value=value))
     invalid("binding-added-output", s, "R12", "output appended",
             op("add_output", amount=1, script_pubkey="51"))
