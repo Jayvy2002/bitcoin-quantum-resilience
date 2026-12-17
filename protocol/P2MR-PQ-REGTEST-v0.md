@@ -46,13 +46,13 @@ Address encoding is not part of this experiment; vectors carry raw `scriptPubKey
 ## 4. Leaf and commitment
 
 ```text
-leaf_script (33 bytes) = suite_id (1) || public_key (32)                       [D]
-tapleaf_hash  = TaggedHash("TapLeaf",  leaf_version || compact_size(33) || leaf_script)   [F-text]
-merkle_root   = BIP 360 path evaluation with TaggedHash("TapBranch", min || max)          [F-text]
-control_block = (leaf_version | 1) || sibling_1 .. sibling_m,  0 <= m <= 128              [F-text]
+leaf_script (33 bytes) = suite_id (1) || public_key (32)                                            [D]
+tapleaf_hash  = TaggedHash("TapLeaf",  leaf_version || compact_size(len(leaf_script)) || leaf_script)  [F-text]
+merkle_root   = BIP 360 path evaluation with TaggedHash("TapBranch", min || max)                    [F-text]
+control_block = (leaf_version | 1) || sibling_1 .. sibling_m,  0 <= m <= 128                        [F-text]
 ```
 
-`public_key` is the FIPS 205 public key `PK.seed || PK.root`. The suite identifier is inside the committed leaf, so a spender cannot change the parameter set. **[D]**
+For valid E1 and E2 leaves, `len(leaf_script) = 33`, so `compact_size(len(leaf_script))` is `compact_size(33)` (`0x21`); keeping the general length encoding matches §6 R6 (which runs before R8 enforces 33 bytes) and BIP 341 / BIP 360 (`S65`, `S204`). `public_key` is the FIPS 205 public key `PK.seed || PK.root`. The suite identifier is inside the committed leaf, so a spender cannot change the parameter set. **[D]**
 
 ## 5. Witness layout
 
@@ -69,7 +69,7 @@ E2:  [ chunk_1 (520) ] ... [ chunk_{n-1} (520) ] [ chunk_n (N - 520(n-1)) ] [ le
 | `0x01` (128s) | 7,856 | 16 | 56 | 7,896 | 7,939 | +43 |
 | `0x02` (128f) | 17,088 | 33 | 448 | 17,128 | 17,224 | +96 |
 
-E1 arithmetic for 128s: `1 (count) + 3 + 7,856 + 1 + 33 + 1 + 1 = 7,896`. E2 adds one 3-byte length for each further 520-byte element and a 1-byte length for the short last one. Each extra Merkle level adds 32 bytes. **[F-exec]** (the generator records these lengths; the differences match `C268`)
+E1 arithmetic for 128s: `1 (count) + 3 + 7,856 + 1 + 33 + 1 + 1 = 7,896`; for 128f: `1 + 3 + 17,088 + 1 + 33 + 1 + 1 = 17,128`. Relative to E1, E2 adds one 3-byte length for each extra 520-byte element, plus a 1-byte length for the 56-byte tail of 128s (`14 × 3 + 1 = +43`, total `7,939`) or a 3-byte length for the 448-byte tail of 128f (`31 × 3 + 3 = +96`, total `17,224`, since `448 ≥ 253`). Each extra Merkle level adds 32 bytes. **[F-exec]** (the generator records these lengths; the differences match `C268`)
 
 These sizes differ by one byte from the `C103` fixture (7,897 / 17,129), which has a different script.
 
@@ -100,6 +100,7 @@ Consequences of the choices, all **[D]**:
 
 - Unknown suite identifiers fail closed. A new suite needs a new leaf version.
 - The annex is rejected, because BIP 341 leaves its meaning undefined.
+- Empty leaf scripts: `bitcoin/bips#2387` (`S204`) updates BIP 360's Python reference helper `p2mr.py` so `tapleaf_hash` accepts an empty leaf script (`compact_size(0) = 0x00`) and `compute_control_block` enforces the 128-level depth limit on unspent sibling subtrees during tree construction. In this specification, `TapLeaf` hashing at R6 accepts an empty leaf script (so a `0xc0` empty leaf passes R6 and dispatches as `outside-spec` at D, matching `S204`), whereas E1 (`0xfa`) and E2 (`0xfc`) reject an empty leaf script at R8 because they require the 33-byte `suite_id || public_key` template. The sibling-subtree depth bound of `S204` is a construction-side check; spend validation only observes the revealed 32-byte sibling hashes along the spent path (`0 ≤ m ≤ 128`, R4).
 - There is no optional or empty signature, no alternative branch and no ECC path inside E1 or E2. Other leaves of the same tree keep their own rules: an output is only as strong as its weakest committed leaf.
 
 ## 7. Sighash transcript
@@ -124,10 +125,10 @@ preimage (212 bytes) =
 sighash = TaggedHash("BQR/regtest-experimental/P2MR-PQ/sighash/v0", preimage)
 ```
 
-All integers are little-endian. **[D]** The preimage is byte-identical to the BIP 341 / BIP 342 message for a P2MR leaf (`S100`, `S101`, `S65` line 249); only the outer tag differs. `key_version` and `codesep_pos` are constants here and are kept so that the preimage stays comparable with BIP 342.
+All integers are little-endian: `nVersion` is a signed 32-bit integer (`int32`, range `−2^31 .. 2^31 − 1`, matching Bitcoin Core `CTransaction::version` in `S40`), and the remaining integer fields are unsigned (`uint32` / `uint64`). **[D]** The preimage is byte-identical to the BIP 341 / BIP 342 message for a P2MR leaf (`S100`, `S101`, `S65` line 249); only the outer tag differs. `key_version` and `codesep_pos` are constants here and are kept so that the preimage stays comparable with BIP 342.
 
-- The preimage construction, `TapLeaf` and `TapBranch` code reproduces the three `SIGHASH_DEFAULT`, no-annex cases of the BIP 360 vector file (preimage, leaf hash, root and `TapSighash` digest; excerpt in [tests/data](../tests/data/bip360-s65-excerpt.json)). **[F-exec]**
-- Committed: version, locktime, every outpoint, spent amount, spent script and sequence, every output, the input index and the leaf (so its version, suite and key). **[D]**, each with an invalid vector **[F-exec]**
+- The preimage construction, `TapLeaf` and `TapBranch` code reproduces the three `SIGHASH_DEFAULT`, no-annex cases of the BIP 360 vector file (preimage, leaf hash, root and `TapSighash` digest; excerpt in [tests/data](../tests/data/bip360-s65-excerpt.json)) and the `p2mr_empty_leaf_script` hashes of `bitcoin/bips#2387` (`S204`). **[F-exec]**
+- Committed: version (including negative signed `int32` values), locktime, every outpoint (`txid` and `vout`), spent amount, spent script and sequence, every output, the input index and the leaf (so its version, suite and key). **[D]**, each with an invalid vector **[F-exec]**
 - Not committed: witness data, sibling hashes (only the root, through the spent script) and any network or chain identifier. Network separation is **[Q]**, as for existing BIP 341 messages.
 
 ## 8. Parsing limits and resource bounds
@@ -188,7 +189,7 @@ Revisit if any of these occurs:
 
 ## 12. Test vectors
 
-[vectors/p2mr-pq-regtest-v0.json](vectors/p2mr-pq-regtest-v0.json) holds 6 valid and 59 invalid cases: 56 expect `reject`, and 3 expect `outside-spec` (another witness version, leaf version `0xfe`, leaf version `0xc0`). Seeds are `SHA-256("bqr-p2mr-pq-regtest-v0/" + label)` truncated: public, synthetic, never to be used for funds.
+[vectors/p2mr-pq-regtest-v0.json](vectors/p2mr-pq-regtest-v0.json) holds 6 valid and 63 invalid cases: 60 expect `reject`, and 3 expect `outside-spec` (another witness version, leaf version `0xfe`, leaf version `0xc0`). Seeds are `SHA-256("bqr-p2mr-pq-regtest-v0/" + label)` truncated: public, synthetic, never to be used for funds. Every `txid` field in the JSON vector file is encoded in **wire / serialization byte order** (matching raw Bitcoin transactions and [rules.py](p2mr_pq_exp/rules.py)), **not** reversed Bitcoin RPC display byte order.
 
 - A **valid** case gives the transaction with its spent outputs, the input index, the leaf script, control block, Merkle root, sighash, signature and the SHA-256 and length of the serialized witness stack. The witness is `signature` (E1) or its 520-byte pieces (E2), then leaf script and control block.
 - An **invalid** case is a base case plus ordered operations (`ops`), the expected result and rule, and the SHA-256 of the resulting witness. `materialize()` in [vectors.py](p2mr_pq_exp/vectors.py) defines the operations.
@@ -202,7 +203,7 @@ cmp /tmp/p2mr.json protocol/vectors/p2mr-pq-regtest-v0.json
 python3 -m p2mr_pq_exp.vectors check protocol/vectors/p2mr-pq-regtest-v0.json --backends reference,openssl
 ```
 
-SHA-256 of the committed file: `222d6d262e11ae97e32d96e33c90e9d13367fd620d2a824151da1ae58b925554`.
+SHA-256 of the committed file: `2726b1ef91c77039ab8d6eecda5eb0ecce1d0faf66bcb5ec9025ebad5febf6f1`.
 
 **Executed on one x86-64 WSL2 host** **[F-exec]**: two `slhdsa-c` (`S16`) generations and one OpenSSL 3.5.6 (`S17`) generation were byte-identical, and each library gave 0 mismatches over all cases. The CI job `p2mr-pq-vectors` regenerates and checks with `slhdsa-c`; the OpenSSL cross-check stays local (long build). The offline unit tests check everything except signature cryptography, using the recorded tuples as an oracle.
 
