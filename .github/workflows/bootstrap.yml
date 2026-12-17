@@ -51,3 +51,25 @@ jobs:
           grep -E "canary|ERROR: AddressSanitizer|SUMMARY" canary.txt
           test "$status" -ne 0
           grep -q "ERROR: AddressSanitizer: heap-buffer-overflow" canary.txt
+  p2mr-pq-vectors:
+    # Issue #37: regenerate the experimental P2MR vectors with the hash-pinned slhdsa-c (S16),
+    # require identical bytes and verify every case. The OpenSSL cross-check stays local.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: protocol:cryptography
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch the pinned slhdsa-c tarball and build the library
+        run: |
+          timeout 120 python3 cryptography/slh_dsa_baseline/prepare.py fetch --reference-only
+          timeout 300 python3 cryptography/slh_dsa_baseline/prepare.py build --reference-only
+      - name: Regenerate twice, compare with the committed vectors and verify them
+        run: |
+          timeout 120 python3 -m p2mr_pq_exp.vectors generate --out build/p2mr-run1.json
+          timeout 120 python3 -m p2mr_pq_exp.vectors generate --out build/p2mr-run2.json
+          cmp build/p2mr-run1.json build/p2mr-run2.json
+          cmp build/p2mr-run1.json protocol/vectors/p2mr-pq-regtest-v0.json
+          timeout 120 python3 -m p2mr_pq_exp.vectors check protocol/vectors/p2mr-pq-regtest-v0.json

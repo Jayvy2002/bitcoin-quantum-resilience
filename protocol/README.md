@@ -12,3 +12,7 @@ No consensus rule, opcode number, witness version, leaf version or activation me
 ## Acceptance evidence
 
 Canonical byte-level specification; valid/invalid vectors, edge cases, cross-platform differential verification; bounded CPU/memory for worst valid and invalid blocks; reorg and activation tests; independent review. No mainnet parameters or activation proposals until gates pass.
+
+## Experimental specifications
+
+[P2MR post-quantum spends, regtest v0](P2MR-PQ-REGTEST-v0.md) (issue #37) is an experiment for the isolated regtest prototype only. It assigns nothing and proposes no consensus change; the statements above still hold.
