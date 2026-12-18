@@ -41,17 +41,12 @@ class Tx:
     outputs: tuple
 
 
-INT32_MIN = -(1 << 31)
-INT32_MAX = (1 << 31) - 1
-
-
-def i32(value):
-    if isinstance(value, bool) or not isinstance(value, int) or not (INT32_MIN <= value <= INT32_MAX):
-        raise ValueError(f"int32 out of range: {value}")
-    return value.to_bytes(4, "little", signed=True)
+UINT32_MAX = (1 << 32) - 1
 
 
 def u32(value):
+    if isinstance(value, bool) or not isinstance(value, int) or not (0 <= value <= UINT32_MAX):
+        raise ValueError(f"uint32 out of range: {value}")
     return value.to_bytes(4, "little")
 
 
@@ -98,7 +93,7 @@ def sig_msg(tx, input_index, ext_flag):
         return compact_size(len(script)) + script
 
     return b"".join((
-        b"\x00", i32(tx.version), u32(tx.locktime),
+        b"\x00", u32(tx.version), u32(tx.locktime),
         sha256(outpoints()).digest(),
         sha256(b"".join(u64(i.amount) for i in tx.inputs)).digest(),
         sha256(b"".join(with_length(i.script_pubkey) for i in tx.inputs)).digest(),

@@ -1059,18 +1059,18 @@
    "witness_sha256": "124712c2a2a20eb63e3f304e577bdaa9380c34a11959be1a4ffdfcd59339a34f"
   },
   {
-   "id": "binding-tx-version-negative",
+   "id": "binding-tx-version-high-bit",
    "base": "E1-128s-m0",
    "expect": "reject",
    "rule": "R12",
-   "why": "negative signed int32 nVersion changed",
+   "why": "high-bit uint32 version changed (0xffffffff)",
    "ops": [
     {
      "op": "set_tx",
      "path": [
       "version"
      ],
-     "value": -1
+     "value": 4294967295
     }
    ],
    "witness_sha256": "124712c2a2a20eb63e3f304e577bdaa9380c34a11959be1a4ffdfcd59339a34f"

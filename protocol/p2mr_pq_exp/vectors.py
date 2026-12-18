@@ -328,7 +328,7 @@ def generate(signer):
 
     for case_id, why, path, value in (
             ("tx-version", "nVersion changed", ["version"], 3),
-            ("tx-version-negative", "negative signed int32 nVersion changed", ["version"], -1),
+            ("tx-version-high-bit", "high-bit uint32 version changed (0xffffffff)", ["version"], 4294967295),
             ("tx-locktime", "nLockTime changed", ["locktime"], 1),
             ("output-amount", "output amount changed", ["outputs", 0, "amount"], 150_001),
             ("output-script", "output scriptPubKey changed", ["outputs", 1, "script_pubkey"],
