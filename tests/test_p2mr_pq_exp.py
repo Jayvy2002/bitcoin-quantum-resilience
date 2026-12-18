@@ -35,7 +35,7 @@ def parse_unsigned_tx(raw, spent):
     def number(size):
         return int.from_bytes(take(size), "little")
 
-    version = int.from_bytes(take(4), "little", signed=True)
+    version = number(4)
     inputs = []
     for index in range(number(1)):
         txid, vout, script = take(32), number(4), take(number(1))
@@ -87,7 +87,7 @@ class VectorTests(unittest.TestCase):
             "signature-first-byte",
             "wrong-sighash-tag",
             "binding-output-amount",
-            "binding-tx-version-negative",
+            "binding-tx-version-high-bit",
             "binding-own-txid",
             "binding-other-txid",
         ):
@@ -128,13 +128,14 @@ class VectorTests(unittest.TestCase):
             self.assertEqual(version & 1, 0)
             self.assertNotIn(version, (0x50, 0xc0, 0xc2, 0xc4))
 
-    def test_tx_version_signed_int32_encoding_and_bounds(self):
+    def test_tx_version_uint32_encoding_and_bounds(self):
         witness, tx, index = vectors.materialize(DOC, DOC["valid"][0])
         leaf = rules.leaf_hash(rules.LEAF_SINGLE, bytes.fromhex(DOC["valid"][0]["script"]))
         for version, expected in (
-            (-1, b"\xff\xff\xff\xff"),
-            (-(1 << 31), b"\x00\x00\x00\x80"),
+            (0, b"\x00\x00\x00\x00"),
             ((1 << 31) - 1, b"\xff\xff\xff\x7f"),
+            (1 << 31, b"\x00\x00\x00\x80"),
+            ((1 << 32) - 1, b"\xff\xff\xff\xff"),
         ):
             with self.subTest(version=version):
                 mutated = rules.Tx(version, tx.locktime, tx.inputs, tx.outputs)
@@ -144,7 +145,7 @@ class VectorTests(unittest.TestCase):
                     rules.evaluate(witness, mutated, index, vectors.recorded_oracle(DOC)),
                     ("reject", "R12"),
                 )
-        for bad_version in (1 << 31, -(1 << 31) - 1, True, False):
+        for bad_version in (-1, 1 << 32, True, False):
             with self.subTest(bad_version=bad_version):
                 bad_tx = rules.Tx(bad_version, tx.locktime, tx.inputs, tx.outputs)
                 with self.assertRaises(ValueError):
@@ -153,7 +154,7 @@ class VectorTests(unittest.TestCase):
     def test_txid_binding_and_empty_leaf_vectors_present(self):
         invalid_by_id = {case["id"]: case for case in DOC["invalid"]}
         for case_id, rule in (
-            ("binding-tx-version-negative", "R12"),
+            ("binding-tx-version-high-bit", "R12"),
             ("binding-own-txid", "R12"),
             ("binding-other-txid", "R12"),
             ("leaf-script-empty", "R8"),
@@ -162,6 +163,10 @@ class VectorTests(unittest.TestCase):
                 self.assertIn(case_id, invalid_by_id)
                 self.assertEqual(invalid_by_id[case_id]["expect"], "reject")
                 self.assertEqual(invalid_by_id[case_id]["rule"], rule)
+        self.assertEqual(
+            invalid_by_id["binding-tx-version-high-bit"]["ops"],
+            [{"op": "set_tx", "path": ["version"], "value": 4294967295}],
+        )
 
     def test_bips_2387_empty_leaf_script_conformance(self):
         # Values pinned from bitcoin/bips#2387 (merge commit 01b72c1d, p2mr_empty_leaf_script).
