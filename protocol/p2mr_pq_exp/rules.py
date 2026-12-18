@@ -41,7 +41,12 @@ class Tx:
     outputs: tuple
 
 
+UINT32_MAX = (1 << 32) - 1
+
+
 def u32(value):
+    if isinstance(value, bool) or not isinstance(value, int) or not (0 <= value <= UINT32_MAX):
+        raise ValueError(f"uint32 out of range: {value}")
     return value.to_bytes(4, "little")
 
 

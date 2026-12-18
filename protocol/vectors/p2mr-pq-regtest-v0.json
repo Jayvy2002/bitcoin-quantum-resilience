@@ -664,6 +664,20 @@
    "witness_sha256": "468d77f92c7efb754980e6ba8f4c667361c515c643453ad148427446d1f0be0a"
   },
   {
+   "id": "leaf-script-empty",
+   "base": "E1-128s-m0",
+   "expect": "reject",
+   "rule": "R8",
+   "why": "empty leaf script committed under E1 (requires 33 bytes)",
+   "ops": [
+    {
+     "op": "recommit",
+     "script": ""
+    }
+   ],
+   "witness_sha256": "67e4da3c2be43fa38ac8c0f17ea1d89c4a7568f162666b02bccdb309fc160959"
+  },
+  {
    "id": "unknown-suite-00",
    "base": "E1-128s-m0",
    "expect": "reject",
@@ -1045,6 +1059,23 @@
    "witness_sha256": "124712c2a2a20eb63e3f304e577bdaa9380c34a11959be1a4ffdfcd59339a34f"
   },
   {
+   "id": "binding-tx-version-high-bit",
+   "base": "E1-128s-m0",
+   "expect": "reject",
+   "rule": "R12",
+   "why": "high-bit uint32 version changed (0xffffffff)",
+   "ops": [
+    {
+     "op": "set_tx",
+     "path": [
+      "version"
+     ],
+     "value": 4294967295
+    }
+   ],
+   "witness_sha256": "124712c2a2a20eb63e3f304e577bdaa9380c34a11959be1a4ffdfcd59339a34f"
+  },
+  {
    "id": "binding-tx-locktime",
    "base": "E1-128s-m0",
    "expect": "reject",
@@ -1209,6 +1240,44 @@
       "vout"
      ],
      "value": 7
+    }
+   ],
+   "witness_sha256": "124712c2a2a20eb63e3f304e577bdaa9380c34a11959be1a4ffdfcd59339a34f"
+  },
+  {
+   "id": "binding-own-txid",
+   "base": "E1-128s-m0",
+   "expect": "reject",
+   "rule": "R12",
+   "why": "txid of the spent outpoint changed",
+   "ops": [
+    {
+     "op": "set_tx",
+     "path": [
+      "inputs",
+      1,
+      "txid"
+     ],
+     "value": "5a67876fbc38eb997e57ea6c873509a1ad69ecbd74091501074616223bb0eebd"
+    }
+   ],
+   "witness_sha256": "124712c2a2a20eb63e3f304e577bdaa9380c34a11959be1a4ffdfcd59339a34f"
+  },
+  {
+   "id": "binding-other-txid",
+   "base": "E1-128s-m0",
+   "expect": "reject",
+   "rule": "R12",
+   "why": "txid of another outpoint changed",
+   "ops": [
+    {
+     "op": "set_tx",
+     "path": [
+      "inputs",
+      0,
+      "txid"
+     ],
+     "value": "bbb37d1d02ea9ea4717bd0d0b563fa22feefff167f61c78a06e947d4edafafb9"
     }
    ],
    "witness_sha256": "124712c2a2a20eb63e3f304e577bdaa9380c34a11959be1a4ffdfcd59339a34f"
