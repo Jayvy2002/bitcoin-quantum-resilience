@@ -125,10 +125,10 @@ preimage (212 bytes) =
 sighash = TaggedHash("BQR/regtest-experimental/P2MR-PQ/sighash/v0", preimage)
 ```
 
-All integers are little-endian: `nVersion` is a signed 32-bit integer (`int32`, range `−2^31 .. 2^31 − 1`, matching Bitcoin Core `CTransaction::version` in `S40`), and the remaining integer fields are unsigned (`uint32` / `uint64`). **[D]** The preimage is byte-identical to the BIP 341 / BIP 342 message for a P2MR leaf (`S100`, `S101`, `S65` line 249); only the outer tag differs. `key_version` and `codesep_pos` are constants here and are kept so that the preimage stays comparable with BIP 342.
+All integers are little-endian: `nVersion` is serialized as 4-byte little-endian (`uint32_t version` in `S40`, Bitcoin Core ≥ v28, range `0 .. 2^32 − 1`; `int32_t nVersion` before v28; identical wire bytes for all `2^32` values), and the remaining integer fields are unsigned (`uint32` / `uint64`). **[D]** The preimage is byte-identical to the BIP 341 / BIP 342 message for a P2MR leaf (`S100`, `S101`, `S65` line 249); only the outer tag differs. `key_version` and `codesep_pos` are constants here and are kept so that the preimage stays comparable with BIP 342.
 
 - The preimage construction, `TapLeaf` and `TapBranch` code reproduces the three `SIGHASH_DEFAULT`, no-annex cases of the BIP 360 vector file (preimage, leaf hash, root and `TapSighash` digest; excerpt in [tests/data](../tests/data/bip360-s65-excerpt.json)) and the `p2mr_empty_leaf_script` hashes of `bitcoin/bips#2387` (`S204`). **[F-exec]**
-- Committed: version (including negative signed `int32` values), locktime, every outpoint (`txid` and `vout`), spent amount, spent script and sequence, every output, the input index and the leaf (so its version, suite and key). **[D]**, each with an invalid vector **[F-exec]**
+- Committed: version (including high-bit `uint32` values such as `4294967295` / `0xffffffff`), locktime, every outpoint (`txid` and `vout`), spent amount, spent script and sequence, every output, the input index and the leaf (so its version, suite and key). **[D]**, each with an invalid vector **[F-exec]**
 - Not committed: witness data, sibling hashes (only the root, through the spent script) and any network or chain identifier. Network separation is **[Q]**, as for existing BIP 341 messages.
 
 ## 8. Parsing limits and resource bounds
@@ -203,7 +203,7 @@ cmp /tmp/p2mr.json protocol/vectors/p2mr-pq-regtest-v0.json
 python3 -m p2mr_pq_exp.vectors check protocol/vectors/p2mr-pq-regtest-v0.json --backends reference,openssl
 ```
 
-SHA-256 of the committed file: `2726b1ef91c77039ab8d6eecda5eb0ecce1d0faf66bcb5ec9025ebad5febf6f1`.
+SHA-256 of the committed file: `86a12b1f7561e9c57f29cb7be6727926738f61faf958899091cd7b4547d3214c`.
 
 **Executed on one x86-64 WSL2 host** **[F-exec]**: two `slhdsa-c` (`S16`) generations and one OpenSSL 3.5.6 (`S17`) generation were byte-identical, and each library gave 0 mismatches over all cases. The CI job `p2mr-pq-vectors` regenerates and checks with `slhdsa-c`; the OpenSSL cross-check stays local (long build). The offline unit tests check everything except signature cryptography, using the recorded tuples as an oracle.
 
