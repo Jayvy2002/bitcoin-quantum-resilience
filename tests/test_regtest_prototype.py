@@ -165,6 +165,28 @@ class PatchScope(unittest.TestCase):
         strings = re.findall(r'return "(P2MR-PQ [^"]+)";', source)
         self.assertEqual(sorted(s.replace(" ", "_") for s in strings), sorted(differential.RULE_ERRORS.values()))
 
+    def test_script_error_fallthrough_keeps_unknown_error(self):
+        # Post-image of the patched switch in ScriptErrorString(): the labels that fall
+        # through to `break` (and so to "unknown error") must stay exactly the upstream ones.
+        post = [line[1:].strip() for hunk in FILES["src/script/script_error.cpp"][2]
+                for line in hunk.splitlines()[1:] if line[:1] in (" ", "+")]
+        returned = {}
+        for index, line in enumerate(post):
+            label = re.match(r"case (SCRIPT_ERR_\w+):$", line)
+            if label:
+                target = next(t for t in post[index + 1:] if t.startswith(("return", "default:")))
+                returned[label.group(1)] = target
+        self.assertEqual(returned["SCRIPT_ERR_UNKNOWN_ERROR"], "default: break;")
+        self.assertEqual(returned["SCRIPT_ERR_ERROR_COUNT"], "default: break;")
+        new = {name: target for name, target in returned.items() if name.startswith("SCRIPT_ERR_P2MR_PQ_")}
+        self.assertEqual(len(new), 11)
+        self.assertTrue(all(target.startswith('return "P2MR-PQ ') for target in new.values()), new)
+        self.assertEqual(len(set(new.values())), 11)
+        self.assertIn("BOOST_AUTO_TEST_CASE(script_error_strings_keep_upstream_values)",
+                      added("src/test/p2mr_pq_tests.cpp"))
+        self.assertIn('BOOST_CHECK_EQUAL(ScriptErrorString(SCRIPT_ERR_UNKNOWN_ERROR), "unknown error");',
+                      added("src/test/p2mr_pq_tests.cpp"))
+
     def test_unit_test_suite_is_registered(self):
         self.assertIn("p2mr_pq_tests.cpp", added("src/test/CMakeLists.txt"))
         self.assertIn("BOOST_AUTO_TEST_CASE(switch_is_regtest_only)", added("src/test/p2mr_pq_tests.cpp"))
@@ -253,6 +275,100 @@ class Isolation(unittest.TestCase):
         self.assertEqual(reads, ["/opt/thing", "/x/bitcoind"])
         self.assertEqual(connects, ["1.2.3.4"])
         self.assertEqual(binds, ["127.0.0.1"])
+
+    def audit(self, log, root):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "log"
+            path.write_text(textwrap.dedent(log))
+            return node.file_and_network_audit(path, root)
+
+    def test_strace_audit_ignores_the_entropy_stats_of_bitcoin_core(self):
+        # RandAddStaticEnv() (src/randomenv.cpp, v29.0) stat()s "/", ".", "/tmp", "/home" and
+        # "/proc" for entropy, wherever the binary and the data directory are. With the work
+        # directory under /tmp nothing else explains "/home", so these metadata-only calls
+        # must not count as reads outside the temporary directory.
+        root = Path(tempfile.gettempdir()) / "bqr-r10-audit"
+        writes, reads, connects, binds = self.audit(f"""\
+            10 execve("/x/bitcoind", ["/x/bitcoind", "-regtest"], 0x7ffd /* 4 vars */) = 0
+            10 newfstatat(AT_FDCWD, "{root}/data", {{st_mode=S_IFDIR|0755, st_size=4096, ...}}, 0) = 0
+            10 newfstatat(AT_FDCWD, "/", {{st_mode=S_IFDIR|0755, st_size=4096, ...}}, 0) = 0
+            10 newfstatat(AT_FDCWD, ".", {{st_mode=S_IFDIR|0700, st_size=4096, ...}}, 0) = 0
+            10 newfstatat(AT_FDCWD, "/tmp", {{st_mode=S_IFDIR|S_ISVTX|0777, st_size=4096, ...}}, 0) = 0
+            10 newfstatat(AT_FDCWD, "/home", {{st_mode=S_IFDIR|0755, st_size=4096, ...}}, 0) = 0
+            10 statx(AT_FDCWD, "/proc", AT_STATX_SYNC_AS_STAT, STATX_BASIC_STATS, {{stx_mask=STATX_BASIC_STATS}}) = 0
+            10 openat(AT_FDCWD, "/proc/cmdline", O_RDONLY) = 5
+            10 openat(AT_FDCWD, "/etc/passwd", O_RDONLY) = 5
+            """, root)
+        self.assertEqual((writes, reads, connects, binds), ([], ["/x/bitcoind"], [], []))
+
+    def test_strace_audit_still_reports_other_accesses_to_those_paths(self):
+        # Only a successful stat of exactly those directories is exempt: opening or listing
+        # them, a path below them, a near miss, or a write still counts.
+        root = Path(tempfile.gettempdir()) / "bqr-r10-audit"
+        writes, reads, _, _ = self.audit("""\
+            11 openat(AT_FDCWD, "/home", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 5
+            11 newfstatat(AT_FDCWD, "/home/user/.bitcoin", {st_mode=S_IFDIR|0700, ...}, 0) = 0
+            11 newfstatat(AT_FDCWD, "/tmpx", {st_mode=S_IFDIR|0755, ...}, 0) = 0
+            11 access("/", R_OK) = 0
+            11 mkdir("/tmp", 0777) = 0
+            """, root)
+        self.assertEqual(writes, ["/tmp"])
+        self.assertEqual(reads, ["/", "/home", "/home/user/.bitcoin", "/tmpx"])
+
+
+FAKE_BITCOIND = '#!/bin/sh\necho "fake-bitcoind ran with $# arguments" >&2\nexit 3\n'
+FAKE_STRACE = ('#!/bin/sh\nwhile [ "$1" != "-o" ]; do shift; done\n'
+               'echo "fake-strace wrapped the node" > "$2"\nshift 2\nexec "$@"\n')
+
+
+@unittest.skipUnless(os.name == "posix", "launches a fake bitcoind through /bin/sh")
+class NodePaths(unittest.TestCase):
+    """Relative paths given to Node keep their meaning although bitcoind runs in its own
+    temporary directory (Popen cwd)."""
+
+    def setUp(self):
+        self.previous = os.getcwd()
+        self.directory = tempfile.TemporaryDirectory()
+        os.chdir(self.directory.name)
+        for name, text in (("fake_bitcoind", FAKE_BITCOIND), ("fake_strace", FAKE_STRACE)):
+            Path(name).write_text(text)
+            Path(name).chmod(0o755)
+
+    def tearDown(self):
+        os.chdir(self.previous)
+        self.directory.cleanup()
+
+    def start(self, **options):
+        """Start a Node on the fake binary; return the exception it raised."""
+        instance = None
+        try:
+            instance = node.Node("./fake_bitcoind", "relative", p2mr=False, **options)
+            instance.start()
+        except Exception as error:  # noqa: BLE001 (the type is what the test checks)
+            return error
+        finally:
+            if instance is not None:
+                instance.cleanup()
+        self.fail("the fake bitcoind cannot answer RPC calls")
+
+    def test_relative_binary_path(self):
+        error = self.start()
+        self.assertIsInstance(error, RuntimeError, repr(error))
+        self.assertIn("fake-bitcoind ran with", str(error))
+
+    def test_relative_strace_wrapper_and_log(self):
+        error = self.start(strace="trace.log", strace_bin="./fake_strace")
+        self.assertIsInstance(error, RuntimeError, repr(error))
+        self.assertIn("fake-bitcoind ran with", str(error))
+        self.assertEqual(Path("trace.log").read_text(), "fake-strace wrapped the node\n")
+
+    @unittest.skipUnless(os.path.exists("/usr/bin/strace"), "strace is not installed")
+    def test_strace_found_by_name_with_a_relative_log(self):
+        error = self.start(strace="trace.log")  # default strace_bin: the bare name "strace"
+        self.assertIsInstance(error, RuntimeError, repr(error))
+        self.assertIn("fake-bitcoind ran with", str(error))
+        trace = Path("trace.log").read_text()
+        self.assertIn(f'execve("{Path("fake_bitcoind").resolve()}"', trace)
 
 
 class Serialization(unittest.TestCase):

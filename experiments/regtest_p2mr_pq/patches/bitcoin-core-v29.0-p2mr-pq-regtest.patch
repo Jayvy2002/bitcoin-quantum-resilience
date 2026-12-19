@@ -805,10 +805,10 @@ index 6d75344..d06c11e 100644
    pmt_tests.cpp
 diff --git a/src/test/p2mr_pq_tests.cpp b/src/test/p2mr_pq_tests.cpp
 new file mode 100644
-index 0000000..1e4bf43
+index 0000000..e87b578
 --- /dev/null
 +++ b/src/test/p2mr_pq_tests.cpp
-@@ -0,0 +1,125 @@
+@@ -0,0 +1,145 @@
 +// Copyright (c) The bitcoin-quantum-resilience contributors
 +// Distributed under the MIT software license, see the accompanying
 +// file COPYING or http://www.opensource.org/licenses/mit-license.php.
@@ -931,6 +931,26 @@ index 0000000..1e4bf43
 +    BOOST_CHECK(!p2mr_pq::ParseWitnessStack(std::vector<unsigned char>{0x02, 0x01, 0xaa, 0x00, 0x00}, stack)); // trailing
 +    BOOST_CHECK(!p2mr_pq::ParseWitnessStack(std::vector<unsigned char>{0x02, 0x02, 0xaa}, stack));             // truncated
 +    BOOST_CHECK(!p2mr_pq::ParseWitnessStack(std::vector<unsigned char>{0xfd, 0x01, 0x00, 0x00}, stack));       // non-minimal
++}
++
++BOOST_AUTO_TEST_CASE(script_error_strings_keep_upstream_values)
++{
++    // The new errors must not change any upstream string, in particular the fallthrough
++    // of SCRIPT_ERR_UNKNOWN_ERROR and SCRIPT_ERR_ERROR_COUNT to "unknown error".
++    BOOST_CHECK_EQUAL(ScriptErrorString(SCRIPT_ERR_UNKNOWN_ERROR), "unknown error");
++    BOOST_CHECK_EQUAL(ScriptErrorString(SCRIPT_ERR_ERROR_COUNT), "unknown error");
++    BOOST_CHECK_EQUAL(ScriptErrorString(SCRIPT_ERR_OK), "No error");
++    BOOST_CHECK_EQUAL(ScriptErrorString(SCRIPT_ERR_SIG_FINDANDDELETE), "Signature is found in scriptCode");
++    for (int error = SCRIPT_ERR_OK; error < SCRIPT_ERR_P2MR_PQ_WITNESS_STACK; ++error) {
++        BOOST_CHECK_MESSAGE(ScriptErrorString(static_cast<ScriptError>(error)).find("P2MR-PQ") == std::string::npos,
++                            "upstream script error " << error << " has a P2MR-PQ string");
++    }
++    for (int error = SCRIPT_ERR_P2MR_PQ_WITNESS_STACK; error <= SCRIPT_ERR_P2MR_PQ_SIG; ++error) {
++        BOOST_CHECK_MESSAGE(ScriptErrorString(static_cast<ScriptError>(error)).rfind("P2MR-PQ ", 0) == 0,
++                            "P2MR-PQ script error " << error << " has no P2MR-PQ string");
++    }
++    BOOST_CHECK_EQUAL(ScriptErrorString(SCRIPT_ERR_P2MR_PQ_WITNESS_STACK), "P2MR-PQ R3: witness stack too small or annex-only");
++    BOOST_CHECK_EQUAL(ScriptErrorString(SCRIPT_ERR_P2MR_PQ_SIG), "P2MR-PQ R12: SLH-DSA signature verification failed");
 +}
 +
 +BOOST_AUTO_TEST_SUITE_END()
