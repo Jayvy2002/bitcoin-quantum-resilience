@@ -10,6 +10,7 @@ is compiled in. Nothing here reads a user data directory or RPC credentials.
 import base64
 import http.client
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -73,12 +74,27 @@ class RPCError(Exception):
         self.code, self.message = error.get("code"), error.get("message", "")
 
 
-class Node:
-    """One bitcoind process in its own temporary directory."""
+def executable(program):
+    """A program given with a directory (`./x`, `bin/x`) as an absolute path; a bare name
+    (`strace`) unchanged, so that it is still looked up in PATH."""
+    program = str(program)
+    separators = (os.sep, os.altsep) if os.altsep else (os.sep,)
+    return str(Path(program).resolve()) if any(s in program for s in separators) else program
 
-    def __init__(self, binary, name, p2mr, extra=(), strace=None):
-        self.binary, self.name, self.p2mr, self.extra = Path(binary), name, p2mr, tuple(extra)
-        self.strace = strace
+
+class Node:
+    """One bitcoind process in its own temporary directory.
+
+    bitcoind runs with its temporary directory as working directory, so every path given
+    here is resolved when the node is created: a relative `binary`, strace log or strace
+    program keeps the meaning it had in the caller's working directory.
+    """
+
+    def __init__(self, binary, name, p2mr, extra=(), strace=None, strace_bin="strace"):
+        self.binary = Path(binary).resolve()
+        self.name, self.p2mr, self.extra = name, p2mr, tuple(extra)
+        self.strace = Path(strace).resolve() if strace else None
+        self.strace_bin = executable(strace_bin)
         self.tmp = Path(tempfile.mkdtemp(prefix=f"bqr-r10-{name}-"))
         self.datadir = self.tmp / "data"
         self.home = self.tmp / "home"
@@ -92,7 +108,7 @@ class Node:
         command = bitcoind_command(self.binary, self.datadir, self.port, self.rpcport, self.p2mr,
                                    self.extra)
         if self.strace:
-            command = ["strace", "-f", "-qq", "-s", "4096", "-e", "trace=%file,%network", "-o", str(self.strace),
+            command = [self.strace_bin, "-f", "-qq", "-s", "4096", "-e", "trace=%file,%network", "-o", str(self.strace),
                        *command]
         env = {"PATH": "/usr/bin:/bin", "HOME": str(self.home), "LC_ALL": "C",
                "TMPDIR": str(self.tmp)}
@@ -153,6 +169,28 @@ WRITE_CALLS = frozenset(("creat", "mkdir", "mkdirat", "rename", "renameat", "ren
 WRITE_FLAGS = ("O_WRONLY", "O_RDWR", "O_CREAT", "O_TRUNC", "O_APPEND")
 SYSTEM_READS = ("/lib/", "/lib64/", "/usr/lib/", "/usr/lib64/", "/usr/share/", "/usr/local/lib/",
                 "/etc/", "/proc/", "/sys/", "/dev/")
+STAT_CALLS = frozenset(("stat", "stat64", "lstat", "lstat64", "newfstatat", "fstatat64", "statx"))
+# RandAddStaticEnv() in Bitcoin Core v29.0 src/randomenv.cpp (AddPath, lines 362-366) hashes
+# the stat() metadata of "/", ".", "/tmp", "/home" and "/proc" into its entropy pool at
+# startup, whatever the data directory, HOME or working directory ("." is relative and so
+# never matched here). A successful stat of exactly one of these paths reads no file content
+# and lists no directory; any other call on them, or on a path below them, is still audited.
+ENTROPY_STAT_PATHS = frozenset(("/", "/tmp", "/home", "/proc"))
+
+
+def _successful_calls(strace_log):
+    """(call name, line) for each strace line whose system call did not fail."""
+    for line in Path(strace_log).read_text(errors="replace").splitlines():
+        if "= -1 " in line:
+            continue  # the call failed: nothing was opened, written or connected
+        match = re.match(r"(?:\d+\s+)?(\w+)\(", line)
+        yield (match.group(1) if match else ""), line
+
+
+def entropy_stats(strace_log):
+    """The ENTROPY_STAT_PATHS that the node stat()ed (exempt from the read audit)."""
+    return sorted({path for call, line in _successful_calls(strace_log) if call in STAT_CALLS
+                   for path in re.findall(r'"(/[^"]*)"', line) if path in ENTROPY_STAT_PATHS})
 
 
 def file_and_network_audit(strace_log, allowed_root):
@@ -161,17 +199,16 @@ def file_and_network_audit(strace_log, allowed_root):
     Returns (writes_outside, reads_outside, inet_connects, inet_binds): absolute paths
     opened for writing (or created, renamed, removed) outside `allowed_root`, other
     absolute paths touched outside it and outside system locations, and the IPv4/IPv6
-    addresses of successful connect() and bind() calls.
+    addresses of successful connect() and bind() calls. A successful stat of exactly one of
+    the ENTROPY_STAT_PATHS is not a read (see entropy_stats()).
     """
     root = str(Path(allowed_root).resolve())
     writes, reads, connects, binds = set(), set(), set(), set()
-    for line in Path(strace_log).read_text(errors="replace").splitlines():
-        if "= -1 " in line:
-            continue  # the call failed: nothing was opened, written or connected
+    for call, line in _successful_calls(strace_log):
         inside = lambda path: path == root or path.startswith(root + "/")  # noqa: E731
         paths = [p for p in re.findall(r'"(/[^"]*)"', line) if not inside(p)]
-        match = re.match(r"(?:\d+\s+)?(\w+)\(", line)
-        call = match.group(1) if match else ""
+        if call in STAT_CALLS:
+            paths = [p for p in paths if p not in ENTROPY_STAT_PATHS]
         writing = call in WRITE_CALLS or (
             call in ("open", "openat", "openat2") and any(flag in line for flag in WRITE_FLAGS))
         for path in paths:

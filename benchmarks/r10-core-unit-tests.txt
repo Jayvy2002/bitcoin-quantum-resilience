@@ -1,14 +1,14 @@
 $ WORK/patched/build/bin/test_bitcoin --run_test=p2mr_pq_tests --report_level=detailed --color_output=false
-Running 5 test cases...
+Running 6 test cases...
 
 Test module "Bitcoin Core Test Suite" has passed with:
-  5 test cases out of 598 passed
-  593 test cases out of 598 skipped
-  61 assertions out of 61 passed
+  6 test cases out of 599 passed
+  593 test cases out of 599 skipped
+  131 assertions out of 131 passed
 
   Test suite "p2mr_pq_tests" has passed with:
-    5 test cases out of 5 passed
-    61 assertions out of 61 passed
+    6 test cases out of 6 passed
+    131 assertions out of 131 passed
 
     Test case "p2mr_pq_tests/switch_is_off_by_default_on_every_chain" has passed with:
       10 assertions out of 10 passed
@@ -24,6 +24,9 @@ Test module "Bitcoin Core Test Suite" has passed with:
 
     Test case "p2mr_pq_tests/witness_parser_is_the_node_parser" has passed with:
       5 assertions out of 5 passed
+
+    Test case "p2mr_pq_tests/script_error_strings_keep_upstream_values" has passed with:
+      70 assertions out of 70 passed
 
 # exit 0 after 0.2 s
 $ ctest --test-dir WORK/patched/build -j10 --output-on-failure
@@ -43,240 +46,240 @@ Test project WORK/patched/build
         Start  11: arith_uint256_tests
   2/123 Test   #3: univalue_object_test .................   Passed    0.01 sec
         Start  12: banman_tests
-  3/123 Test   #9: amount_tests .........................   Passed    0.12 sec
+  3/123 Test   #9: amount_tests .........................   Passed    0.11 sec
         Start  13: base32_tests
-  4/123 Test   #8: allocator_tests ......................   Passed    0.13 sec
+  4/123 Test   #8: allocator_tests ......................   Passed    0.12 sec
         Start  14: base58_tests
-  5/123 Test  #11: arith_uint256_tests ..................   Passed    0.13 sec
+  5/123 Test  #11: arith_uint256_tests ..................   Passed    0.12 sec
         Start  15: base64_tests
-  6/123 Test  #12: banman_tests .........................   Passed    0.14 sec
+  6/123 Test  #12: banman_tests .........................   Passed    0.12 sec
         Start  16: bech32_tests
-  7/123 Test  #13: base32_tests .........................   Passed    0.12 sec
+  7/123 Test  #14: base58_tests .........................   Passed    0.12 sec
         Start  17: bip32_tests
-  8/123 Test  #15: base64_tests .........................   Passed    0.12 sec
+  8/123 Test  #16: bech32_tests .........................   Passed    0.11 sec
         Start  18: bip324_tests
-  9/123 Test  #16: bech32_tests .........................   Passed    0.12 sec
+  9/123 Test  #13: base32_tests .........................   Passed    0.13 sec
         Start  19: blockchain_tests
- 10/123 Test  #14: base58_tests .........................   Passed    0.14 sec
+ 10/123 Test  #15: base64_tests .........................   Passed    0.12 sec
         Start  20: blockencodings_tests
- 11/123 Test   #1: util_rpcauth_test ....................   Passed    0.37 sec
+ 11/123 Test   #1: util_rpcauth_test ....................   Passed    0.27 sec
         Start  21: blockfilter_index_tests
- 12/123 Test  #17: bip32_tests ..........................   Passed    0.21 sec
+ 12/123 Test  #17: bip32_tests ..........................   Passed    0.18 sec
         Start  22: blockfilter_tests
- 13/123 Test  #19: blockchain_tests .....................   Passed    0.30 sec
+ 13/123 Test   #7: addrman_tests ........................   Passed    0.49 sec
         Start  23: blockmanager_tests
- 14/123 Test   #7: addrman_tests ........................   Passed    0.58 sec
+ 14/123 Test  #19: blockchain_tests .....................   Passed    0.26 sec
         Start  24: bloom_tests
- 15/123 Test  #22: blockfilter_tests ....................   Passed    0.13 sec
+ 15/123 Test  #22: blockfilter_tests ....................   Passed    0.12 sec
         Start  25: bswap_tests
- 16/123 Test  #20: blockencodings_tests .................   Passed    0.38 sec
+ 16/123 Test  #20: blockencodings_tests .................   Passed    0.35 sec
         Start  26: checkqueue_tests
- 17/123 Test  #25: bswap_tests ..........................   Passed    0.12 sec
+ 17/123 Test  #25: bswap_tests ..........................   Passed    0.11 sec
         Start  27: cluster_linearize_tests
- 18/123 Test  #24: bloom_tests ..........................   Passed    0.16 sec
+ 18/123 Test  #21: blockfilter_index_tests ..............   Passed    0.39 sec
         Start  28: coins_tests
- 19/123 Test  #21: blockfilter_index_tests ..............   Passed    0.43 sec
+ 19/123 Test  #24: bloom_tests ..........................   Passed    0.16 sec
         Start  29: coinscachepair_tests
- 20/123 Test  #27: cluster_linearize_tests ..............   Passed    0.13 sec
+ 20/123 Test  #29: coinscachepair_tests .................   Passed    0.11 sec
         Start  30: coinstatsindex_tests
- 21/123 Test  #29: coinscachepair_tests .................   Passed    0.13 sec
+ 21/123 Test  #27: cluster_linearize_tests ..............   Passed    0.12 sec
         Start  31: common_url_tests
- 22/123 Test  #31: common_url_tests .....................   Passed    0.13 sec
+ 22/123 Test  #31: common_url_tests .....................   Passed    0.11 sec
         Start  32: compilerbug_tests
- 23/123 Test  #23: blockmanager_tests ...................   Passed    0.55 sec
+ 23/123 Test  #23: blockmanager_tests ...................   Passed    0.45 sec
         Start  33: compress_tests
  24/123 Test  #32: compilerbug_tests ....................   Passed    0.12 sec
         Start  34: crypto_tests
- 25/123 Test  #10: argsman_tests ........................   Passed    1.30 sec
+ 25/123 Test  #10: argsman_tests ........................   Passed    1.05 sec
         Start  35: cuckoocache_tests
- 26/123 Test  #30: coinstatsindex_tests .................   Passed    0.75 sec
+ 26/123 Test  #18: bip324_tests .........................   Passed    1.02 sec
         Start  36: dbwrapper_tests
- 27/123 Test  #33: compress_tests .......................   Passed    0.47 sec
+ 27/123 Test  #33: compress_tests .......................   Passed    0.39 sec
         Start  37: denialofservice_tests
- 28/123 Test  #18: bip324_tests .........................   Passed    1.33 sec
+ 28/123 Test  #30: coinstatsindex_tests .................   Passed    0.62 sec
         Start  38: descriptor_tests
- 29/123 Test  #37: denialofservice_tests ................   Passed    0.29 sec
+ 29/123 Test  #36: dbwrapper_tests ......................   Passed    0.35 sec
         Start  39: disconnected_transactions
- 30/123 Test  #36: dbwrapper_tests ......................   Passed    0.31 sec
+ 30/123 Test  #37: denialofservice_tests ................   Passed    0.31 sec
         Start  40: feefrac_tests
  31/123 Test  #40: feefrac_tests ........................   Passed    0.12 sec
         Start  41: flatfile_tests
- 32/123 Test  #39: disconnected_transactions ............   Passed    0.24 sec
+ 32/123 Test  #39: disconnected_transactions ............   Passed    0.26 sec
         Start  42: fs_tests
- 33/123 Test  #41: flatfile_tests .......................   Passed    0.14 sec
+ 33/123 Test  #41: flatfile_tests .......................   Passed    0.15 sec
         Start  43: getarg_tests
- 34/123 Test  #42: fs_tests .............................   Passed    0.13 sec
+ 34/123 Test  #42: fs_tests .............................   Passed    0.14 sec
         Start  44: hash_tests
  35/123 Test  #43: getarg_tests .........................   Passed    0.14 sec
         Start  45: headers_sync_chainwork_tests
- 36/123 Test  #35: cuckoocache_tests ....................   Passed    1.01 sec
+ 36/123 Test  #44: hash_tests ...........................   Passed    0.12 sec
         Start  46: httpserver_tests
- 37/123 Test  #44: hash_tests ...........................   Passed    0.12 sec
+ 37/123 Test  #35: cuckoocache_tests ....................   Passed    1.09 sec
         Start  47: i2p_tests
  38/123 Test  #46: httpserver_tests .....................   Passed    0.12 sec
         Start  48: interfaces_tests
  39/123 Test  #47: i2p_tests ............................   Passed    0.13 sec
         Start  49: key_io_tests
- 40/123 Test  #38: descriptor_tests .....................   Passed    1.01 sec
+ 40/123 Test  #38: descriptor_tests .....................   Passed    1.00 sec
         Start  50: key_tests
  41/123 Test  #49: key_io_tests .........................   Passed    0.13 sec
         Start  51: logging_tests
- 42/123 Test  #45: headers_sync_chainwork_tests .........   Passed    0.34 sec
+ 42/123 Test  #45: headers_sync_chainwork_tests .........   Passed    0.37 sec
         Start  52: mempool_tests
- 43/123 Test  #51: logging_tests ........................   Passed    0.14 sec
+ 43/123 Test  #51: logging_tests ........................   Passed    0.13 sec
         Start  53: merkle_tests
- 44/123 Test  #50: key_tests ............................   Passed    0.35 sec
+ 44/123 Test  #50: key_tests ............................   Passed    0.32 sec
         Start  54: merkleblock_tests
- 45/123 Test  #52: mempool_tests ........................   Passed    0.33 sec
+ 45/123 Test  #52: mempool_tests ........................   Passed    0.34 sec
         Start  55: miner_tests
  46/123 Test  #54: merkleblock_tests ....................   Passed    0.12 sec
         Start  56: miniminer_tests
- 47/123 Test  #48: interfaces_tests .....................   Passed    0.90 sec
+ 47/123 Test  #48: interfaces_tests .....................   Passed    0.94 sec
         Start  57: miniscript_tests
- 48/123 Test  #26: checkqueue_tests .....................   Passed    2.87 sec
+ 48/123 Test  #26: checkqueue_tests .....................   Passed    2.90 sec
         Start  58: minisketch_tests
- 49/123 Test  #58: minisketch_tests .....................   Passed    0.23 sec
+ 49/123 Test  #34: crypto_tests .........................   Passed    2.71 sec
         Start  59: multisig_tests
- 50/123 Test  #59: multisig_tests .......................   Passed    0.15 sec
+ 50/123 Test  #58: minisketch_tests .....................   Passed    0.24 sec
         Start  60: net_peer_connection_tests
- 51/123 Test  #56: miniminer_tests ......................   Passed    0.96 sec
+ 51/123 Test  #59: multisig_tests .......................   Passed    0.15 sec
         Start  61: net_peer_eviction_tests
- 52/123 Test  #60: net_peer_connection_tests ............   Passed    0.16 sec
+ 52/123 Test  #60: net_peer_connection_tests ............   Passed    0.17 sec
         Start  62: net_tests
- 53/123 Test  #34: crypto_tests .........................   Passed    2.96 sec
+ 53/123 Test  #56: miniminer_tests ......................   Passed    1.10 sec
         Start  63: netbase_tests
- 54/123 Test  #63: netbase_tests ........................   Passed    0.16 sec
+ 54/123 Test  #63: netbase_tests ........................   Passed    0.17 sec
         Start  64: node_warnings_tests
- 55/123 Test  #61: net_peer_eviction_tests ..............   Passed    0.29 sec
+ 55/123 Test  #61: net_peer_eviction_tests ..............   Passed    0.28 sec
         Start  65: orphanage_tests
- 56/123 Test  #53: merkle_tests .........................   Passed    1.57 sec
+ 56/123 Test  #64: node_warnings_tests ..................   Passed    0.13 sec
         Start  66: p2mr_pq_tests
- 57/123 Test  #64: node_warnings_tests ..................   Passed    0.12 sec
+ 57/123 Test  #53: merkle_tests .........................   Passed    1.81 sec
         Start  67: pcp_tests
- 58/123 Test  #66: p2mr_pq_tests ........................   Passed    0.13 sec
+ 58/123 Test  #66: p2mr_pq_tests ........................   Passed    0.14 sec
         Start  68: peerman_tests
  59/123 Test  #67: pcp_tests ............................   Passed    0.15 sec
         Start  69: pmt_tests
  60/123 Test  #68: peerman_tests ........................   Passed    0.16 sec
         Start  70: policy_fee_tests
- 61/123 Test  #70: policy_fee_tests .....................   Passed    0.12 sec
+ 61/123 Test  #65: orphanage_tests ......................   Passed    0.44 sec
         Start  71: policyestimator_tests
- 62/123 Test  #65: orphanage_tests ......................   Passed    0.46 sec
+ 62/123 Test  #70: policy_fee_tests .....................   Passed    0.12 sec
         Start  72: pool_tests
- 63/123 Test  #72: pool_tests ...........................   Passed    0.16 sec
+ 63/123 Test  #72: pool_tests ...........................   Passed    0.15 sec
         Start  73: pow_tests
- 64/123 Test  #69: pmt_tests ............................   Passed    0.51 sec
+ 64/123 Test  #69: pmt_tests ............................   Passed    0.46 sec
         Start  74: prevector_tests
- 65/123 Test  #73: pow_tests ............................   Passed    0.18 sec
+ 65/123 Test  #73: pow_tests ............................   Passed    0.16 sec
         Start  75: raii_event_tests
  66/123 Test  #75: raii_event_tests .....................   Passed    0.13 sec
         Start  76: random_tests
- 67/123 Test  #74: prevector_tests ......................   Passed    0.52 sec
+ 67/123 Test  #57: miniscript_tests .....................   Passed    2.14 sec
         Start  77: rbf_tests
- 68/123 Test  #57: miniscript_tests .....................   Passed    2.36 sec
+ 68/123 Test  #74: prevector_tests ......................   Passed    0.47 sec
         Start  78: rest_tests
- 69/123 Test  #78: rest_tests ...........................   Passed    0.12 sec
+ 69/123 Test  #78: rest_tests ...........................   Passed    0.13 sec
         Start  79: result_tests
- 70/123 Test  #79: result_tests .........................   Passed    0.12 sec
+ 70/123 Test  #79: result_tests .........................   Passed    0.13 sec
         Start  80: reverselock_tests
  71/123 Test  #80: reverselock_tests ....................   Passed    0.12 sec
         Start  81: rpc_tests
- 72/123 Test  #77: rbf_tests ............................   Passed    0.64 sec
+ 72/123 Test  #77: rbf_tests ............................   Passed    0.53 sec
         Start  82: sanity_tests
  73/123 Test  #82: sanity_tests .........................   Passed    0.13 sec
         Start  83: scheduler_tests
- 74/123 Test  #83: scheduler_tests ......................   Passed    0.14 sec
+ 74/123 Test  #83: scheduler_tests ......................   Passed    0.13 sec
         Start  84: script_p2sh_tests
- 75/123 Test  #84: script_p2sh_tests ....................   Passed    0.18 sec
+ 75/123 Test  #84: script_p2sh_tests ....................   Passed    0.17 sec
         Start  85: script_parse_tests
- 76/123 Test  #81: rpc_tests ............................   Passed    0.61 sec
+ 76/123 Test  #55: miner_tests ..........................   Passed    3.56 sec
         Start  86: script_segwit_tests
- 77/123 Test  #85: script_parse_tests ...................   Passed    0.12 sec
+ 77/123 Test  #81: rpc_tests ............................   Passed    0.61 sec
         Start  87: script_standard_tests
- 78/123 Test  #55: miner_tests ..........................   Passed    3.85 sec
+ 78/123 Test  #85: script_parse_tests ...................   Passed    0.13 sec
         Start  88: script_tests
  79/123 Test  #86: script_segwit_tests ..................   Passed    0.15 sec
         Start  89: scriptnum_tests
- 80/123 Test  #87: script_standard_tests ................   Passed    0.16 sec
+ 80/123 Test  #87: script_standard_tests ................   Passed    0.14 sec
         Start  90: serfloat_tests
- 81/123 Test  #89: scriptnum_tests ......................   Passed    0.15 sec
+ 81/123 Test  #89: scriptnum_tests ......................   Passed    0.17 sec
         Start  91: serialize_tests
- 82/123 Test  #71: policyestimator_tests ................   Passed    2.29 sec
+ 82/123 Test  #71: policyestimator_tests ................   Passed    2.13 sec
         Start  92: settings_tests
- 83/123 Test  #62: net_tests ............................   Passed    3.19 sec
+ 83/123 Test  #91: serialize_tests ......................   Passed    0.23 sec
         Start  93: sighash_tests
- 84/123 Test  #92: settings_tests .......................   Passed    0.15 sec
+ 84/123 Test  #62: net_tests ............................   Passed    3.01 sec
         Start  94: sigopcount_tests
- 85/123 Test  #91: serialize_tests ......................   Passed    0.26 sec
+ 85/123 Test  #92: settings_tests .......................   Passed    0.15 sec
         Start  95: skiplist_tests
  86/123 Test  #94: sigopcount_tests .....................   Passed    0.13 sec
         Start  96: sock_tests
- 87/123 Test  #96: sock_tests ...........................   Passed    0.15 sec
+ 87/123 Test  #96: sock_tests ...........................   Passed    0.14 sec
         Start  97: span_tests
  88/123 Test  #97: span_tests ...........................   Passed    0.12 sec
         Start  98: streams_tests
- 89/123 Test  #88: script_tests .........................   Passed    0.93 sec
+ 89/123 Test  #88: script_tests .........................   Passed    0.85 sec
         Start  99: sync_tests
- 90/123 Test  #90: serfloat_tests .......................   Passed    0.80 sec
+ 90/123 Test  #90: serfloat_tests .......................   Passed    0.78 sec
         Start 100: system_tests
- 91/123 Test  #98: streams_tests ........................   Passed    0.15 sec
+ 91/123 Test  #99: sync_tests ...........................   Passed    0.12 sec
         Start 101: timeoffsets_tests
- 92/123 Test  #93: sighash_tests ........................   Passed    0.59 sec
+ 92/123 Test #100: system_tests .........................   Passed    0.14 sec
         Start 102: torcontrol_tests
- 93/123 Test  #99: sync_tests ...........................   Passed    0.12 sec
+ 93/123 Test  #93: sighash_tests ........................   Passed    0.59 sec
         Start 103: transaction_tests
- 94/123 Test #100: system_tests .........................   Passed    0.14 sec
+ 94/123 Test  #98: streams_tests ........................   Passed    0.18 sec
         Start 104: translation_tests
- 95/123 Test #101: timeoffsets_tests ....................   Passed    0.12 sec
+ 95/123 Test #101: timeoffsets_tests ....................   Passed    0.13 sec
         Start 105: txdownload_tests
  96/123 Test #102: torcontrol_tests .....................   Passed    0.12 sec
         Start 106: txindex_tests
- 97/123 Test  #95: skiplist_tests .......................   Passed    0.70 sec
+ 97/123 Test #104: translation_tests ....................   Passed    0.11 sec
         Start 107: txpackage_tests
- 98/123 Test #104: translation_tests ....................   Passed    0.12 sec
+ 98/123 Test  #95: skiplist_tests .......................   Passed    0.71 sec
         Start 108: txreconciliation_tests
- 99/123 Test #108: txreconciliation_tests ...............   Passed    0.12 sec
+ 99/123 Test #108: txreconciliation_tests ...............   Passed    0.13 sec
         Start 109: txrequest_tests
-100/123 Test #106: txindex_tests ........................   Passed    0.35 sec
+100/123 Test #106: txindex_tests ........................   Passed    0.38 sec
         Start 110: txvalidation_tests
-101/123 Test #105: txdownload_tests .....................   Passed    0.51 sec
+101/123 Test #105: txdownload_tests .....................   Passed    0.56 sec
         Start 111: txvalidationcache_tests
-102/123 Test #110: txvalidation_tests ...................   Passed    0.44 sec
+102/123 Test #110: txvalidation_tests ...................   Passed    0.34 sec
         Start 112: uint256_tests
 103/123 Test #112: uint256_tests ........................   Passed    0.14 sec
         Start 113: util_string_tests
-104/123 Test #107: txpackage_tests ......................   Passed    1.02 sec
+104/123 Test #113: util_string_tests ....................   Passed    0.13 sec
         Start 114: util_tests
-105/123 Test #113: util_string_tests ....................   Passed    0.12 sec
+105/123 Test #107: txpackage_tests ......................   Passed    1.25 sec
         Start 115: util_threadnames_tests
-106/123 Test #115: util_threadnames_tests ...............   Passed    0.14 sec
+106/123 Test #114: util_tests ...........................   Passed    0.33 sec
         Start 116: util_trace_tests
-107/123 Test #114: util_tests ...........................   Passed    0.27 sec
+107/123 Test #115: util_threadnames_tests ...............   Passed    0.14 sec
         Start 117: validation_block_tests
 108/123 Test #116: util_trace_tests .....................   Passed    0.13 sec
         Start 118: validation_chainstate_tests
-109/123 Test #118: validation_chainstate_tests ..........   Passed    0.48 sec
+109/123 Test #118: validation_chainstate_tests ..........   Passed    0.42 sec
         Start 119: validation_chainstatemanager_tests
-110/123 Test #111: txvalidationcache_tests ..............   Passed    2.12 sec
+110/123 Test #111: txvalidationcache_tests ..............   Passed    1.94 sec
         Start 120: validation_flush_tests
-111/123 Test #120: validation_flush_tests ...............   Passed    0.16 sec
+111/123 Test #120: validation_flush_tests ...............   Passed    0.15 sec
         Start 121: validation_tests
-112/123 Test #109: txrequest_tests ......................   Passed    2.69 sec
+112/123 Test #109: txrequest_tests ......................   Passed    2.61 sec
         Start 122: validationinterface_tests
-113/123 Test #121: validation_tests .....................   Passed    0.26 sec
+113/123 Test #121: validation_tests .....................   Passed    0.28 sec
         Start 123: versionbits_tests
-114/123 Test #117: validation_block_tests ...............   Passed    1.80 sec
-115/123 Test #122: validationinterface_tests ............   Passed    0.29 sec
-116/123 Test #123: versionbits_tests ....................   Passed    1.07 sec
-117/123 Test  #76: random_tests .........................   Passed    7.27 sec
-118/123 Test #119: validation_chainstatemanager_tests ...   Passed    4.12 sec
-119/123 Test #103: transaction_tests ....................   Passed    7.92 sec
-120/123 Test  #28: coins_tests ..........................   Passed   16.62 sec
-121/123 Test   #6: secp256k1_exhaustive_tests ...........   Passed   17.97 sec
-122/123 Test   #4: secp256k1_noverify_tests .............   Passed   27.36 sec
-123/123 Test   #5: secp256k1_tests ......................   Passed   53.22 sec
+114/123 Test #122: validationinterface_tests ............   Passed    0.27 sec
+115/123 Test #123: versionbits_tests ....................   Passed    1.15 sec
+116/123 Test #117: validation_block_tests ...............   Passed    2.86 sec
+117/123 Test  #76: random_tests .........................   Passed    6.88 sec
+118/123 Test #119: validation_chainstatemanager_tests ...   Passed    4.13 sec
+119/123 Test #103: transaction_tests ....................   Passed    7.74 sec
+120/123 Test   #6: secp256k1_exhaustive_tests ...........   Passed   17.10 sec
+121/123 Test  #28: coins_tests ..........................   Passed   16.81 sec
+122/123 Test   #4: secp256k1_noverify_tests .............   Passed   26.13 sec
+123/123 Test   #5: secp256k1_tests ......................   Passed   49.30 sec
 
 100% tests passed, 0 tests failed out of 123
 
-Total Test time (real) =  53.23 sec
-# exit 0 after 55.8 s
+Total Test time (real) =  49.31 sec
+# exit 0 after 51.0 s

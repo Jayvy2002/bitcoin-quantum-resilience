@@ -1,6 +1,6 @@
 $ /usr/bin/python3 -m regtest_p2mr_pq.build --work WORK --jobs 10
-0411727f61e013b11effe21275d9b36950b9f7e86ae301ab67c830a0bf7e9075  bitcoin-v29.0.tar.gz (12941163 bytes)
-65ee67e78b341f0f258563b26c8b4167055f805ee2f0b4cef90a09c86cd70025  slhdsa-c.tar.gz (108096 bytes)
+0411727f61e013b11effe21275d9b36950b9f7e86ae301ab67c830a0bf7e9075  bitcoin-v29.0.tar.gz (cached, 12941163 bytes)
+65ee67e78b341f0f258563b26c8b4167055f805ee2f0b4cef90a09c86cd70025  slhdsa-c.tar.gz (cached, 108096 bytes)
 $ git apply --check --verbose REPO/experiments/regtest_p2mr_pq/patches/bitcoin-core-v29.0-p2mr-pq-regtest.patch
 Checking patch src/CMakeLists.txt...
 Checking patch src/bqr_p2mr_pq_check.cpp...
@@ -23,39 +23,39 @@ Checking patch src/validation.cpp...
 $ git apply REPO/experiments/regtest_p2mr_pq/patches/bitcoin-core-v29.0-p2mr-pq-regtest.patch
 $ cmake -S WORK/patched/src -B WORK/patched/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_GUI=OFF -DENABLE_WALLET=OFF -DWITH_ZMQ=OFF -DBUILD_BENCH=OFF -DBUILD_FUZZ_BINARY=OFF -DBUILD_TX=OFF -DBUILD_UTIL=OFF -DBUILD_CLI=OFF -DWITH_CCACHE=ON -DBQR_SLHDSA_C_DIR=WORK/slhdsa-c -DBUILD_TESTS=ON
 $ cmake --build WORK/patched/build -j10 --target all bqr-p2mr-pq-check
-82492d49cb056229db6bd9fe4766852f3dfd600ab9d0a76b7d6dbb9dabe80d40  patched/build/bin/bitcoind
-837a437ea13541d1e38d90aee881dc35d533b0b5141929d76894fd739151355e  patched/build/bin/test_bitcoin
-25d93f3f5668f5d952cbc40ae1f7f0fbd691bdacd2e62de6ad5a21b960d7b611  patched/build/bin/bqr-p2mr-pq-check
+2a1ac76146fee70f8fee7733e2363b3f72135180c73b729d427350d49f737530  patched/build/bin/bitcoind
+113c5152f0882b670c390726dcf47412888ba2703c9b06a1de2708d0cfdc047a  patched/build/bin/test_bitcoin
+2b281daf3c8cdf142000b8aaaf37f305f0c6129907cfd7443c17b0ed56a87f99  patched/build/bin/bqr-p2mr-pq-check
 $ cmake -S WORK/upstream/src -B WORK/upstream/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_GUI=OFF -DENABLE_WALLET=OFF -DWITH_ZMQ=OFF -DBUILD_BENCH=OFF -DBUILD_FUZZ_BINARY=OFF -DBUILD_TX=OFF -DBUILD_UTIL=OFF -DBUILD_CLI=OFF -DWITH_CCACHE=ON -DBUILD_TESTS=OFF
 $ cmake --build WORK/upstream/build -j10 --target bitcoind
-92a8b6fae1790d60f9843cb96bbfb390184f9c9a0a8bc63760af1f7e05a4a6a3  upstream/build/bin/bitcoind
+eee7ce5ab48cad39363187a3c2e63aef1722fa91a33de35890f7a6846e249a38  upstream/build/bin/bitcoind
 wrote WORK/build-info.json
-# exit 0 after 62.4 s
+# exit 0 after 695.5 s
 $ /usr/bin/python3 cryptography/slh_dsa_baseline/prepare.py fetch --reference-only
 65ee67e78b341f0f258563b26c8b4167055f805ee2f0b4cef90a09c86cd70025  build/r04/slhdsa-c.tar.gz (cached)
-# exit 0 after 0.4 s
+# exit 0 after 0.2 s
 $ /usr/bin/python3 cryptography/slh_dsa_baseline/prepare.py build --reference-only
 cc -std=c99 -O3 -fPIC -shared sha2_256.c sha2_512.c sha3_api.c sha3_f1600.c slh_dsa.c slh_prehash.c slh_sha2.c slh_shake.c -o libslhdsa.so
 Built libslhdsa.so
-# exit 0 after 2.0 s
+# exit 0 after 1.2 s
 # build-info.json
 {
  "binaries": {
   "patched/bitcoind": {
    "path": "patched/build/bin/bitcoind",
-   "sha256": "82492d49cb056229db6bd9fe4766852f3dfd600ab9d0a76b7d6dbb9dabe80d40"
+   "sha256": "2a1ac76146fee70f8fee7733e2363b3f72135180c73b729d427350d49f737530"
   },
   "patched/bqr-p2mr-pq-check": {
    "path": "patched/build/bin/bqr-p2mr-pq-check",
-   "sha256": "25d93f3f5668f5d952cbc40ae1f7f0fbd691bdacd2e62de6ad5a21b960d7b611"
+   "sha256": "2b281daf3c8cdf142000b8aaaf37f305f0c6129907cfd7443c17b0ed56a87f99"
   },
   "patched/test_bitcoin": {
    "path": "patched/build/bin/test_bitcoin",
-   "sha256": "837a437ea13541d1e38d90aee881dc35d533b0b5141929d76894fd739151355e"
+   "sha256": "113c5152f0882b670c390726dcf47412888ba2703c9b06a1de2708d0cfdc047a"
   },
   "upstream/bitcoind": {
    "path": "upstream/build/bin/bitcoind",
-   "sha256": "92a8b6fae1790d60f9843cb96bbfb390184f9c9a0a8bc63760af1f7e05a4a6a3"
+   "sha256": "eee7ce5ab48cad39363187a3c2e63aef1722fa91a33de35890f7a6846e249a38"
   }
  },
  "bitcoin_core": {
@@ -70,7 +70,7 @@ Built libslhdsa.so
   "machine": "x86_64",
   "system": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39"
  },
- "patch_sha256": "5983743e4e146d7b866545d1a3c5eaa709f2897eb23145419365ba5fca09cae3",
+ "patch_sha256": "f7974a484ea6465083fd22ee61808007b2ad115951ad522f8c04e0b31c62766a",
  "slhdsa_c": {
   "archive_sha256": "65ee67e78b341f0f258563b26c8b4167055f805ee2f0b4cef90a09c86cd70025",
   "commit": "4d41884ab277ad7511fdc54123744a565b79b9a1"

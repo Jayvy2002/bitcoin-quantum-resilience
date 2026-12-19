@@ -19,4 +19,4 @@ killed      BIP341 precompute for OP_2 removed: 6/69 cases differ
 killed      verifier uses the 128f parameters for suite 0x01: 4/69 cases differ
 unmutated driver after restore: 0/69 cases differ
 P2MR-PQ C++ mutations: 18/18 killed
-# exit 0 after 69.3 s
+# exit 0 after 63.3 s

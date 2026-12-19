@@ -5,13 +5,17 @@
    "scriptPubKey": "5220dbd216cec810c07675a580c6478068337cb0e48e6a7286e45b88c780e4e3fb5a",
    "type": "witness_unknown"
   },
-  "audit: non-system paths read outside the temporary directory": [
-   "/",
-   "/home",
-   "WORK/patched/build/bin/bitcoind",
-   "/proc",
-   "/tmp"
-  ],
+  "audit: non-system paths read outside the temporary directory": {
+   "exempt entropy stat() calls": [
+    "/",
+    "/home",
+    "/proc",
+    "/tmp"
+   ],
+   "reads": [
+    "WORK/patched/build/bin/bitcoind"
+   ]
+  },
   "audit: paths under any .bitcoin directory": [],
   "audit: paths written outside the temporary directory": [],
   "audit: successful inet bind() addresses": [
@@ -20,10 +24,10 @@
   "audit: successful inet connect() targets": [],
   "binaries": {
    "patched bitcoind": {
-    "sha256": "82492d49cb056229db6bd9fe4766852f3dfd600ab9d0a76b7d6dbb9dabe80d40"
+    "sha256": "2a1ac76146fee70f8fee7733e2363b3f72135180c73b729d427350d49f737530"
    },
    "upstream bitcoind": {
-    "sha256": "92a8b6fae1790d60f9843cb96bbfb390184f9c9a0a8bc63760af1f7e05a4a6a3"
+    "sha256": "eee7ce5ab48cad39363187a3c2e63aef1722fa91a33de35890f7a6846e249a38"
    }
   },
   "info": {
@@ -171,17 +175,17 @@
   },
   "resource: largest block of E1-128f spends under 4,000,000 WU": {
    "bench_log": [
-    "2026-12-19T14:23:28Z [bench]     - Verify 231 txins: 95.00ms (0.411ms/txin) [0.17s (0.62ms/blk)]",
-    "2026-12-19T14:23:28Z [bench]   - Connect total: 98.49ms [0.37s (1.37ms/blk)]",
-    "2026-12-19T14:23:28Z [bench] - Connect block: 99.63ms [0.46s (1.73ms/blk)]"
+    "2026-12-19T23:21:43Z [bench]     - Verify 231 txins: 77.35ms (0.335ms/txin) [0.14s (0.53ms/blk)]",
+    "2026-12-19T23:21:43Z [bench]   - Connect total: 80.23ms [0.32s (1.21ms/blk)]",
+    "2026-12-19T23:21:43Z [bench] - Connect block: 81.39ms [0.41s (1.54ms/blk)]"
    ],
    "block_weight": 3995602,
    "inputs": 231,
    "nproc": 10,
-   "python_signing_seconds_for_fits_plus_1": 6.8,
+   "python_signing_seconds_for_fits_plus_1": 6.5,
    "script_check_threads": "bitcoind default -par",
    "submitblock": null,
-   "submitblock_seconds": 1.141
+   "submitblock_seconds": 0.961
   },
   "resource: tx weight above the standard limit": {
    "inputs": 231,
@@ -254,7 +258,7 @@
    "witness_bytes": 7939
   },
   "valid spends mined by generatetodescriptor": {
-   "block": "71e4acbdc1b6be369f5285b3229dc202f9aefac456437c6c7cf8a42c32e23919",
+   "block": "56320011a2acd493c36ea8006d057e7377886f19dc5cb37954880378a00e8c36",
    "block_weight": 60941,
    "height": 123,
    "max_block_weight": 4000000,

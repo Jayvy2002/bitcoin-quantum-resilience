@@ -735,13 +735,13 @@ index 0000000..25d3c46
 +
 +#endif // BITCOIN_SCRIPT_P2MR_PQ_H
 diff --git a/src/script/script_error.cpp b/src/script/script_error.cpp
-index fadc042..c7db79c 100644
+index fadc042..d58a7a4 100644
 --- a/src/script/script_error.cpp
 +++ b/src/script/script_error.cpp
-@@ -116,6 +116,28 @@ std::string ScriptErrorString(const ScriptError serror)
+@@ -115,6 +115,28 @@ std::string ScriptErrorString(const ScriptError serror)
+             return "Using OP_CODESEPARATOR in non-witness script";
          case SCRIPT_ERR_SIG_FINDANDDELETE:
              return "Signature is found in scriptCode";
-         case SCRIPT_ERR_UNKNOWN_ERROR:
 +        case SCRIPT_ERR_P2MR_PQ_WITNESS_STACK:
 +            return "P2MR-PQ R3: witness stack too small or annex-only";
 +        case SCRIPT_ERR_P2MR_PQ_CONTROL_SIZE:
@@ -764,9 +764,9 @@ index fadc042..c7db79c 100644
 +            return "P2MR-PQ R11: wrong signature element length";
 +        case SCRIPT_ERR_P2MR_PQ_SIG:
 +            return "P2MR-PQ R12: SLH-DSA signature verification failed";
+         case SCRIPT_ERR_UNKNOWN_ERROR:
          case SCRIPT_ERR_ERROR_COUNT:
          default: break;
-     }
 diff --git a/src/script/script_error.h b/src/script/script_error.h
 index 44e68fe..5fba549 100644
 --- a/src/script/script_error.h

@@ -166,12 +166,11 @@ def scenario_p2mr(binary, backend, check, strace):
         writes, reads, connects, binds = nodes.file_and_network_audit(strace, node.tmp)
         home_bitcoin = [p for p in reads + writes if "/.bitcoin" in p]
         check.record("audit: paths written outside the temporary directory", writes, not writes)
-        binary_path = Path(binary).resolve()
-        expected_reads = {str(binary_path), "/proc", "/sys", "/dev"} | {
-            str(parent) for parent in (*binary_path.parents, *node.tmp.resolve().parents)}
-        check.record("audit: non-system paths read outside the temporary directory", reads,
-                     set(reads) <= expected_reads,
-                     "only the binary, its parent directories and those of the temporary directory")
+        # Exempt, and listed for the record: the metadata-only stat() of "/", "/tmp", "/home"
+        # and "/proc" by Bitcoin Core's RandAddStaticEnv() (node.ENTROPY_STAT_PATHS).
+        check.record("audit: non-system paths read outside the temporary directory",
+                     {"reads": reads, "exempt entropy stat() calls": nodes.entropy_stats(strace)},
+                     set(reads) <= {str(Path(binary).resolve())}, "only the binary itself")
         check.record("audit: paths under any .bitcoin directory", home_bitcoin, not home_bitcoin)
         check.record("audit: successful inet connect() targets", connects, not connects)
         check.record("audit: successful inet bind() addresses", binds, set(binds) <= {"127.0.0.1"})

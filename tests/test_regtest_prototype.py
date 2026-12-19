@@ -549,7 +549,7 @@ class Evidence(unittest.TestCase):
 
     def test_core_unit_test_log_passes(self):
         text = self.read("r10-core-unit-tests.txt")
-        self.assertIn('Test suite "p2mr_pq_tests" has passed with:\n    5 test cases out of 5 passed', text)
+        self.assertIn('Test suite "p2mr_pq_tests" has passed with:\n    6 test cases out of 6 passed', text)
         self.assertRegex(text, r"Test +#\d+: p2mr_pq_tests \.+ +Passed")
         self.assertRegex(text, r"\n100% tests passed, 0 tests failed out of \d+\n")
         self.assertNotRegex(text, r"\*\*\*(Failed|Not Run|Exception|Timeout)")

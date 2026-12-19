@@ -65,11 +65,3 @@ CMAKE_OPTIONS = (
     "-DBUILD_CLI=OFF",
     "-DWITH_CCACHE=ON",
 )
-
-# Core unit-test suites run on the patched tree: the new suite plus the existing suites
-# that exercise script, sighash, transaction, policy and chain-parameter code.
-CORE_TEST_SUITES = (
-    "p2mr_pq_tests", "script_tests", "script_standard_tests", "sighash_tests", "transaction_tests",
-    "txvalidationcache_tests", "policyestimator_tests", "validation_tests", "versionbits_tests",
-    "argsman_tests", "miner_tests", "txvalidation_tests", "script_p2sh_tests", "script_segwit_tests",
-)

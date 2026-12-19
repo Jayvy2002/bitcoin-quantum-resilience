@@ -67,7 +67,7 @@ Linux (executed on WSL2 Ubuntu 24.04, x86-64). Packages: `build-essential cmake 
 experiments/regtest_p2mr_pq/reproduce.sh WORK_DIR [LOG_DIR]
 ```
 
-`WORK_DIR` receives the downloads and both builds (about 2 GB); use a directory outside the repository or under the ignored `build/`. `LOG_DIR` defaults to `build/r10-logs`. The steps can also be run one by one; each module has a `--help`:
+`WORK_DIR` receives the downloads and both builds (about 2 GB); use a directory outside the repository (for example under `/tmp`) or under the ignored `build/`. Relative paths may be given: `node.py` resolves the binary, `strace` log and `strace` program paths before it starts `bitcoind` with its temporary directory as working directory. `LOG_DIR` defaults to `build/r10-logs`. The steps can also be run one by one; each module has a `--help`:
 
 ```sh
 export PYTHONPATH=experiments:protocol:cryptography
@@ -85,13 +85,13 @@ Every node runs with `-regtest -datadir=<fresh temporary directory> -conf=<empty
 
 ## Results
 
-One run of `reproduce.sh` on 2026-12-19 (WSL2 Ubuntu 24.04, x86-64, 10 logical CPUs, GCC 13.3.0, CMake 3.28.3, `--jobs 10`): every step exited 0, 3 min 51 s wall clock with a warm `ccache`. Host paths in the committed logs are replaced by `WORK`, `LOGS`, `REPO` and `TMP`.
+One run of `reproduce.sh` on 2026-12-19 (WSL2 Ubuntu 24.04, x86-64, 10 logical CPUs, GCC 13.3.0, CMake 3.28.3, `--jobs 10`), with `WORK_DIR` under `/tmp`: every step exited 0, 14 min 12 s wall clock (696 s of it for the two builds, `ccache` partly warm). This run replaces the first one of the same day after the fixes of the first review round of PR #49 (script-error fallthrough, relative paths in `node.py`, the `strace` audit outside `/home`). Host paths in the committed logs are replaced by `WORK`, `LOGS`, `REPO` and `TMP`.
 
 | Step | Result | Log |
 |---|---|---|
-| Fetch and patch | Both archives matched their pinned size and SHA-256; `git apply --check` passed for the 18 files; patch SHA-256 `5983743e4e146d7b866545d1a3c5eaa709f2897eb23145419365ba5fca09cae3` | [r10-build.txt](../../benchmarks/r10-build.txt) |
-| Binaries | patched `bitcoind` `82492d49…0d40`, `test_bitcoin` `837a437e…355e`, `bqr-p2mr-pq-check` `25d93f3f…b611`; unpatched `bitcoind` `92a8b6fa…a6a3` (full hashes in the log) | same |
-| Unit tests | new suite `p2mr_pq_tests`: 5 cases, 61 assertions passed; complete `ctest` of the patched tree: 123 of 123 passed | [r10-core-unit-tests.txt](../../benchmarks/r10-core-unit-tests.txt) |
+| Fetch and patch | Both archives matched their pinned size and SHA-256; `git apply --check` passed for the 18 files; patch SHA-256 `f7974a484ea6465083fd22ee61808007b2ad115951ad522f8c04e0b31c62766a` | [r10-build.txt](../../benchmarks/r10-build.txt) |
+| Binaries | patched `bitcoind` `2a1ac761…7530`, `test_bitcoin` `113c5152…047a`, `bqr-p2mr-pq-check` `2b281daf…7f99`; unpatched `bitcoind` `eee7ce5a…9a38` (full hashes in the log) | same |
+| Unit tests | new suite `p2mr_pq_tests`: 6 cases, 131 assertions passed; complete `ctest` of the patched tree: 123 of 123 passed | [r10-core-unit-tests.txt](../../benchmarks/r10-core-unit-tests.txt) |
 | Differential | 69 of 69 cases agree, 0 mismatches: vector file, Python oracle (`rules.py` + `slhdsa-c`), C++ rules, and the node's `VerifyScript()` under block and policy flags | [r10-differential.txt](../../benchmarks/r10-differential.txt) |
 | Mutations | 18 of 18 C++ mutations detected by the differential (1 to 22 cases differ each); unmutated driver after restore: 0 of 69 differ | [r10-mutations.txt](../../benchmarks/r10-mutations.txt) |
 | Functional | 36 checks, 0 failures | [r10-functional.txt](../../benchmarks/r10-functional.txt), [r10-functional.json](../../benchmarks/r10-functional.json) |
@@ -110,9 +110,9 @@ Functional results with the switch on (one synthetic chain, 120 mined blocks, fe
 
 - The five spends entered the mempool, were mined in one block (60,941 WU), returned to the mempool after `invalidateblock` and were mined again after `reconsiderblock`. A separate E2-128f spend was accepted through `submitblock`.
 - 14 invalid spends were each rejected by `testmempoolaccept`, `sendrawtransaction` and `submitblock` with the expected rule: `R3`, `R4`, `R5`, `R6` (×2), `R7`, `R10`, `R11`, `R12` (×5: corrupted signature, other key, and three sighash mutations) and `D`. A non-canonical CompactSize (`R1`) fails decoding in all three.
-- Weight limits unchanged: 231 E1-128f inputs in one transaction (3,994,666 WU) are refused by policy (`tx-size`) but fit in a block of 3,995,602 WU, which was accepted; 232 inputs (4,012,894 WU) give `bad-blk-weight`. Validation of that 231-input block, one warm sample, default `-par`: `Verify 231 txins: 95.00ms (0.411ms/txin)`, `Connect block: 99.63ms` (Bitcoin Core `-debug=bench`).
-- Isolation: 0 connections, 0 bytes sent or received, no local addresses. Under `strace` (file and network calls of the patched node in scenario A): no write outside the temporary directory, no path under any `.bitcoin` directory, no successful `inet` `connect()`, `bind()` only on `127.0.0.1`; outside the temporary directory, apart from paths under `/lib`, `/lib64`, `/usr/lib`, `/usr/lib64`, `/usr/share`, `/usr/local/lib`, `/etc`, `/proc`, `/sys` and `/dev`, only `/`, `/home`, `/proc`, `/tmp` and the binary itself were opened or looked up.
-- Without the switch, the patched node and the unpatched `v29.0` node gave identical results on a valid spend, a corrupted-signature spend and a garbage witness: mempool `bad-txns-nonstandard-inputs`, block accepted, output type `witness_unknown`. The unpatched node refuses to start with `-p2mrpqregtest=1` (`Invalid parameter`); the patched node refuses the option on mainnet, testnet, testnet4 and signet (unit test).
+- Weight limits unchanged: 231 E1-128f inputs in one transaction (3,994,666 WU) are refused by policy (`tx-size`) but fit in a block of 3,995,602 WU, which was accepted; 232 inputs (4,012,894 WU) give `bad-blk-weight`. Validation of that 231-input block, one warm sample, default `-par`: `Verify 231 txins: 77.35ms (0.335ms/txin)`, `Connect block: 81.39ms` (Bitcoin Core `-debug=bench`).
+- Isolation: 0 connections, 0 bytes sent or received, no local addresses. Under `strace` (file and network calls of the patched node in scenario A): no write outside the temporary directory, no path under any `.bitcoin` directory, no successful `inet` `connect()`, `bind()` only on `127.0.0.1`; outside the temporary directory, apart from paths under `/lib`, `/lib64`, `/usr/lib`, `/usr/lib64`, `/usr/share`, `/usr/local/lib`, `/etc`, `/proc`, `/sys` and `/dev`, only the binary itself was opened or looked up. The audit exempts one thing, listed in the log: a successful `stat()` of exactly `/`, `/tmp`, `/home` or `/proc`, which Bitcoin Core's `RandAddStaticEnv()` (`src/randomenv.cpp`, `AddPath`) makes at startup to feed file metadata into its entropy pool, wherever the data directory and `HOME` are. It reads no file content and lists no directory; opening those directories, or any path below them, is still reported.
+- Without the switch, the patched node and the unpatched `v29.0` node gave identical results on a valid spend, a corrupted-signature spend and a garbage witness: mempool `bad-txns-nonstandard-inputs`, block accepted, output type `witness_unknown`. The unpatched node refuses to start with `-p2mrpqregtest=1` (`Invalid parameter`); the patched node refuses the option on mainnet, testnet, testnet4 and signet (unit test). The unit test `script_error_strings_keep_upstream_values` checks that the new script errors leave every upstream string unchanged, including `"unknown error"` for `SCRIPT_ERR_UNKNOWN_ERROR` and `SCRIPT_ERR_ERROR_COUNT`.
 
 ## Limitations and open questions
 

@@ -1,5 +1,5 @@
 $ /usr/bin/python3 -m regtest_p2mr_pq.functional --bitcoind WORK/patched/build/bin/bitcoind --upstream-bitcoind WORK/upstream/build/bin/bitcoind --reference-lib REPO/build/r04/libslhdsa.so --out LOGS/r10-functional.json
-[ok] binaries: {"patched bitcoind": {"sha256": "82492d49cb056229db6bd9fe4766852f3dfd600ab9d0a76b7d6dbb9dabe80d40"}, "upstream bitcoind": {"sha256": "92a8b6fae1790d60f9843cb96bbfb390184f9c9a0a8bc63760af1f7e05a4a6a3"}}
+[ok] binaries: {"patched bitcoind": {"sha256": "2a1ac76146fee70f8fee7733e2363b3f72135180c73b729d427350d49f737530"}, "upstream bitcoind": {"sha256": "eee7ce5ab48cad39363187a3c2e63aef1722fa91a33de35890f7a6846e249a38"}}
 [ok] info: {"keys": {"128f": "315a7d38ed93d2dd8a9f24ac8406fb7bd57e07fe57b329fdd0cb2ca16d2fae1e", "128s": "65e663ad4f0656252ea0de5a6b3d1f1987d7aa5bc0b20eb982208daff3e91448", "wrong": "a4b7d68d0c957464e62b6e70bf8ff84b12faa7196e5a48c7043fdc610e1f911e"}, "scriptPubKeys": {"E1-128f": "5220f2bcd1a9ded3665c08ffebb4ff3f5327cd6a58c73e1f1669f40dd4cee9c8a189", "E1-128s": "5220dbd216cec810c07675a580c6478068337cb0e48e6a7
 [ok] P2MR-PQ output created: {"scriptPubKey": "5220dbd216cec810c07675a580c6478068337cb0e48e6a7286e45b88c780e4e3fb5a", "type": "witness_unknown"}
 [ok] negative: corrupted signature: {"rule": "R12", "sendrawtransaction": "mandatory-script-verify-flag-failed (P2MR-PQ R12: SLH-DSA signature verification failed), input 0 of 9ce8acb066bf8e8ad109160af0e143c551b19d7bb6565ef9a19cf51e1f39a8c5 (wtxid 2a03c3e283dddbc9a4219b58a96ccd3f3e6cf4ae945fcbb8dfb2d59ad3ac8e53), spending e916511a3a460dd6747c76b5a837627e030acd79f9b62578f0d159dae0c40fe2:7", "submitblock": "mandatory-script-verify-fla
@@ -22,15 +22,15 @@ $ /usr/bin/python3 -m regtest_p2mr_pq.functional --bitcoind WORK/patched/build/b
 [ok] valid mempool: E2-128s: {"allowed": true, "spec_witness_bytes": 7939, "txid": "28547fee9ab250f071c40fd5df15b5320e428e1ebb6b2a19c4346e66846a7f3d", "vsize": 2080, "weight": 8317, "witness_bytes": 7939}
 [ok] valid mempool: E2-128f: {"allowed": true, "spec_witness_bytes": 17224, "txid": "c6f1652d87b4773b46bd52f10ef9326b35d245ca72241eed0253413f60d1b75b", "vsize": 4401, "weight": 17602, "witness_bytes": 17224}
 [ok] valid mempool: E1-128s-m1: {"allowed": true, "spec_witness_bytes": 7928, "txid": "708fdef3d2d47ef1bbcc039038c7d6d6fc95d56debd5b75560fddef20551dac8", "vsize": 2077, "weight": 8306, "witness_bytes": 7928}
-[ok] valid spends mined by generatetodescriptor: {"block": "71e4acbdc1b6be369f5285b3229dc202f9aefac456437c6c7cf8a42c32e23919", "block_weight": 60941, "height": 123, "max_block_weight": 4000000, "spends_in_block": 5, "spends_in_mempool_before": 5, "tx_weights": {"E1-128f": 17506, "E1-128s": 8274, "E1-128s-m1": 8306, "E2-128f": 17602, "E2-128s": 8317}}
+[ok] valid spends mined by generatetodescriptor: {"block": "56320011a2acd493c36ea8006d057e7377886f19dc5cb37954880378a00e8c36", "block_weight": 60941, "height": 123, "max_block_weight": 4000000, "spends_in_block": 5, "spends_in_mempool_before": 5, "tx_weights": {"E1-128f": 17506, "E1-128s": 8274, "E1-128s-m1": 8306, "E2-128f": 17602, "E2-128s": 8317}}
 [ok] reorg: invalidateblock then reconsiderblock: {"spends_back_in_mempool": 5, "spends_in_mempool_after_reconsider": 0, "tip_after_invalidate_is_parent": true, "tip_after_reconsider": true}
 [ok] valid E2-128f spend through submitblock: {"block_weight": 18538, "submitblock": null, "tip": true}
 [ok] resource: tx weight above the standard limit: {"inputs": 231, "max_standard_tx_weight": 400000, "testmempoolaccept": "tx-size", "tx_weight": 3994666}
 [ok] resource: block one E1-128f input over 4,000,000 WU: {"block_weight": 4012894, "inputs": 232, "submitblock": "bad-blk-weight"}
-[ok] resource: largest block of E1-128f spends under 4,000,000 WU: {"bench_log": ["2026-12-19T14:23:28Z [bench]     - Verify 231 txins: 95.00ms (0.411ms/txin) [0.17s (0.62ms/blk)]", "2026-12-19T14:23:28Z [bench]   - Connect total: 98.49ms [0.37s (1.37ms/blk)]", "2026-12-19T14:23:28Z [bench] - Connect block: 99.63ms [0.46s (1.73ms/blk)]"], "block_weight": 3995602, "inputs": 231, "nproc": 10, "python_signing_seconds_for_fits_plus_1": 6.8, "script_check_threads": "b
+[ok] resource: largest block of E1-128f spends under 4,000,000 WU: {"bench_log": ["2026-12-19T23:21:43Z [bench]     - Verify 231 txins: 77.35ms (0.335ms/txin) [0.14s (0.53ms/blk)]", "2026-12-19T23:21:43Z [bench]   - Connect total: 80.23ms [0.32s (1.21ms/blk)]", "2026-12-19T23:21:43Z [bench] - Connect block: 81.39ms [0.41s (1.54ms/blk)]"], "block_weight": 3995602, "inputs": 231, "nproc": 10, "python_signing_seconds_for_fits_plus_1": 6.5, "script_check_threads": "b
 [ok] isolation: network counters: {"chain": "regtest", "connections": 0, "connections_in": 0, "connections_out": 0, "getconnectioncount": 0, "getpeerinfo": [], "localaddresses": [], "totalbytesrecv": 0, "totalbytessent": 0}
 [ok] audit: paths written outside the temporary directory: []
-[ok] audit: non-system paths read outside the temporary directory: ["/", "/home", "WORK/patched/build/bin/bitcoind", "/proc", "/tmp"]
+[ok] audit: non-system paths read outside the temporary directory: {"exempt entropy stat() calls": ["/", "/home", "/proc", "/tmp"], "reads": ["WORK/patched/build/bin/bitcoind"]}
 [ok] audit: paths under any .bitcoin directory: []
 [ok] audit: successful inet connect() targets: []
 [ok] audit: successful inet bind() addresses: ["127.0.0.1"]
@@ -38,4 +38,4 @@ $ /usr/bin/python3 -m regtest_p2mr_pq.functional --bitcoind WORK/patched/build/b
 [ok] unpatched upstream v29.0 bitcoind: {"corrupted signature": {"block accepted": true, "submitblock": null, "testmempoolaccept": "bad-txns-nonstandard-inputs"}, "created output type": "witness_unknown", "garbage witness [00, 00]": {"block accepted": true, "submitblock": null, "testmempoolaccept": "bad-txns-nonstandard-inputs"}, "valid SLH-DSA spend": {"block accepted": true, "submitblock": null, "testmempoolaccept": "bad-txns-nonstand
 [ok] unpatched upstream v29.0 with -p2mrpqregtest=1: "bitcoind exited: Error: Error parsing command line arguments: Invalid parameter -p2mrpqregtest=1"
 P2MR-PQ functional: 36 checks, 0 failures
-# exit 0 after 40.5 s
+# exit 0 after 39.1 s
