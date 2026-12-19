@@ -1,2 +1,4 @@
 protocol/vectors/*.json text eol=lf
 tests/data/*.json text eol=lf
+experiments/regtest_p2mr_pq/patches/*.patch -text
+experiments/regtest_p2mr_pq/*.sh text eol=lf

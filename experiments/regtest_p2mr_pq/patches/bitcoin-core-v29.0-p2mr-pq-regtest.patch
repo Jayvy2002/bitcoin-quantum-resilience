@@ -1,0 +1,974 @@
+EXPERIMENTAL, REGTEST-ONLY prototype of P2MR-PQ-REGTEST-v0 for Bitcoin Core v29.0
+(tag v29.0, commit f490f5562d4b20857ef8d042c050763795fd43da; S40 in research/SOURCES.md).
+
+Not a consensus proposal, not a choice of primitive, not a security claim. Every new
+rule is behind SCRIPT_VERIFY_P2MR_PQ_REGTEST, which the node only sets on regtest with
+-p2mrpqregtest=1 (default 0; the option is refused on every other chain). Without it,
+witness v2 outputs keep their upstream v29.0 behaviour. No monetary, subsidy,
+proof-of-work or block-weight rule is changed. SLH-DSA verification uses the pinned
+slhdsa-c sources (S16), extracted outside this tree and passed as BQR_SLHDSA_C_DIR.
+
+Apply with `git apply` from the root of the extracted v29.0 archive; see
+experiments/regtest_p2mr_pq/README.md in bitcoin-quantum-resilience.
+
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 41577b2..25a2f3a 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -100,6 +100,18 @@ if(WITH_MULTIPROCESS)
+   add_subdirectory(ipc)
+ endif()
+ 
++# EXPERIMENTAL, REGTEST-ONLY P2MR-PQ prototype: the pinned slhdsa-c sources (S16) are
++# fetched, hash-checked and extracted outside this tree by the bitcoin-quantum-resilience
++# build script, which passes their directory here.
++set(BQR_SLHDSA_C_DIR "" CACHE PATH "Extracted slhdsa-c source tree (bitcoin-quantum-resilience pin S16).")
++if(NOT EXISTS "${BQR_SLHDSA_C_DIR}/slh_dsa.h")
++  message(FATAL_ERROR "BQR_SLHDSA_C_DIR must point to the extracted slhdsa-c tree (S16).")
++endif()
++file(GLOB bqr_slhdsa_sources CONFIGURE_DEPENDS "${BQR_SLHDSA_C_DIR}/*.c")
++add_library(bqr_slhdsa STATIC EXCLUDE_FROM_ALL ${bqr_slhdsa_sources})
++set_target_properties(bqr_slhdsa PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON POSITION_INDEPENDENT_CODE ON)
++target_include_directories(bqr_slhdsa PUBLIC "${BQR_SLHDSA_C_DIR}")
++
+ add_library(bitcoin_consensus STATIC EXCLUDE_FROM_ALL
+   arith_uint256.cpp
+   consensus/merkle.cpp
+@@ -109,6 +121,7 @@ add_library(bitcoin_consensus STATIC EXCLUDE_FROM_ALL
+   primitives/transaction.cpp
+   pubkey.cpp
+   script/interpreter.cpp
++  script/p2mr_pq.cpp
+   script/script.cpp
+   script/script_error.cpp
+   uint256.cpp
+@@ -118,6 +131,7 @@ target_link_libraries(bitcoin_consensus
+     core_interface
+     bitcoin_crypto
+     secp256k1
++    bqr_slhdsa
+ )
+ 
+ if(WITH_ZMQ)
+@@ -341,6 +355,15 @@ if(BUILD_DAEMON)
+   )
+   install_binary_component(bitcoind HAS_MANPAGE)
+ endif()
++# EXPERIMENTAL, REGTEST-ONLY differential test driver (no network, no files).
++add_executable(bqr-p2mr-pq-check EXCLUDE_FROM_ALL bqr_p2mr_pq_check.cpp)
++target_link_libraries(bqr-p2mr-pq-check
++  core_interface
++  bitcoin_common
++  bitcoin_consensus
++  bitcoin_util
++)
++
+ if(WITH_MULTIPROCESS AND BUILD_DAEMON)
+   add_executable(bitcoin-node
+     bitcoind.cpp
+diff --git a/src/bqr_p2mr_pq_check.cpp b/src/bqr_p2mr_pq_check.cpp
+new file mode 100644
+index 0000000..7e8348e
+--- /dev/null
++++ b/src/bqr_p2mr_pq_check.cpp
+@@ -0,0 +1,105 @@
++// Copyright (c) The bitcoin-quantum-resilience contributors
++// Distributed under the MIT software license, see the accompanying
++// file COPYING or http://www.opensource.org/licenses/mit-license.php.
++
++// EXPERIMENTAL, REGTEST-ONLY differential test driver for the P2MR-PQ prototype.
++//
++// Reads one case per line on stdin:
++//   <id> <tx hex without witness> <input index> <amount>:<scriptPubKey hex>[,...] <witness stack hex>
++// and prints one line per case:
++//   <id> <outcome> <rule> <consensus accept|reject|n/a> <consensus error> <policy accept|reject|n/a> <policy error>
++// where <outcome> and <rule> come from p2mr_pq::Evaluate() (the rule set compiled
++// into bitcoind), and the two verdicts come from the node's VerifyScript() with
++// the regtest block flags and with the mempool policy flags, both including
++// SCRIPT_VERIFY_P2MR_PQ_REGTEST. No network, no files, no keys.
++
++#include <policy/policy.h>
++#include <primitives/transaction.h>
++#include <script/interpreter.h>
++#include <script/p2mr_pq.h>
++#include <script/script.h>
++#include <script/script_error.h>
++#include <span.h>
++#include <streams.h>
++#include <util/strencodings.h>
++#include <util/string.h>
++
++#include <cstdint>
++#include <iostream>
++#include <string>
++#include <vector>
++
++static constexpr unsigned int REGTEST_BLOCK_FLAGS{SCRIPT_VERIFY_P2SH | SCRIPT_VERIFY_WITNESS | SCRIPT_VERIFY_TAPROOT |
++                                                  SCRIPT_VERIFY_DERSIG | SCRIPT_VERIFY_CHECKLOCKTIMEVERIFY |
++                                                  SCRIPT_VERIFY_CHECKSEQUENCEVERIFY | SCRIPT_VERIFY_NULLDUMMY |
++                                                  SCRIPT_VERIFY_P2MR_PQ_REGTEST};
++static constexpr unsigned int POLICY_FLAGS{STANDARD_SCRIPT_VERIFY_FLAGS | SCRIPT_VERIFY_P2MR_PQ_REGTEST};
++
++static std::string Verdict(const CMutableTransaction& tx, const PrecomputedTransactionData& txdata, unsigned int index,
++                           const CScriptWitness& witness, unsigned int flags)
++{
++    ScriptError error{SCRIPT_ERR_UNKNOWN_ERROR};
++    const CTxOut& spent{txdata.m_spent_outputs.at(index)};
++    MutableTransactionSignatureChecker checker{&tx, index, spent.nValue, txdata, MissingDataBehavior::FAIL};
++    const bool ok{VerifyScript(CScript{}, spent.scriptPubKey, &witness, flags, checker, &error)};
++    std::string text{ScriptErrorString(error)};
++    for (char& c : text) {
++        if (c == ' ') c = '_';
++    }
++    return std::string{ok ? "accept" : "reject"} + " " + text;
++}
++
++static std::string Run(const std::vector<std::string>& fields)
++{
++    if (fields.size() != 5) return "error bad-field-count";
++    CMutableTransaction tx;
++    const auto tx_bytes{TryParseHex<unsigned char>(fields[1])};
++    if (!tx_bytes) return "error bad-tx-hex";
++    try {
++        SpanReader{*tx_bytes} >> TX_NO_WITNESS(tx);
++    } catch (const std::ios_base::failure&) {
++        return "error bad-tx";
++    }
++    const auto index{ToIntegral<unsigned int>(fields[2])};
++    if (!index || *index >= tx.vin.size()) return "error bad-index";
++    std::vector<CTxOut> spent;
++    for (const std::string& item : util::SplitString(fields[3], ',')) {
++        const auto parts{util::SplitString(item, ':')};
++        if (parts.size() != 2) return "error bad-spent-output";
++        const auto amount{ToIntegral<int64_t>(parts[0])};
++        const auto script{TryParseHex<unsigned char>(parts[1])};
++        if (!amount || !script) return "error bad-spent-output";
++        spent.emplace_back(*amount, CScript(script->begin(), script->end()));
++    }
++    if (spent.size() != tx.vin.size()) return "error spent-output-count";
++    const auto witness_bytes{TryParseHex<unsigned char>(fields[4])};
++    if (!witness_bytes) return "error bad-witness-hex";
++
++    CScriptWitness witness;
++    if (!p2mr_pq::ParseWitnessStack(*witness_bytes, witness.stack)) {
++        // R1: such a witness cannot be part of a deserialized transaction at all.
++        return "reject R1 n/a - n/a -";
++    }
++    const CScript spk{spent[*index].scriptPubKey};
++    tx.vin[*index].scriptWitness = witness;
++    PrecomputedTransactionData txdata;
++    txdata.Init(tx, std::vector<CTxOut>{spent}); // same call as CheckInputScripts (force = false)
++    const std::string verdicts{Verdict(tx, txdata, *index, witness, REGTEST_BLOCK_FLAGS) + " " +
++                               Verdict(tx, txdata, *index, witness, POLICY_FLAGS)};
++    if (!p2mr_pq::IsP2MROutput(spk)) return "outside-spec R2 " + verdicts;
++    MutableTransactionSignatureChecker checker{&tx, *index, spent[*index].nValue, txdata, MissingDataBehavior::FAIL};
++    const p2mr_pq::Result result{p2mr_pq::Evaluate(witness.stack, Span{spk}.subspan(2), checker)};
++    return std::string{p2mr_pq::OutcomeName(result.outcome)} + " " + p2mr_pq::RuleName(result.rule) + " " + verdicts;
++}
++
++int main()
++{
++    std::string line;
++    while (std::getline(std::cin, line)) {
++        if (line.empty()) continue;
++        const std::vector<std::string> fields{util::SplitString(line, ' ')};
++        std::cout << fields[0] << " " << Run(fields) << "\n";
++    }
++    std::cout.flush();
++    return 0;
++}
+diff --git a/src/chainparams.cpp b/src/chainparams.cpp
+index 7cf28d6..b8a6ce4 100644
+--- a/src/chainparams.cpp
++++ b/src/chainparams.cpp
+@@ -45,6 +45,7 @@ void ReadRegTestArgs(const ArgsManager& args, CChainParams::RegTestOptions& opti
+ {
+     if (auto value = args.GetBoolArg("-fastprune")) options.fastprune = *value;
+     if (HasTestOption(args, "bip94")) options.enforce_bip94 = true;
++    if (auto value = args.GetBoolArg("-p2mrpqregtest")) options.p2mr_pq_regtest = *value;
+ 
+     for (const std::string& arg : args.GetArgs("-testactivationheight")) {
+         const auto found{arg.find('@')};
+@@ -109,6 +110,9 @@ const CChainParams &Params() {
+ 
+ std::unique_ptr<const CChainParams> CreateChainParams(const ArgsManager& args, const ChainType chain)
+ {
++    if (chain != ChainType::REGTEST && args.IsArgSet("-p2mrpqregtest")) {
++        throw std::runtime_error("-p2mrpqregtest is an experimental regtest-only option and is refused on any other chain.");
++    }
+     switch (chain) {
+     case ChainType::MAIN:
+         return CChainParams::Main();
+diff --git a/src/chainparamsbase.cpp b/src/chainparamsbase.cpp
+index 060d519..7d1fd6b 100644
+--- a/src/chainparamsbase.cpp
++++ b/src/chainparamsbase.cpp
+@@ -17,6 +17,7 @@ void SetupChainParamsBaseOptions(ArgsManager& argsman)
+     argsman.AddArg("-regtest", "Enter regression test mode, which uses a special chain in which blocks can be solved instantly. "
+                  "This is intended for regression testing tools and app development. Equivalent to -chain=regtest.", ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::CHAINPARAMS);
+     argsman.AddArg("-testactivationheight=name@height.", "Set the activation height of 'name' (segwit, bip34, dersig, cltv, csv). (regtest-only)", ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::DEBUG_TEST);
++    argsman.AddArg("-p2mrpqregtest", "EXPERIMENTAL: enforce the P2MR-PQ-REGTEST-v0 witness v2 rules (default: 0; refused on any chain but regtest)", ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::DEBUG_TEST);
+     argsman.AddArg("-testnet", "Use the testnet3 chain. Equivalent to -chain=test. Support for testnet3 is deprecated and will be removed in an upcoming release. Consider moving to testnet4 now by using -testnet4.", ArgsManager::ALLOW_ANY, OptionsCategory::CHAINPARAMS);
+     argsman.AddArg("-testnet4", "Use the testnet4 chain. Equivalent to -chain=testnet4.", ArgsManager::ALLOW_ANY, OptionsCategory::CHAINPARAMS);
+     argsman.AddArg("-vbparams=deployment:start:end[:min_activation_height]", "Use given start/end times and min_activation_height for specified version bits deployment (regtest-only)", ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::CHAINPARAMS);
+diff --git a/src/consensus/params.h b/src/consensus/params.h
+index dd29b94..6817cca 100644
+--- a/src/consensus/params.h
++++ b/src/consensus/params.h
+@@ -113,6 +113,9 @@ struct Params {
+       * the block storm mitigation.
+       */
+     bool enforce_BIP94;
++    /** EXPERIMENTAL, REGTEST-ONLY P2MR-PQ-REGTEST-v0 rules (-p2mrpqregtest); false on every
++     *  other chain. */
++    bool bqr_p2mr_pq_regtest{false};
+     bool fPowNoRetargeting;
+     int64_t nPowTargetSpacing;
+     int64_t nPowTargetTimespan;
+diff --git a/src/kernel/chainparams.cpp b/src/kernel/chainparams.cpp
+index ac3fc9e..471e63a 100644
+--- a/src/kernel/chainparams.cpp
++++ b/src/kernel/chainparams.cpp
+@@ -545,6 +545,7 @@ public:
+         consensus.nPowTargetSpacing = 10 * 60;
+         consensus.fPowAllowMinDifficultyBlocks = true;
+         consensus.enforce_BIP94 = opts.enforce_bip94;
++        consensus.bqr_p2mr_pq_regtest = opts.p2mr_pq_regtest;
+         consensus.fPowNoRetargeting = true;
+         consensus.nRuleChangeActivationThreshold = 108; // 75% for testchains
+         consensus.nMinerConfirmationWindow = 144; // Faster than normal for regtest (144 instead of 2016)
+diff --git a/src/kernel/chainparams.h b/src/kernel/chainparams.h
+index f7ea141..46b2291 100644
+--- a/src/kernel/chainparams.h
++++ b/src/kernel/chainparams.h
+@@ -156,6 +156,7 @@ public:
+         std::unordered_map<Consensus::BuriedDeployment, int> activation_heights{};
+         bool fastprune{false};
+         bool enforce_bip94{false};
++        bool p2mr_pq_regtest{false}; //!< EXPERIMENTAL P2MR-PQ-REGTEST-v0 rules
+     };
+ 
+     static std::unique_ptr<const CChainParams> RegTest(const RegTestOptions& options);
+diff --git a/src/policy/policy.cpp b/src/policy/policy.cpp
+index ed33692..8f91bd9 100644
+--- a/src/policy/policy.cpp
++++ b/src/policy/policy.cpp
+@@ -14,6 +14,7 @@
+ #include <policy/feerate.h>
+ #include <primitives/transaction.h>
+ #include <script/interpreter.h>
++#include <script/p2mr_pq.h>
+ #include <script/script.h>
+ #include <script/solver.h>
+ #include <serialize.h>
+@@ -186,7 +187,7 @@ bool IsStandardTx(const CTransaction& tx, const std::optional<unsigned>& max_dat
+  *
+  * Note that only the non-witness portion of the transaction is checked here.
+  */
+-bool AreInputsStandard(const CTransaction& tx, const CCoinsViewCache& mapInputs)
++bool AreInputsStandard(const CTransaction& tx, const CCoinsViewCache& mapInputs, bool allow_p2mr_pq_regtest)
+ {
+     if (tx.IsCoinBase()) {
+         return true; // Coinbases don't use vin normally
+@@ -197,6 +198,11 @@ bool AreInputsStandard(const CTransaction& tx, const CCoinsViewCache& mapInputs)
+ 
+         std::vector<std::vector<unsigned char> > vSolutions;
+         TxoutType whichType = Solver(prev.scriptPubKey, vSolutions);
++        // EXPERIMENTAL, REGTEST-ONLY: P2MR (52 20 <32>) inputs are validated by the
++        // P2MR-PQ-REGTEST-v0 script rules when the regtest switch is on.
++        if (allow_p2mr_pq_regtest && whichType == TxoutType::WITNESS_UNKNOWN && p2mr_pq::IsP2MROutput(prev.scriptPubKey)) {
++            continue;
++        }
+         if (whichType == TxoutType::NONSTANDARD || whichType == TxoutType::WITNESS_UNKNOWN) {
+             // WITNESS_UNKNOWN failures are typically also caught with a policy
+             // flag in the script interpreter, but it can be helpful to catch
+diff --git a/src/policy/policy.h b/src/policy/policy.h
+index 2151ec1..589ac1a 100644
+--- a/src/policy/policy.h
++++ b/src/policy/policy.h
+@@ -156,7 +156,7 @@ bool IsStandardTx(const CTransaction& tx, const std::optional<unsigned>& max_dat
+ * @param[in] mapInputs       Map of previous transactions that have outputs we're spending
+ * @return True if all inputs (scriptSigs) use only standard transaction forms
+ */
+-bool AreInputsStandard(const CTransaction& tx, const CCoinsViewCache& mapInputs);
++bool AreInputsStandard(const CTransaction& tx, const CCoinsViewCache& mapInputs, bool allow_p2mr_pq_regtest = false);
+ /**
+ * Check if the transaction is over standard P2WSH resources limit:
+ * 3600bytes witnessScript size, 80bytes per witness stack element, 100 witness stack elements
+diff --git a/src/script/interpreter.cpp b/src/script/interpreter.cpp
+index a35306b..b1ac64e 100644
+--- a/src/script/interpreter.cpp
++++ b/src/script/interpreter.cpp
+@@ -9,6 +9,7 @@
+ #include <crypto/sha1.h>
+ #include <crypto/sha256.h>
+ #include <pubkey.h>
++#include <script/p2mr_pq.h>
+ #include <script/script.h>
+ #include <uint256.h>
+ 
+@@ -1422,6 +1423,13 @@ void PrecomputedTransactionData::Init(const T& txTo, std::vector<CTxOut>&& spent
+                 // also be taken for unknown witness versions, but it is harmless, and being precise would require
+                 // P2SH evaluation to find the redeemScript.
+                 uses_bip143_segwit = true;
++                // EXPERIMENTAL, REGTEST-ONLY P2MR-PQ: a 34-byte OP_2 scriptPubKey may be a P2MR
++                // spend, whose experimental sighash reuses the BIP341 single hashes. This only
++                // adds precomputation; it changes no validation result.
++                if (m_spent_outputs_ready && m_spent_outputs[inpos].scriptPubKey.size() == 2 + p2mr_pq::PROGRAM_SIZE &&
++                    m_spent_outputs[inpos].scriptPubKey[0] == OP_2) {
++                    uses_bip341_taproot = true;
++                }
+             }
+         }
+         if (uses_bip341_taproot && uses_bip143_segwit) break; // No need to scan further if we already need all.
+@@ -1474,6 +1482,37 @@ static bool HandleMissingData(MissingDataBehavior mdb)
+     assert(!"Unknown MissingDataBehavior value");
+ }
+ 
++static const HashWriter HASHER_P2MR_PQ_SIGHASH{TaggedHash(p2mr_pq::SIGHASH_TAG)};
++
++template<typename T>
++bool SignatureHashP2MRPQ(uint256& hash_out, const T& tx_to, uint32_t in_pos, const uint256& tapleaf_hash, const PrecomputedTransactionData& cache, MissingDataBehavior mdb)
++{
++    assert(in_pos < tx_to.vin.size());
++    if (!(cache.m_bip341_taproot_ready && cache.m_spent_outputs_ready)) {
++        return HandleMissingData(mdb);
++    }
++    HashWriter ss{HASHER_P2MR_PQ_SIGHASH};
++    ss << uint8_t{0};               // epoch
++    ss << uint8_t{SIGHASH_DEFAULT}; // hash_type
++    ss << tx_to.version;
++    ss << tx_to.nLockTime;
++    ss << cache.m_prevouts_single_hash;
++    ss << cache.m_spent_amounts_single_hash;
++    ss << cache.m_spent_scripts_single_hash;
++    ss << cache.m_sequences_single_hash;
++    ss << cache.m_outputs_single_hash;
++    ss << uint8_t{2};               // spend_type: ext_flag = 1, no annex
++    ss << in_pos;
++    ss << tapleaf_hash;
++    ss << uint8_t{0};               // key_version
++    ss << uint32_t{0xffffffff};     // codesep_pos
++    hash_out = ss.GetSHA256();
++    return true;
++}
++
++template bool SignatureHashP2MRPQ(uint256& hash_out, const CTransaction& tx_to, uint32_t in_pos, const uint256& tapleaf_hash, const PrecomputedTransactionData& cache, MissingDataBehavior mdb);
++template bool SignatureHashP2MRPQ(uint256& hash_out, const CMutableTransaction& tx_to, uint32_t in_pos, const uint256& tapleaf_hash, const PrecomputedTransactionData& cache, MissingDataBehavior mdb);
++
+ template<typename T>
+ bool SignatureHashSchnorr(uint256& hash_out, ScriptExecutionData& execdata, const T& tx_to, uint32_t in_pos, uint8_t hash_type, SigVersion sigversion, const PrecomputedTransactionData& cache, MissingDataBehavior mdb)
+ {
+@@ -1697,6 +1736,15 @@ bool GenericTransactionSignatureChecker<T>::CheckSchnorrSignature(Span<const uns
+     return true;
+ }
+ 
++template <class T>
++bool GenericTransactionSignatureChecker<T>::CheckP2MRPQSignature(uint8_t suite_id, Span<const unsigned char> pubkey, Span<const unsigned char> sig, const uint256& tapleaf_hash) const
++{
++    if (!this->txdata) return HandleMissingData(m_mdb);
++    uint256 sighash;
++    if (!SignatureHashP2MRPQ(sighash, *txTo, nIn, tapleaf_hash, *this->txdata, m_mdb)) return false;
++    return p2mr_pq::VerifySLHDSA(suite_id, pubkey, sighash, sig);
++}
++
+ template <class T>
+ bool GenericTransactionSignatureChecker<T>::CheckLockTime(const CScriptNum& nLockTime) const
+ {
+@@ -1943,6 +1991,12 @@ static bool VerifyWitnessProgram(const CScriptWitness& witness, int witversion,
+             }
+             return set_success(serror);
+         }
++    } else if (witversion == 2 && program.size() == p2mr_pq::PROGRAM_SIZE && !is_p2sh && (flags & SCRIPT_VERIFY_P2MR_PQ_REGTEST)) {
++        // EXPERIMENTAL, REGTEST-ONLY P2MR-PQ-REGTEST-v0 (script/p2mr_pq.h). Leaf versions
++        // outside the experiment fail closed here instead of succeeding.
++        const p2mr_pq::Result result{p2mr_pq::Evaluate(witness.stack, program, checker)};
++        if (result.outcome == p2mr_pq::Outcome::ACCEPT) return set_success(serror);
++        return set_error(serror, p2mr_pq::ToScriptError(result.rule));
+     } else if (!is_p2sh && CScript::IsPayToAnchor(witversion, program)) {
+         return true;
+     } else {
+diff --git a/src/script/interpreter.h b/src/script/interpreter.h
+index e2fb199..a48b9bd 100644
+--- a/src/script/interpreter.h
++++ b/src/script/interpreter.h
+@@ -143,6 +143,12 @@ enum : uint32_t {
+     // Making unknown public key versions (in BIP 342 scripts) non-standard
+     SCRIPT_VERIFY_DISCOURAGE_UPGRADABLE_PUBKEYTYPE = (1U << 20),
+ 
++    // EXPERIMENTAL, REGTEST-ONLY (bitcoin-quantum-resilience P2MR-PQ-REGTEST-v0): evaluate
++    // 32-byte witness v2 programs with the experimental post-quantum rules (script/p2mr_pq.h).
++    // Only set by validation.cpp on regtest with -p2mrpqregtest=1; never in STANDARD or
++    // MANDATORY flags.
++    SCRIPT_VERIFY_P2MR_PQ_REGTEST = (1U << 21),
++
+     // Constants to point to the highest flag in use. Add new flags above this line.
+     //
+     SCRIPT_VERIFY_END_MARKER
+@@ -255,6 +261,12 @@ public:
+         return false;
+     }
+ 
++    //! EXPERIMENTAL, REGTEST-ONLY: SLH-DSA check of the P2MR-PQ sighash (script/p2mr_pq.h).
++    virtual bool CheckP2MRPQSignature(uint8_t suite_id, Span<const unsigned char> pubkey, Span<const unsigned char> sig, const uint256& tapleaf_hash) const
++    {
++        return false;
++    }
++
+     virtual bool CheckLockTime(const CScriptNum& nLockTime) const
+     {
+          return false;
+@@ -280,6 +292,11 @@ enum class MissingDataBehavior
+ template<typename T>
+ bool SignatureHashSchnorr(uint256& hash_out, ScriptExecutionData& execdata, const T& tx_to, uint32_t in_pos, uint8_t hash_type, SigVersion sigversion, const PrecomputedTransactionData& cache, MissingDataBehavior mdb);
+ 
++//! EXPERIMENTAL, REGTEST-ONLY: BIP 341/342 SIGHASH_DEFAULT message for a P2MR leaf (ext_flag 1,
++//! no annex, key_version 0, codesep_pos 0xffffffff) under the tag p2mr_pq::SIGHASH_TAG.
++template<typename T>
++bool SignatureHashP2MRPQ(uint256& hash_out, const T& tx_to, uint32_t in_pos, const uint256& tapleaf_hash, const PrecomputedTransactionData& cache, MissingDataBehavior mdb);
++
+ template <class T>
+ class GenericTransactionSignatureChecker : public BaseSignatureChecker
+ {
+@@ -299,6 +316,7 @@ public:
+     GenericTransactionSignatureChecker(const T* txToIn, unsigned int nInIn, const CAmount& amountIn, const PrecomputedTransactionData& txdataIn, MissingDataBehavior mdb) : txTo(txToIn), m_mdb(mdb), nIn(nInIn), amount(amountIn), txdata(&txdataIn) {}
+     bool CheckECDSASignature(const std::vector<unsigned char>& scriptSig, const std::vector<unsigned char>& vchPubKey, const CScript& scriptCode, SigVersion sigversion) const override;
+     bool CheckSchnorrSignature(Span<const unsigned char> sig, Span<const unsigned char> pubkey, SigVersion sigversion, ScriptExecutionData& execdata, ScriptError* serror = nullptr) const override;
++    bool CheckP2MRPQSignature(uint8_t suite_id, Span<const unsigned char> pubkey, Span<const unsigned char> sig, const uint256& tapleaf_hash) const override;
+     bool CheckLockTime(const CScriptNum& nLockTime) const override;
+     bool CheckSequence(const CScriptNum& nSequence) const override;
+ };
+@@ -324,6 +342,11 @@ public:
+         return m_checker.CheckSchnorrSignature(sig, pubkey, sigversion, execdata, serror);
+     }
+ 
++    bool CheckP2MRPQSignature(uint8_t suite_id, Span<const unsigned char> pubkey, Span<const unsigned char> sig, const uint256& tapleaf_hash) const override
++    {
++        return m_checker.CheckP2MRPQSignature(suite_id, pubkey, sig, tapleaf_hash);
++    }
++
+     bool CheckLockTime(const CScriptNum& nLockTime) const override
+     {
+         return m_checker.CheckLockTime(nLockTime);
+diff --git a/src/script/p2mr_pq.cpp b/src/script/p2mr_pq.cpp
+new file mode 100644
+index 0000000..1aadf42
+--- /dev/null
++++ b/src/script/p2mr_pq.cpp
+@@ -0,0 +1,191 @@
++// Copyright (c) The bitcoin-quantum-resilience contributors
++// Distributed under the MIT software license, see the accompanying
++// file COPYING or http://www.opensource.org/licenses/mit-license.php.
++
++// EXPERIMENTAL, REGTEST-ONLY. See p2mr_pq.h.
++
++#include <script/p2mr_pq.h>
++
++#include <script/interpreter.h>
++#include <script/script.h>
++#include <streams.h>
++
++#include <slh_dsa.h> // pinned slhdsa-c (S16), built by the BQR build script
++
++#include <algorithm>
++#include <cassert>
++#include <ios>
++
++namespace p2mr_pq {
++
++std::optional<size_t> SignatureSize(uint8_t suite_id)
++{
++    switch (suite_id) {
++    case SUITE_SHA2_128S: return 7856;
++    case SUITE_SHA2_128F: return 17088;
++    }
++    return std::nullopt;
++}
++
++bool ParseWitnessStack(Span<const unsigned char> data, std::vector<std::vector<unsigned char>>& stack)
++{
++    stack.clear();
++    try {
++        SpanReader reader{data};
++        reader >> stack;
++        return reader.empty();
++    } catch (const std::ios_base::failure&) {
++        stack.clear();
++        return false;
++    }
++}
++
++bool IsP2MROutput(const CScript& script_pubkey)
++{
++    return script_pubkey.size() == 2 + PROGRAM_SIZE && script_pubkey[0] == OP_2 && script_pubkey[1] == PROGRAM_SIZE;
++}
++
++static Result Reject(Rule rule) { return {Outcome::REJECT, rule}; }
++
++Result Evaluate(const std::vector<std::vector<unsigned char>>& witness_stack, Span<const unsigned char> program,
++                const BaseSignatureChecker& checker)
++{
++    assert(program.size() == PROGRAM_SIZE);
++    Span<const std::vector<unsigned char>> stack{witness_stack};
++
++    // R3: at least two items, and not exactly two with the last one starting with the annex tag.
++    const auto starts_with_annex = [](const std::vector<unsigned char>& item) {
++        return !item.empty() && item[0] == ANNEX;
++    };
++    if (stack.size() < 2) return Reject(Rule::R3);
++    if (stack.size() == 2 && starts_with_annex(stack.back())) return Reject(Rule::R3);
++    bool annex_present{false};
++    if (stack.size() >= 3 && starts_with_annex(stack.back())) {
++        annex_present = true;
++        stack = stack.first(stack.size() - 1);
++    }
++    const std::vector<unsigned char>& control{stack.back()};
++    const std::vector<unsigned char>& leaf_script{stack[stack.size() - 2]};
++    stack = stack.first(stack.size() - 2);
++
++    // R4: control block length is 1 + 32m with 0 <= m <= 128.
++    if (control.size() < CONTROL_BASE_SIZE || control.size() > CONTROL_MAX_SIZE ||
++        (control.size() - CONTROL_BASE_SIZE) % CONTROL_NODE_SIZE != 0) {
++        return Reject(Rule::R4);
++    }
++    // R5: low bit of the control byte is 1.
++    if ((control[0] & 1) == 0) return Reject(Rule::R5);
++
++    // R6: the Merkle root computed from the revealed leaf and path equals the program.
++    const uint8_t leaf_version = control[0] & 0xfe;
++    const uint256 tapleaf_hash{ComputeTapleafHash(leaf_version, leaf_script)};
++    uint256 node{tapleaf_hash};
++    for (size_t pos = CONTROL_BASE_SIZE; pos < control.size(); pos += CONTROL_NODE_SIZE) {
++        node = ComputeTapbranchHash(node, Span{control}.subspan(pos, CONTROL_NODE_SIZE));
++    }
++    if (!std::equal(node.begin(), node.end(), program.begin(), program.end())) return Reject(Rule::R6);
++
++    // D: only the two experimental leaf versions are in scope.
++    if (leaf_version != LEAF_SINGLE && leaf_version != LEAF_CHUNKED) return {Outcome::OUTSIDE_SPEC, Rule::D};
++
++    // R7: no annex.
++    if (annex_present) return Reject(Rule::R7);
++    // R8: leaf script is suite_id || public_key.
++    if (leaf_script.size() != LEAF_SCRIPT_SIZE) return Reject(Rule::R8);
++    // R9: known suite.
++    const uint8_t suite_id{leaf_script[0]};
++    const std::optional<size_t> signature_size{SignatureSize(suite_id)};
++    if (!signature_size) return Reject(Rule::R9);
++
++    // R10 / R11: exact element count and lengths.
++    std::vector<size_t> lengths;
++    if (leaf_version == LEAF_SINGLE) {
++        lengths.push_back(*signature_size);
++    } else {
++        lengths.assign(*signature_size / CHUNK_SIZE, CHUNK_SIZE);
++        if (*signature_size % CHUNK_SIZE != 0) lengths.push_back(*signature_size % CHUNK_SIZE);
++    }
++    if (stack.size() != lengths.size()) return Reject(Rule::R10);
++    for (size_t i = 0; i < lengths.size(); ++i) {
++        if (stack[i].size() != lengths[i]) return Reject(Rule::R11);
++    }
++
++    // R12: SLH-DSA verification of the experimental sighash.
++    std::vector<unsigned char> signature;
++    signature.reserve(*signature_size);
++    for (const auto& element : stack) signature.insert(signature.end(), element.begin(), element.end());
++    const Span<const unsigned char> public_key{Span{leaf_script}.subspan(1, PUBLIC_KEY_SIZE)};
++    if (!checker.CheckP2MRPQSignature(suite_id, public_key, signature, tapleaf_hash)) return Reject(Rule::R12);
++    return {Outcome::ACCEPT, Rule::NONE};
++}
++
++bool VerifySLHDSA(uint8_t suite_id, Span<const unsigned char> public_key, const uint256& message,
++                  Span<const unsigned char> signature)
++{
++    const slh_param_t* params{nullptr};
++    switch (suite_id) {
++    case SUITE_SHA2_128S: params = &slh_dsa_sha2_128s; break;
++    case SUITE_SHA2_128F: params = &slh_dsa_sha2_128f; break;
++    default: return false;
++    }
++    const std::optional<size_t> signature_size{SignatureSize(suite_id)};
++    if (public_key.size() != PUBLIC_KEY_SIZE || signature.size() != *signature_size) return false;
++    static constexpr uint8_t EMPTY_CONTEXT[1]{0}; // valid pointer, zero length
++    return slh_verify(message.data(), message.size(), signature.data(), signature.size(),
++                      EMPTY_CONTEXT, 0, public_key.data(), params) == 1;
++}
++
++ScriptError ToScriptError(Rule rule)
++{
++    switch (rule) {
++    case Rule::R3: return SCRIPT_ERR_P2MR_PQ_WITNESS_STACK;
++    case Rule::R4: return SCRIPT_ERR_P2MR_PQ_CONTROL_SIZE;
++    case Rule::R5: return SCRIPT_ERR_P2MR_PQ_CONTROL_BIT;
++    case Rule::R6: return SCRIPT_ERR_P2MR_PQ_MERKLE_ROOT;
++    case Rule::D: return SCRIPT_ERR_P2MR_PQ_LEAF_VERSION;
++    case Rule::R7: return SCRIPT_ERR_P2MR_PQ_ANNEX;
++    case Rule::R8: return SCRIPT_ERR_P2MR_PQ_LEAF_SCRIPT_SIZE;
++    case Rule::R9: return SCRIPT_ERR_P2MR_PQ_SUITE;
++    case Rule::R10: return SCRIPT_ERR_P2MR_PQ_ELEMENT_COUNT;
++    case Rule::R11: return SCRIPT_ERR_P2MR_PQ_ELEMENT_SIZE;
++    case Rule::R12: return SCRIPT_ERR_P2MR_PQ_SIG;
++    case Rule::NONE:
++    case Rule::R1:
++    case Rule::R2:
++        break;
++    }
++    return SCRIPT_ERR_UNKNOWN_ERROR;
++}
++
++const char* RuleName(Rule rule)
++{
++    switch (rule) {
++    case Rule::NONE: return "-";
++    case Rule::R1: return "R1";
++    case Rule::R2: return "R2";
++    case Rule::R3: return "R3";
++    case Rule::R4: return "R4";
++    case Rule::R5: return "R5";
++    case Rule::R6: return "R6";
++    case Rule::D: return "D";
++    case Rule::R7: return "R7";
++    case Rule::R8: return "R8";
++    case Rule::R9: return "R9";
++    case Rule::R10: return "R10";
++    case Rule::R11: return "R11";
++    case Rule::R12: return "R12";
++    }
++    return "?";
++}
++
++const char* OutcomeName(Outcome outcome)
++{
++    switch (outcome) {
++    case Outcome::ACCEPT: return "accept";
++    case Outcome::REJECT: return "reject";
++    case Outcome::OUTSIDE_SPEC: return "outside-spec";
++    }
++    return "?";
++}
++
++} // namespace p2mr_pq
+diff --git a/src/script/p2mr_pq.h b/src/script/p2mr_pq.h
+new file mode 100644
+index 0000000..25d3c46
+--- /dev/null
++++ b/src/script/p2mr_pq.h
+@@ -0,0 +1,81 @@
++// Copyright (c) The bitcoin-quantum-resilience contributors
++// Distributed under the MIT software license, see the accompanying
++// file COPYING or http://www.opensource.org/licenses/mit-license.php.
++
++// EXPERIMENTAL, REGTEST-ONLY prototype of the P2MR-PQ-REGTEST-v0 rules
++// (bitcoin-quantum-resilience, protocol/P2MR-PQ-REGTEST-v0.md).
++//
++// Not a consensus proposal and not a choice of primitive: no leaf version,
++// suite identifier or tag below is assigned by anyone. These rules are only
++// evaluated when SCRIPT_VERIFY_P2MR_PQ_REGTEST is set, which validation.cpp
++// only does on regtest with -p2mrpqregtest=1.
++
++#ifndef BITCOIN_SCRIPT_P2MR_PQ_H
++#define BITCOIN_SCRIPT_P2MR_PQ_H
++
++#include <script/script_error.h>
++#include <span.h>
++#include <uint256.h>
++
++#include <cstddef>
++#include <cstdint>
++#include <optional>
++#include <vector>
++
++class BaseSignatureChecker;
++class CScript;
++
++namespace p2mr_pq {
++
++static constexpr size_t PROGRAM_SIZE = 32;          //!< 52 20 <merkle_root>
++static constexpr uint8_t LEAF_SINGLE = 0xfa;        //!< E1: one signature element
++static constexpr uint8_t LEAF_CHUNKED = 0xfc;       //!< E2: elements of at most CHUNK_SIZE bytes
++static constexpr uint8_t SUITE_SHA2_128S = 0x01;    //!< SLH-DSA-SHA2-128s
++static constexpr uint8_t SUITE_SHA2_128F = 0x02;    //!< SLH-DSA-SHA2-128f
++static constexpr size_t LEAF_SCRIPT_SIZE = 33;      //!< suite_id (1) || public_key (32)
++static constexpr size_t PUBLIC_KEY_SIZE = 32;
++static constexpr size_t CHUNK_SIZE = 520;
++static constexpr size_t CONTROL_BASE_SIZE = 1;
++static constexpr size_t CONTROL_NODE_SIZE = 32;
++static constexpr size_t CONTROL_MAX_NODE_COUNT = 128;
++static constexpr size_t CONTROL_MAX_SIZE = CONTROL_BASE_SIZE + CONTROL_NODE_SIZE * CONTROL_MAX_NODE_COUNT;
++static constexpr uint8_t ANNEX = 0x50;
++static constexpr char SIGHASH_TAG[] = "BQR/regtest-experimental/P2MR-PQ/sighash/v0";
++
++/** Rule identifiers of protocol/P2MR-PQ-REGTEST-v0.md section 6, in evaluation order. */
++enum class Rule : uint8_t { NONE, R1, R2, R3, R4, R5, R6, D, R7, R8, R9, R10, R11, R12 };
++enum class Outcome : uint8_t { ACCEPT, REJECT, OUTSIDE_SPEC };
++
++struct Result {
++    Outcome outcome;
++    Rule rule;
++};
++
++/** Signature length of a suite, or nullopt for an unknown suite. */
++std::optional<size_t> SignatureSize(uint8_t suite_id);
++
++/** R1: parse a serialized witness stack with the node's own deserializer (minimal
++ *  CompactSize, lengths within the data, no trailing byte). */
++bool ParseWitnessStack(Span<const unsigned char> data, std::vector<std::vector<unsigned char>>& stack);
++
++/** R2: the spent scriptPubKey is exactly 52 20 <32 bytes>. */
++bool IsP2MROutput(const CScript& script_pubkey);
++
++/** Rules R3 to R12 for a 32-byte witness v2 program. Signature verification (R12) is
++ *  delegated to checker.CheckP2MRPQSignature(). */
++Result Evaluate(const std::vector<std::vector<unsigned char>>& witness_stack, Span<const unsigned char> program,
++                const BaseSignatureChecker& checker);
++
++/** FIPS 205 SLH-DSA.Verify (external Pure mode, empty context) with the pinned slhdsa-c. */
++bool VerifySLHDSA(uint8_t suite_id, Span<const unsigned char> public_key, const uint256& message,
++                  Span<const unsigned char> signature);
++
++/** Script error reported by the node for a rejected (or outside-spec, fail-closed) input. */
++ScriptError ToScriptError(Rule rule);
++
++const char* RuleName(Rule rule);
++const char* OutcomeName(Outcome outcome);
++
++} // namespace p2mr_pq
++
++#endif // BITCOIN_SCRIPT_P2MR_PQ_H
+diff --git a/src/script/script_error.cpp b/src/script/script_error.cpp
+index fadc042..c7db79c 100644
+--- a/src/script/script_error.cpp
++++ b/src/script/script_error.cpp
+@@ -116,6 +116,28 @@ std::string ScriptErrorString(const ScriptError serror)
+         case SCRIPT_ERR_SIG_FINDANDDELETE:
+             return "Signature is found in scriptCode";
+         case SCRIPT_ERR_UNKNOWN_ERROR:
++        case SCRIPT_ERR_P2MR_PQ_WITNESS_STACK:
++            return "P2MR-PQ R3: witness stack too small or annex-only";
++        case SCRIPT_ERR_P2MR_PQ_CONTROL_SIZE:
++            return "P2MR-PQ R4: control block size is not 1 + 32m (m <= 128)";
++        case SCRIPT_ERR_P2MR_PQ_CONTROL_BIT:
++            return "P2MR-PQ R5: control byte low bit is not 1";
++        case SCRIPT_ERR_P2MR_PQ_MERKLE_ROOT:
++            return "P2MR-PQ R6: Merkle root does not match the witness program";
++        case SCRIPT_ERR_P2MR_PQ_LEAF_VERSION:
++            return "P2MR-PQ D: leaf version outside the experiment (fail closed)";
++        case SCRIPT_ERR_P2MR_PQ_ANNEX:
++            return "P2MR-PQ R7: annex present";
++        case SCRIPT_ERR_P2MR_PQ_LEAF_SCRIPT_SIZE:
++            return "P2MR-PQ R8: leaf script is not 33 bytes";
++        case SCRIPT_ERR_P2MR_PQ_SUITE:
++            return "P2MR-PQ R9: unknown suite identifier";
++        case SCRIPT_ERR_P2MR_PQ_ELEMENT_COUNT:
++            return "P2MR-PQ R10: wrong number of signature elements";
++        case SCRIPT_ERR_P2MR_PQ_ELEMENT_SIZE:
++            return "P2MR-PQ R11: wrong signature element length";
++        case SCRIPT_ERR_P2MR_PQ_SIG:
++            return "P2MR-PQ R12: SLH-DSA signature verification failed";
+         case SCRIPT_ERR_ERROR_COUNT:
+         default: break;
+     }
+diff --git a/src/script/script_error.h b/src/script/script_error.h
+index 44e68fe..5fba549 100644
+--- a/src/script/script_error.h
++++ b/src/script/script_error.h
+@@ -82,6 +82,19 @@ typedef enum ScriptError_t
+     SCRIPT_ERR_OP_CODESEPARATOR,
+     SCRIPT_ERR_SIG_FINDANDDELETE,
+ 
++    /* EXPERIMENTAL, REGTEST-ONLY P2MR-PQ-REGTEST-v0 (script/p2mr_pq.h) */
++    SCRIPT_ERR_P2MR_PQ_WITNESS_STACK,
++    SCRIPT_ERR_P2MR_PQ_CONTROL_SIZE,
++    SCRIPT_ERR_P2MR_PQ_CONTROL_BIT,
++    SCRIPT_ERR_P2MR_PQ_MERKLE_ROOT,
++    SCRIPT_ERR_P2MR_PQ_LEAF_VERSION,
++    SCRIPT_ERR_P2MR_PQ_ANNEX,
++    SCRIPT_ERR_P2MR_PQ_LEAF_SCRIPT_SIZE,
++    SCRIPT_ERR_P2MR_PQ_SUITE,
++    SCRIPT_ERR_P2MR_PQ_ELEMENT_COUNT,
++    SCRIPT_ERR_P2MR_PQ_ELEMENT_SIZE,
++    SCRIPT_ERR_P2MR_PQ_SIG,
++
+     SCRIPT_ERR_ERROR_COUNT
+ } ScriptError;
+ 
+diff --git a/src/test/CMakeLists.txt b/src/test/CMakeLists.txt
+index 6d75344..d06c11e 100644
+--- a/src/test/CMakeLists.txt
++++ b/src/test/CMakeLists.txt
+@@ -65,6 +65,7 @@ add_executable(test_bitcoin
+   netbase_tests.cpp
+   node_warnings_tests.cpp
+   orphanage_tests.cpp
++  p2mr_pq_tests.cpp
+   pcp_tests.cpp
+   peerman_tests.cpp
+   pmt_tests.cpp
+diff --git a/src/test/p2mr_pq_tests.cpp b/src/test/p2mr_pq_tests.cpp
+new file mode 100644
+index 0000000..1e4bf43
+--- /dev/null
++++ b/src/test/p2mr_pq_tests.cpp
+@@ -0,0 +1,125 @@
++// Copyright (c) The bitcoin-quantum-resilience contributors
++// Distributed under the MIT software license, see the accompanying
++// file COPYING or http://www.opensource.org/licenses/mit-license.php.
++
++// EXPERIMENTAL, REGTEST-ONLY: isolation tests for the P2MR-PQ prototype switch.
++
++#include <chainparams.h>
++#include <chainparamsbase.h>
++#include <common/args.h>
++#include <consensus/consensus.h>
++#include <policy/policy.h>
++#include <primitives/transaction.h>
++#include <script/interpreter.h>
++#include <script/p2mr_pq.h>
++#include <script/script.h>
++#include <script/script_error.h>
++#include <test/util/setup_common.h>
++#include <util/chaintype.h>
++
++#include <boost/test/unit_test.hpp>
++
++#include <stdexcept>
++#include <string>
++#include <vector>
++
++namespace {
++void ParseArgs(ArgsManager& args, const std::vector<const char*>& extra)
++{
++    SetupChainParamsBaseOptions(args);
++    std::vector<const char*> argv{"test"};
++    argv.insert(argv.end(), extra.begin(), extra.end());
++    std::string error;
++    BOOST_REQUIRE_MESSAGE(args.ParseParameters(argv.size(), argv.data(), error), error);
++}
++
++bool SwitchOn(const std::vector<const char*>& extra, ChainType chain)
++{
++    ArgsManager args;
++    ParseArgs(args, extra);
++    return CreateChainParams(args, chain)->GetConsensus().bqr_p2mr_pq_regtest;
++}
++
++const std::vector<ChainType> NON_REGTEST{ChainType::MAIN, ChainType::TESTNET, ChainType::TESTNET4, ChainType::SIGNET};
++
++constexpr unsigned int REGTEST_BLOCK_FLAGS{SCRIPT_VERIFY_P2SH | SCRIPT_VERIFY_WITNESS | SCRIPT_VERIFY_TAPROOT |
++                                           SCRIPT_VERIFY_DERSIG | SCRIPT_VERIFY_CHECKLOCKTIMEVERIFY |
++                                           SCRIPT_VERIFY_CHECKSEQUENCEVERIFY | SCRIPT_VERIFY_NULLDUMMY};
++
++bool VerifyV2(const std::vector<std::vector<unsigned char>>& stack, unsigned int flags, ScriptError& error)
++{
++    CScript spk;
++    spk << OP_2 << std::vector<unsigned char>(32, 0x42);
++    CMutableTransaction tx;
++    tx.vin.emplace_back(COutPoint{Txid::FromUint256(uint256::ONE), 0});
++    tx.vout.emplace_back(1000, CScript{} << OP_TRUE);
++    tx.vin[0].scriptWitness.stack = stack;
++    PrecomputedTransactionData txdata;
++    txdata.Init(tx, std::vector<CTxOut>{CTxOut{2000, spk}});
++    MutableTransactionSignatureChecker checker{&tx, 0, 2000, txdata, MissingDataBehavior::FAIL};
++    return VerifyScript(CScript{}, spk, &tx.vin[0].scriptWitness, flags, checker, &error);
++}
++} // namespace
++
++BOOST_FIXTURE_TEST_SUITE(p2mr_pq_tests, BasicTestingSetup)
++
++BOOST_AUTO_TEST_CASE(switch_is_off_by_default_on_every_chain)
++{
++    for (const ChainType chain : NON_REGTEST) {
++        BOOST_CHECK(!SwitchOn({}, chain));
++    }
++    BOOST_CHECK(!SwitchOn({}, ChainType::REGTEST));
++}
++
++BOOST_AUTO_TEST_CASE(switch_is_regtest_only)
++{
++    for (const char* value : {"-p2mrpqregtest=1", "-p2mrpqregtest=0", "-nop2mrpqregtest"}) {
++        for (const ChainType chain : NON_REGTEST) {
++            BOOST_CHECK_THROW(SwitchOn({value}, chain), std::runtime_error);
++        }
++    }
++    BOOST_CHECK(SwitchOn({"-p2mrpqregtest=1"}, ChainType::REGTEST));
++    BOOST_CHECK(!SwitchOn({"-p2mrpqregtest=0"}, ChainType::REGTEST));
++    BOOST_CHECK(!SwitchOn({"-nop2mrpqregtest"}, ChainType::REGTEST));
++}
++
++BOOST_AUTO_TEST_CASE(limits_and_standard_flags_unchanged)
++{
++    BOOST_CHECK_EQUAL(MAX_BLOCK_WEIGHT, 4000000U);
++    BOOST_CHECK_EQUAL(MAX_STANDARD_TX_WEIGHT, 400000);
++    BOOST_CHECK_EQUAL(STANDARD_SCRIPT_VERIFY_FLAGS & SCRIPT_VERIFY_P2MR_PQ_REGTEST, 0U);
++    BOOST_CHECK_EQUAL(MANDATORY_SCRIPT_VERIFY_FLAGS & SCRIPT_VERIFY_P2MR_PQ_REGTEST, 0U);
++    BOOST_CHECK(SCRIPT_VERIFY_P2MR_PQ_REGTEST < SCRIPT_VERIFY_END_MARKER);
++}
++
++BOOST_AUTO_TEST_CASE(witness_v2_keeps_upstream_behaviour_without_the_flag)
++{
++    // A witness v2 spend with an arbitrary witness: anyone-can-spend under the block
++    // flags and discouraged under the policy flags, exactly as in upstream v29.0.
++    const std::vector<std::vector<unsigned char>> garbage{{0x01}, {0x02}};
++    ScriptError error;
++    BOOST_CHECK(VerifyV2(garbage, REGTEST_BLOCK_FLAGS, error));
++    BOOST_CHECK(!VerifyV2(garbage, STANDARD_SCRIPT_VERIFY_FLAGS, error));
++    BOOST_CHECK_EQUAL(error, SCRIPT_ERR_DISCOURAGE_UPGRADABLE_WITNESS_PROGRAM);
++    // With the prototype flag the same witness fails closed (R3..R12).
++    BOOST_CHECK(!VerifyV2(garbage, REGTEST_BLOCK_FLAGS | SCRIPT_VERIFY_P2MR_PQ_REGTEST, error));
++    BOOST_CHECK_EQUAL(error, SCRIPT_ERR_P2MR_PQ_CONTROL_BIT);
++    BOOST_CHECK(!VerifyV2({{0x01}}, REGTEST_BLOCK_FLAGS | SCRIPT_VERIFY_P2MR_PQ_REGTEST, error));
++    BOOST_CHECK_EQUAL(error, SCRIPT_ERR_P2MR_PQ_WITNESS_STACK);
++    BOOST_CHECK(!VerifyV2({{0x01}, std::vector<unsigned char>(34, 0x01)}, REGTEST_BLOCK_FLAGS | SCRIPT_VERIFY_P2MR_PQ_REGTEST, error));
++    BOOST_CHECK_EQUAL(error, SCRIPT_ERR_P2MR_PQ_CONTROL_SIZE);
++    BOOST_CHECK(!VerifyV2({{0x01}, {0xfb}}, REGTEST_BLOCK_FLAGS | SCRIPT_VERIFY_P2MR_PQ_REGTEST, error));
++    BOOST_CHECK_EQUAL(error, SCRIPT_ERR_P2MR_PQ_MERKLE_ROOT);
++}
++
++BOOST_AUTO_TEST_CASE(witness_parser_is_the_node_parser)
++{
++    std::vector<std::vector<unsigned char>> stack;
++    BOOST_CHECK(p2mr_pq::ParseWitnessStack(std::vector<unsigned char>{0x02, 0x01, 0xaa, 0x00}, stack));
++    BOOST_CHECK_EQUAL(stack.size(), 2U);
++    BOOST_CHECK(!p2mr_pq::ParseWitnessStack(std::vector<unsigned char>{0x02, 0x01, 0xaa, 0x00, 0x00}, stack)); // trailing
++    BOOST_CHECK(!p2mr_pq::ParseWitnessStack(std::vector<unsigned char>{0x02, 0x02, 0xaa}, stack));             // truncated
++    BOOST_CHECK(!p2mr_pq::ParseWitnessStack(std::vector<unsigned char>{0xfd, 0x01, 0x00, 0x00}, stack));       // non-minimal
++}
++
++BOOST_AUTO_TEST_SUITE_END()
+diff --git a/src/validation.cpp b/src/validation.cpp
+index a1ac4e1..0ca0201 100644
+--- a/src/validation.cpp
++++ b/src/validation.cpp
+@@ -878,7 +878,8 @@ bool MemPoolAccept::PreChecks(ATMPArgs& args, Workspace& ws)
+         return false; // state filled in by CheckTxInputs
+     }
+ 
+-    if (m_pool.m_opts.require_standard && !AreInputsStandard(tx, m_view)) {
++    const bool p2mr_pq_regtest{args.m_chainparams.GetConsensus().bqr_p2mr_pq_regtest && args.m_chainparams.GetChainType() == ChainType::REGTEST};
++    if (m_pool.m_opts.require_standard && !AreInputsStandard(tx, m_view, p2mr_pq_regtest)) {
+         return state.Invalid(TxValidationResult::TX_INPUTS_NOT_STANDARD, "bad-txns-nonstandard-inputs");
+     }
+ 
+@@ -1231,7 +1232,10 @@ bool MemPoolAccept::PolicyScriptChecks(const ATMPArgs& args, Workspace& ws)
+     const CTransaction& tx = *ws.m_ptx;
+     TxValidationState& state = ws.m_state;
+ 
+-    constexpr unsigned int scriptVerifyFlags = STANDARD_SCRIPT_VERIFY_FLAGS;
++    unsigned int scriptVerifyFlags = STANDARD_SCRIPT_VERIFY_FLAGS;
++    if (args.m_chainparams.GetConsensus().bqr_p2mr_pq_regtest && args.m_chainparams.GetChainType() == ChainType::REGTEST) {
++        scriptVerifyFlags |= SCRIPT_VERIFY_P2MR_PQ_REGTEST; // EXPERIMENTAL, REGTEST-ONLY
++    }
+ 
+     // Check input scripts and signatures.
+     // This is done last to help prevent CPU exhaustion denial-of-service attacks.
+@@ -2430,6 +2434,11 @@ static unsigned int GetBlockScriptFlags(const CBlockIndex& block_index, const Ch
+         flags |= SCRIPT_VERIFY_NULLDUMMY;
+     }
+ 
++    // EXPERIMENTAL, REGTEST-ONLY P2MR-PQ-REGTEST-v0 rules (-regtest -p2mrpqregtest=1).
++    if (consensusparams.bqr_p2mr_pq_regtest && chainman.GetParams().GetChainType() == ChainType::REGTEST) {
++        flags |= SCRIPT_VERIFY_P2MR_PQ_REGTEST;
++    }
++
+     return flags;
+ }
+ 

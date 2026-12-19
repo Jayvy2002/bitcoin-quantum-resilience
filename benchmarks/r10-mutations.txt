@@ -1,0 +1,22 @@
+$ /usr/bin/python3 -m regtest_p2mr_pq.mutations --source WORK/patched/src --build WORK/patched/build --reference-lib REPO/build/r04/libslhdsa.so
+killed      R3 two-item annex check removed: 1/69 cases differ
+killed      R4 maximum path length 129: 1/69 cases differ
+killed      R5 control bit ignored: 1/69 cases differ
+killed      R6 Merkle root not compared: 4/69 cases differ
+killed      D any leaf version dispatched: 2/69 cases differ
+killed      R7 annex allowed: 2/69 cases differ
+killed      R8 longer leaf script allowed: 1/69 cases differ
+killed      R9 unknown suite treated as 128s: 2/69 cases differ
+killed      R10 extra elements allowed: 3/69 cases differ
+killed      R11 element lengths unchecked: 9/69 cases differ
+killed      R12 signature result ignored: 22/69 cases differ
+killed      E2 chunk size 521: 5/69 cases differ
+killed      sighash tag changed: 6/69 cases differ
+killed      sighash input index dropped: 6/69 cases differ
+killed      sighash spent amounts dropped: 6/69 cases differ
+killed      sighash spend_type 0x03: 6/69 cases differ
+killed      BIP341 precompute for OP_2 removed: 6/69 cases differ
+killed      verifier uses the 128f parameters for suite 0x01: 4/69 cases differ
+unmutated driver after restore: 0/69 cases differ
+P2MR-PQ C++ mutations: 18/18 killed
+# exit 0 after 69.3 s
