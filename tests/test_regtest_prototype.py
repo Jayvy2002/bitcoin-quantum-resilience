@@ -210,8 +210,12 @@ class Isolation(unittest.TestCase):
         self.assertFalse(any(a in args for a in ("-testnet", "-signet", "-testnet4", "-chain=main")))
 
     def test_data_directory_must_be_temporary(self):
-        with self.assertRaises(ValueError):
-            node.bitcoind_command("/x/bitcoind", ROOT / "data", 1, 2, True)
+        temp = Path(tempfile.gettempdir()).resolve()
+        for outside in (temp.parent / "bqr-not-temporary", temp):  # independent of where the repo lives
+            with self.assertRaises(ValueError):
+                node.bitcoind_command("/x/bitcoind", outside, 1, 2, True)
+        self.assertIn(f"-datadir={temp / 'bqr-r10-x' / 'data'}",
+                      node.bitcoind_command("/x/bitcoind", temp / "bqr-r10-x" / "data", 1, 2, True))
         with self.assertRaises(ValueError):
             node.bitcoind_command("/x/bitcoind", Path.home() / ".bitcoin", 1, 2, True)
 
