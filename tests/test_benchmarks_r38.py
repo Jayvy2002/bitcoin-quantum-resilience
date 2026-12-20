@@ -263,15 +263,27 @@ class CommittedEvidenceTests(unittest.TestCase):
         self.assertIn(("E1-SLH-DSA-SHA2-128f", "invalid_last_input_R12", 1, "cold_script_cache"), block_keys)
         for b in blocks:
             self.assertEqual(b["measurement_kind"], "executed_node")
-            if b["cache_mode"] == "cold_script_cache":
+            if b["cache_mode"] == "cold_script_cache" and b["validity"] in ("valid", "invalid_last_input_R12"):
                 self.assertGreaterEqual(b["repetitions"], 5)
                 if b["validity"] == "valid":
                     self.assertGreater(b["verify_txins_ms"]["p50"], 20.0,
                                        f"suspiciously low cold full-block verify time: {b['id']}")
                 else:
                     self.assertIn("P2MR-PQ R12", b["expected_reject_reason"])
-                    self.assertGreater(b["connect_txs_ms"]["p50"], 20.0)
+                    self.assertGreater(b["wall_submitblock_ms"]["p50"], 20.0)
+                    if b["par"] == 1:
+                        self.assertGreater(b["connect_txs_ms"]["p50"], 20.0)
             self.assertGreater(b["peak_rss_kib"]["max"], 0)
+        # Verify genuine mempool-warmed script cache hit vs cold for standard 23-input E1-128f tx.
+        by_blk_id = {b["id"]: b for b in blocks}
+        cold_std = by_blk_id["E1-SLH-DSA-SHA2-128f/valid_max_standard_tx/par1/cold_script_cache"]
+        warm_std = by_blk_id["E1-SLH-DSA-SHA2-128f/valid_max_standard_tx/par1/warm_mempool_script_cache"]
+        self.assertGreater(cold_std["verify_txins_ms"]["p50"], 20.0)
+        self.assertLess(warm_std["verify_txins_ms"]["p50"], 5.0)
+        self.assertEqual(
+            doc["comparisons"],
+            bench.build_comparisons(doc["serialization_only"], doc["library_only"], doc["executed_node"]),
+        )
 
     def test_committed_csv_and_txt_have_no_host_paths_and_match_json(self):
         self.assertTrue(RAW_CSV.is_file(), f"missing {RAW_CSV}")

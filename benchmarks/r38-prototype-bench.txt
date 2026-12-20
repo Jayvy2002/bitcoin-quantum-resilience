@@ -1,0 +1,64 @@
+== Issue #38 reproducible prototype benchmark suite ==
+command: benchmarks/reproduce_r38.sh WORK OUT --mempool-reps 11 --block-reps 11
+[reuse] libslhdsa.so sha256=588c26bb22ecb67171a4487357b9128d8a83d66ff2a4edf60c6b9445cbef9308
+[reuse] verified patched bitcoind sha256=2a1ac76146fee70f8fee7733e2363b3f72135180c73b729d427350d49f737530 (patch f7974a484ea6...)
+[env] cpu=Intel(R) Core(TM) i7-10875H CPU @ 2.30GHz arch=x86_64 cpus=10 sha_ni=False avx2=True
+[env] os=Ubuntu 24.04.5 LTS kernel=6.18.58.1-microsoft-standard-WSL2 compiler=c++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+[env] affinity_controlled=True governor_controlled=False
+[lib] SLH-DSA-SHA2-128s/keygen: n=15 wall p50=81.9416 ms (min=68.4693, p95=93.0546, max=98.4622) cpu p50=81.2155 ms rss=240580 KiB
+[lib] SLH-DSA-SHA2-128s/sign: n=11 wall p50=581.7817 ms (min=557.3875, p95=599.2803, max=601.1589) cpu p50=581.6818 ms rss=240580 KiB
+[lib] SLH-DSA-SHA2-128s/verify_valid: n=31 wall p50=0.5672 ms (min=0.4902, p95=0.623, max=0.6419) cpu p50=0.5679 ms rss=240580 KiB
+[lib] SLH-DSA-SHA2-128s/verify_invalid_sig_bitflip: n=31 wall p50=0.5475 ms (min=0.4752, p95=0.6669, max=0.8516) cpu p50=0.5481 ms rss=240580 KiB
+[lib] SLH-DSA-SHA2-128f/keygen: n=15 wall p50=1.6115 ms (min=1.5179, p95=1.8623, max=1.8925) cpu p50=1.6145 ms rss=240580 KiB
+[lib] SLH-DSA-SHA2-128f/sign: n=15 wall p50=27.3962 ms (min=25.0545, p95=29.8096, max=30.9472) cpu p50=27.4044 ms rss=240580 KiB
+[lib] SLH-DSA-SHA2-128f/verify_valid: n=31 wall p50=1.7973 ms (min=1.6097, p95=1.8869, max=1.915) cpu p50=1.7992 ms rss=240580 KiB
+[lib] SLH-DSA-SHA2-128f/verify_invalid_sig_bitflip: n=31 wall p50=1.5594 ms (min=1.4328, p95=1.7799, max=2.0547) cpu p50=1.5609 ms rss=240580 KiB
+[node-shape] E1-SLH-DSA-SHA2-128s/m0/1-in-1-out: weight=8274 WU vsize=2069 vB (matches serialization)
+[node-shape] E1-SLH-DSA-SHA2-128f/m0/1-in-1-out: weight=17506 WU vsize=4377 vB (matches serialization)
+[node-shape] E2-SLH-DSA-SHA2-128s/m0/1-in-1-out: weight=8317 WU vsize=2080 vB (matches serialization)
+[node-shape] E2-SLH-DSA-SHA2-128f/m0/1-in-1-out: weight=17602 WU vsize=4401 vB (matches serialization)
+[node-shape] E1-SLH-DSA-SHA2-128s/m1/1-in-1-out: weight=8306 WU vsize=2077 vB (matches serialization)
+[node-shape] E1-SLH-DSA-SHA2-128s/m0/1-in-2-out: weight=8446 WU vsize=2112 vB (matches serialization)
+[node-shape] E1-SLH-DSA-SHA2-128f/m0/1-in-2-out: weight=17678 WU vsize=4420 vB (matches serialization)
+[node-shape] E1-SLH-DSA-SHA2-128s/m0/2-in-2-out: weight=16506 WU vsize=4127 vB (matches serialization)
+[node-shape] E1-SLH-DSA-SHA2-128f/m0/2-in-2-out: weight=34970 WU vsize=8743 vB (matches serialization)
+[node-shape] E2-SLH-DSA-SHA2-128s/m0/2-in-2-out: weight=16592 WU vsize=4148 vB (matches serialization)
+[node-shape] E2-SLH-DSA-SHA2-128f/m0/2-in-2-out: weight=35162 WU vsize=8791 vB (matches serialization)
+[node-mempool] mempool/E1-SLH-DSA-SHA2-128s/1in-1out/valid: p50=1.9602 ms (min=1.8849, max=2.0771)
+[node-mempool] mempool/E1-SLH-DSA-SHA2-128f/1in-1out/valid: p50=4.0404 ms (min=3.8316, max=4.2676)
+[node-mempool] mempool/E2-SLH-DSA-SHA2-128s/1in-1out/valid: p50=1.9319 ms (min=1.8145, max=2.0772)
+[node-mempool] mempool/E2-SLH-DSA-SHA2-128f/1in-1out/valid: p50=4.3074 ms (min=3.8856, max=4.914)
+[node-mempool] mempool/E1-SLH-DSA-SHA2-128s/2in-2out/valid: p50=3.4758 ms (min=3.3195, max=3.7884)
+[node-mempool] mempool/E1-SLH-DSA-SHA2-128f/2in-2out/valid: p50=10.1688 ms (min=7.9239, max=11.2563)
+[node-mempool] mempool/E1-SLH-DSA-SHA2-128s/1in-1out/invalid_R12_sig_bitflip: p50=2.0703 ms (min=1.8518, max=2.855)
+[node-mempool] mempool/E1-SLH-DSA-SHA2-128f/1in-1out/invalid_R12_sig_bitflip: p50=5.2147 ms (min=4.5084, max=6.3379)
+[node-mempool] mempool/E1-SLH-DSA-SHA2-128s/1in-1out/invalid_R6_merkle_mismatch: p50=0.7261 ms (min=0.6908, max=1.0335)
+[sign-block] signing E1-SLH-DSA-SHA2-128s: 496 inputs in parallel (jobs=10)...
+[sign-block] E1-SLH-DSA-SHA2-128s: signed 496 inputs in 68.26 s (tx weight=3997982 WU)
+[sign-block] signing E1-SLH-DSA-SHA2-128f: 231 inputs in parallel (jobs=10)...
+[sign-block] E1-SLH-DSA-SHA2-128f: signed 231 inputs in 1.62 s (tx weight=3994666 WU)
+[sign-block] signing E2-SLH-DSA-SHA2-128s: 493 inputs in parallel (jobs=10)...
+[sign-block] E2-SLH-DSA-SHA2-128s: signed 493 inputs in 67.27 s (tx weight=3995001 WU)
+[sign-block] signing E2-SLH-DSA-SHA2-128f: 229 inputs in parallel (jobs=10)...
+[sign-block] E2-SLH-DSA-SHA2-128f: signed 229 inputs in 1.59 s (tx weight=3982066 WU)
+[node-limit] E1-SLH-DSA-SHA2-128s (497 inputs, 4006982 WU): rejected with bad-blk-weight
+[node-limit] E1-SLH-DSA-SHA2-128f (232 inputs, 4012898 WU): rejected with bad-blk-weight
+[node-limit] E2-SLH-DSA-SHA2-128s (494 inputs, 4004044 WU): rejected with bad-blk-weight
+[node-limit] E2-SLH-DSA-SHA2-128f (230 inputs, 4000394 WU): rejected with bad-blk-weight
+[node-block] E1-SLH-DSA-SHA2-128s/valid/par1/cold: inputs=496 bw=3998922 WU verify p50=296.29 ms (p95=310.46, max=312.54) connect p50=296.77 ms cpu p50=410.0 ms peak_rss=81504.0 KiB
+[node-block] E1-SLH-DSA-SHA2-128s/invalid_last_input_R12/par1/cold: inputs=496 bw=3998922 WU reject_connect p50=301.99 ms wall p50=440.8422 ms cpu p50=420.0 ms
+[node-block] E1-SLH-DSA-SHA2-128f/valid/par1/cold: inputs=231 bw=3995606 WU verify p50=408.76 ms (p95=456.39, max=458.48) connect p50=409.07 ms cpu p50=540.0 ms peak_rss=81732.0 KiB
+[node-block] E1-SLH-DSA-SHA2-128f/invalid_last_input_R12/par1/cold: inputs=231 bw=3995606 WU reject_connect p50=405.98 ms wall p50=544.1611 ms cpu p50=530.0 ms
+[node-block] E2-SLH-DSA-SHA2-128s/valid/par1/cold: inputs=493 bw=3995941 WU verify p50=300.63 ms (p95=315.97, max=322.59) connect p50=301.08 ms cpu p50=410.0 ms peak_rss=81512.0 KiB
+[node-block] E2-SLH-DSA-SHA2-128f/valid/par1/cold: inputs=229 bw=3983006 WU verify p50=389.99 ms (p95=422.025, max=426.07) connect p50=390.29 ms cpu p50=500.0 ms peak_rss=81736.0 KiB
+[node-block] E1-SLH-DSA-SHA2-128s/valid/par0/cold: inputs=496 bw=3998922 WU verify p50=56.79 ms (p95=71.66, max=77.42) connect p50=57.49 ms cpu p50=660.0 ms peak_rss=81524.0 KiB
+[node-block] E1-SLH-DSA-SHA2-128s/invalid_last_input_R12/par0/cold: inputs=496 bw=3998922 WU reject_connect p50=1.37 ms wall p50=184.789 ms cpu p50=520.0 ms
+[node-block] E1-SLH-DSA-SHA2-128f/valid/par0/cold: inputs=231 bw=3995606 WU verify p50=78.18 ms (p95=83.535, max=83.67) connect p50=78.59 ms cpu p50=890.0 ms peak_rss=81664.0 KiB
+[node-block] E1-SLH-DSA-SHA2-128f/invalid_last_input_R12/par0/cold: inputs=231 bw=3995606 WU reject_connect p50=0.78 ms wall p50=206.3052 ms cpu p50=650.0 ms
+[node-block] E2-SLH-DSA-SHA2-128s/valid/par0/cold: inputs=493 bw=3995941 WU verify p50=55.75 ms (p95=69.395, max=72.07) connect p50=56.42 ms cpu p50=670.0 ms peak_rss=81488.0 KiB
+[node-block] E2-SLH-DSA-SHA2-128f/valid/par0/cold: inputs=229 bw=3983006 WU verify p50=78.68 ms (p95=89.495, max=95.22) connect p50=79.17 ms cpu p50=900.0 ms peak_rss=81684.0 KiB
+[node-block-norestart] E1-SLH-DSA-SHA2-128s/valid/par1/no_restart_nonstandard: verify p50=319.79 ms rss_max=191788.0 KiB
+[node-block-norestart] E1-SLH-DSA-SHA2-128f/valid/par1/no_restart_nonstandard: verify p50=389.11 ms rss_max=191964.0 KiB
+[node-block-std] E1-SLH-DSA-SHA2-128f/valid_max_standard_tx/par1/cold_script_cache: inputs=23 verify p50=44.44 ms connect p50=44.7 ms
+[node-block-std] E1-SLH-DSA-SHA2-128f/valid_max_standard_tx/par1/warm_mempool_script_cache: inputs=23 verify p50=0.03 ms connect p50=0.17 ms
+== Completed issue #38 benchmark suite in 303.9 s ==
