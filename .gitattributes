@@ -2,3 +2,7 @@ protocol/vectors/*.json text eol=lf
 tests/data/*.json text eol=lf
 experiments/regtest_p2mr_pq/patches/*.patch -text
 experiments/regtest_p2mr_pq/*.sh text eol=lf
+benchmarks/*.sh text eol=lf
+benchmarks/r38-prototype-bench.json text eol=lf
+benchmarks/r38-prototype-bench.csv text eol=lf
+benchmarks/r38-prototype-bench.txt text eol=lf

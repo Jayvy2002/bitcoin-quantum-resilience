@@ -418,7 +418,10 @@ def _read_cpu_governor():
     if gov_path.is_file():
         try:
             val = gov_path.read_text(encoding="utf-8").strip()
-            return True, val, f"read from {gov_path}"
+            return False, val, (
+                f"observed '{val}' from {gov_path}; CPU frequency governor is NOT "
+                "controlled by this harness."
+            )
         except OSError:
             pass
     if "WSL" in platform.release() or "microsoft" in platform.release().lower():
@@ -439,12 +442,17 @@ def _sha256_if_exists(path):
     return None
 
 
-def collect_environment(pin_cpu=None, work_dir=None, bitcoind_path=None, reference_lib=None):
+def collect_environment(pin_cpu=None, work_dir=None, bitcoind_path=None, reference_lib=None,
+                        lib_provenance=None):
     """Record full hardware, OS, toolchain, commit, affinity, and governor metadata."""
     lscpu = _read_lscpu()
     flags = lscpu.get("Flags", "")
     sha_ni = "sha_ni" in flags.split() if flags else None
     gov_ctrl, gov_val, gov_note = _read_cpu_governor()
+    if lib_provenance is None:
+        lib_provenance = reference_lib_provenance(reference_lib) if reference_lib else "not_loaded"
+    slhdsa_commit = None if lib_provenance == "unverified_external" else pins.SLHDSA_COMMIT
+    slhdsa_archive_sha = None if lib_provenance == "unverified_external" else pins.SLHDSA_ARCHIVE["sha256"]
 
     os_name = platform.platform()
     if hasattr(platform, "freedesktop_os_release"):
@@ -487,16 +495,17 @@ def collect_environment(pin_cpu=None, work_dir=None, bitcoind_path=None, referen
         "bitcoin_core_tag": pins.BITCOIN_TAG,
         "bitcoin_core_commit": pins.BITCOIN_COMMIT,
         "bitcoin_core_archive_sha256": pins.BITCOIN_ARCHIVE["sha256"],
-        "slhdsa_c_commit": pins.SLHDSA_COMMIT,
-        "slhdsa_c_archive_sha256": pins.SLHDSA_ARCHIVE["sha256"],
+        "slhdsa_c_commit": slhdsa_commit,
+        "slhdsa_c_archive_sha256": slhdsa_archive_sha,
         "patch_sha256": sha256(pins.PATCH.read_bytes()).hexdigest(),
         "bitcoind_sha256": _sha256_if_exists(bitcoind_path),
         "libslhdsa_sha256": _sha256_if_exists(reference_lib),
+        "libslhdsa_provenance": lib_provenance,
         "cpu_affinity_controlled": aff_ctrl,
         "cpu_affinity_pinned_cpu": pin_cpu if aff_ctrl else None,
         "cpu_affinity_note": aff_note,
         "cpu_governor_controlled": gov_ctrl,
-        "cpu_governor": gov_val,
+        "cpu_governor_observed": gov_val,
         "cpu_governor_note": gov_note,
     }
 
@@ -881,7 +890,20 @@ def run_library_benchmarks(reference_lib, pin_cpu=0, verify_reps=31, sign_reps_1
 
 # --- Tier C: executed_node benchmarks (bitcoind -regtest -p2mrpqregtest=1) ----------------
 
-def _build_multi_input_tx(utxos, leaf, key, lib_path, jobs, outputs=1, fee=50_000, locktime=0):
+def mempool_distinct_tx_params(rep):
+    """Return (sequence, locktime) producing distinct final txs for any rep >= 0.
+
+    Keeps locktime=0 (always final at any chain height) and bit 31 of nSequence set
+    (SEQUENCE_LOCKTIME_DISABLE_FLAG=0x80000000, disabling BIP 68 relative locktime)
+    while varying nSequence so every transaction has a distinct txid and sighash.
+    """
+    if type(rep) is not int or rep < 0 or rep > 0x7ffffffd:
+        raise ValueError(f"mempool repetition index out of range: {rep!r}")
+    return 0xfffffffd - rep, 0
+
+
+def _build_multi_input_tx(utxos, leaf, key, lib_path, jobs, outputs=1, fee=50_000,
+                          locktime=0, sequence=0xfffffffd):
     total_in = sum(u[2] for u in utxos)
     if outputs == 1:
         tx_outs = [TxOut(total_in - fee, txutil.P2WSH_OP_TRUE)]
@@ -889,7 +911,7 @@ def _build_multi_input_tx(utxos, leaf, key, lib_path, jobs, outputs=1, fee=50_00
         each = (total_in - fee) // outputs
         rem = (total_in - fee) - each * outputs
         tx_outs = [TxOut(each + (rem if i == 0 else 0), txutil.P2WSH_OP_TRUE) for i in range(outputs)]
-    tx = Tx(2, [TxIn(u[0], u[1], 0xfffffffd) for u in utxos], tx_outs, locktime)
+    tx = Tx(2, [TxIn(u[0], u[1], sequence) for u in utxos], tx_outs, locktime)
     spent = [(u[2], u[3]) for u in utxos]
     digests = [txutil.spend_digest(tx, i, spent, leaf.leaf) for i in range(len(utxos))]
     sigs = _parallel_sign(lib_path, key.parameter_set, key.secret, digests, jobs)
@@ -1021,10 +1043,13 @@ def run_node_benchmarks(bitcoind_path, reference_lib, pin_cpu=0, jobs=None,
         for scheme, kind, nin, nout in mp_cases:
             key, leaf, _, _, _ = leaves[scheme]
             utxos = chain.fund([(500_000, leaf.spk)] * nin)
-            # Build mempool_reps + 1 distinct transactions (different locktimes) so no script-cache reuse.
+            # Build mempool_reps + 1 distinct final transactions (varying nSequence with BIP 68
+            # disabled and locktime=0) so no script-cache reuse and no non-final rejection at any tip height.
             tx_list = []
             for rep in range(mempool_reps + 1):
-                tx = _build_multi_input_tx(utxos, leaf, key, reference_lib, jobs, outputs=nout, locktime=rep + 1)
+                seq, lt = mempool_distinct_tx_params(rep)
+                tx = _build_multi_input_tx(utxos, leaf, key, reference_lib, jobs, outputs=nout,
+                                           locktime=lt, sequence=seq)
                 if kind == "invalid_R12_sig_bitflip":
                     w0 = tx.inputs[0].witness[0]
                     tx.inputs[0].witness[0] = bytes([w0[0] ^ 1]) + w0[1:]
@@ -1331,6 +1356,19 @@ def run_node_benchmarks(bitcoind_path, reference_lib, pin_cpu=0, jobs=None,
                 wall_ms_list.append(round(wall_ms, 4))
                 if hwm_kib is not None:
                     peak_rss_list.append(hwm_kib)
+                csv_rows.append({
+                    "measurement_kind": "executed_node",
+                    "benchmark_id": f"{scheme}/valid/par1/no_restart_nonstandard",
+                    "scheme": scheme,
+                    "operation": "block_valid_no_restart_nonstandard",
+                    "par": 1,
+                    "cache_mode": "no_restart_nonstandard",
+                    "cpu_pinned": pin_cpu if pin_cpu is not None else "unpinned",
+                    "repetition": rep,
+                    "metric": "verify_txins_ms",
+                    "value": verify_ms_list[-1],
+                    "unit": "ms",
+                })
                 node_blk.call("invalidateblock", txutil.display(blk.hash()))
 
             no_restart_entry = {
@@ -1352,6 +1390,9 @@ def run_node_benchmarks(bitcoind_path, reference_lib, pin_cpu=0, jobs=None,
                 "wall_submitblock_ms": summarize_samples(wall_ms_list),
                 "peak_rss_kib": summarize_samples(peak_rss_list) if peak_rss_list else {"max": 0},
                 "raw_verify_txins_ms": verify_ms_list,
+                "raw_connect_block_ms": connect_block_ms_list,
+                "raw_wall_submitblock_ms": wall_ms_list,
+                "raw_peak_rss_kib": peak_rss_list,
                 "note": (
                     "Single >400,000 WU transactions bypass mempool admission on invalidateblock, so Bitcoin Core "
                     "does not cache their script execution across re-submissions; verification time stays cold-equivalent."
@@ -1391,6 +1432,19 @@ def run_node_benchmarks(bitcoind_path, reference_lib, pin_cpu=0, jobs=None,
                 wall_ms_list.append(round(wall_ms, 4))
                 if hwm_kib is not None:
                     peak_rss_list.append(hwm_kib)
+                csv_rows.append({
+                    "measurement_kind": "executed_node",
+                    "benchmark_id": f"E1-SLH-DSA-SHA2-128f/valid_max_standard_tx/par1/{mode_label}",
+                    "scheme": "E1-SLH-DSA-SHA2-128f",
+                    "operation": f"block_valid_max_standard_tx_{mode_label}",
+                    "par": 1,
+                    "cache_mode": mode_label,
+                    "cpu_pinned": pin_cpu if pin_cpu is not None else "unpinned",
+                    "repetition": rep,
+                    "metric": "verify_txins_ms",
+                    "value": verify_ms_list[-1],
+                    "unit": "ms",
+                })
                 node_blk.call("invalidateblock", txutil.display(blk.hash()))
             std_entry = {
                 "id": f"E1-SLH-DSA-SHA2-128f/valid_max_standard_tx/par1/{mode_label}",
@@ -1411,6 +1465,9 @@ def run_node_benchmarks(bitcoind_path, reference_lib, pin_cpu=0, jobs=None,
                 "wall_submitblock_ms": summarize_samples(wall_ms_list),
                 "peak_rss_kib": summarize_samples(peak_rss_list) if peak_rss_list else {"max": 0},
                 "raw_verify_txins_ms": verify_ms_list,
+                "raw_connect_block_ms": connect_block_ms_list,
+                "raw_wall_submitblock_ms": wall_ms_list,
+                "raw_peak_rss_kib": peak_rss_list,
                 "note": (
                     "23-input E1-128f standard transaction (397,930 WU <= 400,000 WU) comparing cold block "
                     "validation against a block whose transaction was pre-validated in the mempool (script cache hit)."
@@ -1436,17 +1493,98 @@ def run_node_benchmarks(bitcoind_path, reference_lib, pin_cpu=0, jobs=None,
 
 # --- Build & Artifact Orchestration -------------------------------------------------------
 
-def ensure_reference_lib(reference_lib=None):
-    """Return path to pinned slhdsa-c shared library, fetching/building if absent."""
-    lib = Path(reference_lib) if reference_lib else (ROOT / "build" / "r04" / "libslhdsa.so")
-    if lib.is_file():
-        print(f"[reuse] libslhdsa.so sha256={_sha256_if_exists(lib)}", flush=True)
+def _reference_lib_manifest_path(lib_path):
+    return Path(lib_path).parent / "libslhdsa.provenance.json"
+
+
+def _write_reference_lib_manifest(lib_path):
+    lib = Path(lib_path)
+    manifest = {
+        "slhdsa_c_commit": pins.SLHDSA_COMMIT,
+        "slhdsa_c_archive_sha256": pins.SLHDSA_ARCHIVE["sha256"],
+        "libslhdsa_sha256": _sha256_if_exists(lib),
+        "built_by": "cryptography/slh_dsa_baseline/prepare.py --reference-only",
+    }
+    _reference_lib_manifest_path(lib).write_text(
+        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8",
+    )
+    return manifest
+
+
+def reference_lib_provenance(lib_path):
+    """Verify libslhdsa.so against its pinned S16 provenance manifest."""
+    if not lib_path or not Path(lib_path).is_file():
+        return "not_loaded"
+    lib = Path(lib_path)
+    manifest_path = _reference_lib_manifest_path(lib)
+    if not manifest_path.is_file():
+        return "unverified_external"
+    try:
+        info = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return "unverified_external"
+    actual_sha = _sha256_if_exists(lib)
+    if (
+        info.get("slhdsa_c_commit") == pins.SLHDSA_COMMIT
+        and info.get("slhdsa_c_archive_sha256") == pins.SLHDSA_ARCHIVE["sha256"]
+        and info.get("libslhdsa_sha256") == actual_sha
+    ):
+        return "verified_pinned_s16"
+    return "unverified_external"
+
+
+def ensure_reference_lib(reference_lib=None, rebuild=False, allow_unverified=False):
+    """Return path to pinned slhdsa-c shared library with verified S16 provenance."""
+    if reference_lib is not None:
+        lib = Path(reference_lib)
+        if not lib.is_file():
+            raise FileNotFoundError(f"reference library not found: {lib}")
+        if reference_lib_provenance(lib) == "verified_pinned_s16":
+            print(
+                f"[reuse] verified libslhdsa.so sha256={_sha256_if_exists(lib)} "
+                f"(manifest matches S16 {pins.SLHDSA_COMMIT[:12]}...)",
+                flush=True,
+            )
+            return lib
+        if not allow_unverified:
+            raise ValueError(
+                f"unverified reference library {lib}: missing or mismatched "
+                f"{_reference_lib_manifest_path(lib).name} for pinned S16 commit "
+                f"{pins.SLHDSA_COMMIT}. Omit --reference-lib to build from the pinned "
+                "archive, or pass --allow-unverified-reference-lib to opt in explicitly."
+            )
+        print(
+            f"[warn] using unverified external libslhdsa.so sha256={_sha256_if_exists(lib)} "
+            "(not attributed to pinned S16 commit)",
+            flush=True,
+        )
         return lib
+
+    lib = ROOT / "build" / "r04" / "libslhdsa.so"
+    if not rebuild and lib.is_file() and reference_lib_provenance(lib) == "verified_pinned_s16":
+        print(
+            f"[reuse] verified libslhdsa.so sha256={_sha256_if_exists(lib)} "
+            f"(manifest matches S16 {pins.SLHDSA_COMMIT[:12]}...)",
+            flush=True,
+        )
+        return lib
+    if lib.is_file() and not rebuild:
+        print(
+            "[rebuild] build/r04/libslhdsa.so lacks a matching S16 provenance manifest; "
+            "rebuilding from pinned S16 archive...",
+            flush=True,
+        )
     prepare_py = ROOT / "cryptography" / "slh_dsa_baseline" / "prepare.py"
     subprocess.run([sys.executable, str(prepare_py), "fetch", "--reference-only"], cwd=ROOT, check=True)
     subprocess.run([sys.executable, str(prepare_py), "build", "--reference-only"], cwd=ROOT, check=True)
     if not lib.is_file():
         raise SystemExit(f"expected built library at {lib}")
+    _write_reference_lib_manifest(lib)
+    print(
+        f"[build] verified libslhdsa.so sha256={_sha256_if_exists(lib)} "
+        f"(built from pinned S16 {pins.SLHDSA_COMMIT[:12]}...)",
+        flush=True,
+    )
     return lib
 
 
@@ -1497,7 +1635,7 @@ def write_csv(path, rows):
         "cache_mode", "cpu_pinned", "repetition", "metric", "value", "unit",
     ]
     with Path(path).open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -1513,13 +1651,15 @@ def main(argv=None):
                         help="output directory for raw JSON/CSV/TXT artifacts")
     parser.add_argument("--reference-lib", type=Path, default=None,
                         help="optional path to pinned libslhdsa.so (otherwise build/r04/libslhdsa.so)")
+    parser.add_argument("--allow-unverified-reference-lib", action="store_true",
+                        help="allow an external --reference-lib lacking a matching S16 provenance manifest (marks provenance unverified)")
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 2,
                         help="parallel jobs for building and pre-signing")
     parser.add_argument("--pin-cpu", type=int, default=0,
                         help="logical CPU index for single-threaded affinity pinning (default: 0; -1 to disable)")
     parser.add_argument("--mempool-reps", type=int, default=11)
     parser.add_argument("--block-reps", type=int, default=11)
-    parser.add_argument("--rebuild", action="store_true", help="force rebuild of patched bitcoind")
+    parser.add_argument("--rebuild", action="store_true", help="force rebuild of patched bitcoind and libslhdsa.so")
     args = parser.parse_args(argv)
 
     serialization_suite = build_serialization_suite()
@@ -1552,14 +1692,22 @@ def main(argv=None):
     try:
         print("== Issue #38 reproducible prototype benchmark suite ==", flush=True)
         print(f"command: benchmarks/reproduce_r38.sh WORK OUT --mempool-reps {args.mempool_reps} --block-reps {args.block_reps}", flush=True)
-        lib_path = ensure_reference_lib(args.reference_lib)
+        lib_path = ensure_reference_lib(
+            args.reference_lib, rebuild=args.rebuild,
+            allow_unverified=args.allow_unverified_reference_lib,
+        )
+        lib_prov = reference_lib_provenance(lib_path)
         bitcoind_path = ensure_patched_bitcoind(work_dir, args.jobs, rebuild=args.rebuild)
         env = collect_environment(pin_cpu=pin_cpu, work_dir=work_dir,
-                                  bitcoind_path=bitcoind_path, reference_lib=lib_path)
+                                  bitcoind_path=bitcoind_path, reference_lib=lib_path,
+                                  lib_provenance=lib_prov)
         print(f"[env] cpu={env['cpu_model']} arch={env['architecture']} cpus={env['logical_cpus']} "
               f"sha_ni={env['sha_ni_present']} avx2={env['avx2_present']}", flush=True)
         print(f"[env] os={env['os']} kernel={env['kernel']} compiler={env['compiler']}", flush=True)
-        print(f"[env] affinity_controlled={env['cpu_affinity_controlled']} governor_controlled={env['cpu_governor_controlled']}", flush=True)
+        print(f"[env] affinity_controlled={env['cpu_affinity_controlled']} "
+              f"governor_controlled={env['cpu_governor_controlled']} "
+              f"governor_observed={env['cpu_governor_observed']} "
+              f"libslhdsa_provenance={env['libslhdsa_provenance']}", flush=True)
 
         library_results, lib_csv = run_library_benchmarks(lib_path, pin_cpu=pin_cpu)
         node_results, node_csv = run_node_benchmarks(
@@ -1597,9 +1745,11 @@ def main(argv=None):
     json_text = sanitize_host_paths(json.dumps(doc, indent=1, sort_keys=True) + "\n", replacements)
     txt_text = sanitize_host_paths(transcript.getvalue(), replacements)
 
-    (out_dir / "r38-prototype-bench.json").write_text(json_text, encoding="utf-8")
+    with (out_dir / "r38-prototype-bench.json").open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(json_text)
     write_csv(out_dir / "r38-prototype-bench.csv", lib_csv + node_csv)
-    (out_dir / "r38-prototype-bench.txt").write_text(txt_text, encoding="utf-8")
+    with (out_dir / "r38-prototype-bench.txt").open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(txt_text)
     print(f"Wrote {out_dir / 'r38-prototype-bench.json'}, .csv, .txt")
     return 0
 
