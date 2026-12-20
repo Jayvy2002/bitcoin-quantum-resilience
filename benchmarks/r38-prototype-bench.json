@@ -1,0 +1,5926 @@
+{
+ "comparisons": [
+  {
+   "comparison_note": "Prototype E1 witness at m=0 is 1 byte smaller than C103 (7,896 vs 7,897 B; 17,128 vs 17,129 B) because leaf_script packs suite_id||pk (33 B) in one item. R38 library_only verify medians (CPU-pinned, 32 B msg, empty ctx): 128s=0.5569 ms, 128f=1.7632 ms vs R04 medians 0.490 ms and 1.656 ms.",
+   "description": "R04 SLH-DSA-SHA2-128s/128f library timings, C103 fixture (7,897 / 17,129 B), and serial block projections (248 ms / 386 ms).",
+   "id": "r04-slh-dsa-baseline",
+   "reproduced": true,
+   "reproduction_status": "reproduced_and_extended",
+   "source_ids": [
+    "S08",
+    "S16",
+    "C100",
+    "C103",
+    "C104",
+    "C230",
+    "C231"
+   ]
+  },
+  {
+   "comparison_note": "Serialization matches R10 exactly (E1-128s=8274 WU, E1-128f=17506 WU, E1-128f max-block=3995602 WU). R38 cold-cache 231-input E1-128f block verify medians: -par=0 76.06 ms, -par=1 395.49 ms vs R10 single warm sample 77.35 ms.",
+   "description": "R10 functional spend weights (8,274 / 17,506 / 8,317 / 17,602 / 8,306 WU) and single-sample 231-input E1-128f block (3,995,602 WU, 77.35 ms verify).",
+   "id": "r10-regtest-prototype",
+   "reproduced": true,
+   "reproduction_status": "reproduced_and_extended",
+   "source_ids": [
+    "S40",
+    "S16",
+    "C364",
+    "C366",
+    "C367"
+   ]
+  },
+  {
+   "comparison_note": "Reproduced via exact wire serialization only (no BIP 360 0xc0 tapscript execution in this prototype). E1-128s 1-in-1-out vsize (2069 vB) is 18.64x classical P2TR key-path (111 vB) and 17.1x BIP 360 m=0 Schnorr (121 vB).",
+   "description": "BIP 360 0.13.0 P2MR Schnorr script-path witness: 103 B (m=0), 135 B (m=1).",
+   "id": "bip360-s65-schnorr",
+   "reproduced": true,
+   "reproduction_status": "arithmetic_only",
+   "source_ids": [
+    "S01",
+    "S65",
+    "C03",
+    "C242"
+   ]
+  },
+  {
+   "comparison_note": "External draft-stated figures ONLY; NOT reproduced by this project (R05 #5 and R07 #7 remain open). SHRINCS witness encoding and regtest node verification are open questions; no SHRINCS timings are fabricated here.",
+   "description": "SHRINCS draft (S04 / draft BIP 363 S203): 48 B pk, 548 B stateful / 5,777 B stateless fallback signatures, 2,792 SHA-256 compressions, 4-16x faster per byte than Schnorr.",
+   "id": "shrincs-s04-s203",
+   "reproduced": false,
+   "reproduction_status": "pinned_not_reproduced",
+   "source_ids": [
+    "S04",
+    "S07",
+    "S203",
+    "C16",
+    "C21",
+    "C34",
+    "C268",
+    "C345"
+   ]
+  },
+  {
+   "comparison_note": "Only the 7,856 B FIPS 205 baseline size is reproduced (C100); reduced-budget sizes and verification claims are NOT reproduced (companion scripts U2 unpinned / no license; R05/R06 open).",
+   "description": "Kudinov & Nick (ePrint 2025/2203): 7,856 B SLH-DSA-128s baseline; reduced-budget 3,888 B (2^30) and 4,144 B (2^40) signatures; per-byte verification competitiveness.",
+   "id": "s03-eprint-2025-2203",
+   "reproduced": false,
+   "reproduction_status": "pinned_not_reproduced",
+   "source_ids": [
+    "S03",
+    "C09",
+    "C10",
+    "C14"
+   ]
+  },
+  {
+   "comparison_note": "Throughput model and 90-day input data in S05 are unpinned and NOT reproduced. For reference only, this suite's arithmetic 2-in-2-out E1-128s upper bound is 0.4033 TPS (242 tx/block) under homogeneous 4 MWU weight arithmetic.",
+   "description": "Blockstream OP_CHECKSHRINCS post: 7,872 B SLH-DSA (+16 B unexplained vs FIPS 205, N3); throughput 0.36 TPS SLH-DSA, 0.48 TPS (2^40), 3 TPS SHRINCS (580 B), 6.5 TPS Schnorr at 2.27-in/2.64-out.",
+   "id": "s05-op-checkshrincs",
+   "reproduced": false,
+   "reproduction_status": "pinned_not_reproduced",
+   "source_ids": [
+    "S05",
+    "C22",
+    "C23",
+    "N3"
+   ]
+  },
+  {
+   "comparison_note": "Signature byte formula verified arithmetically in R02 (C66), but NOT implemented or benchmarked in slhdsa-c or bitcoind.",
+   "description": "NIST SP 800-230 ipd (draft): SLH-DSA-128-24 (32 B pk, 3,856 B sig, strict 2^24 signature/key ceiling).",
+   "id": "s36-sp800-230-ipd",
+   "reproduced": false,
+   "reproduction_status": "pinned_not_reproduced",
+   "source_ids": [
+    "S36",
+    "C66",
+    "C67",
+    "C79"
+   ]
+  },
+  {
+   "comparison_note": "Unmerged draft; neither ML-DSA-65 vectors nor verification costs are reproduced here (R06 open).",
+   "description": "Open draft bitcoin/bips#2398 (P2MR ML-DSA-65): 1,952 B pk, 3,309 B sig (total 5,261 B raw key+sig).",
+   "id": "s64-bip-pr2398-mldsa65",
+   "reproduced": false,
+   "reproduction_status": "pinned_not_reproduced",
+   "source_ids": [
+    "S64",
+    "C204"
+   ]
+  },
+  {
+   "comparison_note": "Unpinned in research/SOURCES.md and NOT reproduced by this project. No figures are quoted or fabricated from Delving #3446.",
+   "description": "Delving Bitcoin #3446 (mentioned in issue #38 as an example of external post-quantum benchmark figures).",
+   "id": "delving-3446",
+   "reproduced": false,
+   "reproduction_status": "unpinned_not_reproduced",
+   "source_ids": []
+  }
+ ],
+ "environment": {
+  "architecture": "x86_64",
+  "avx2_present": true,
+  "bitcoin_core_archive_sha256": "0411727f61e013b11effe21275d9b36950b9f7e86ae301ab67c830a0bf7e9075",
+  "bitcoin_core_commit": "f490f5562d4b20857ef8d042c050763795fd43da",
+  "bitcoin_core_tag": "v29.0",
+  "bitcoind_sha256": "2a1ac76146fee70f8fee7733e2363b3f72135180c73b729d427350d49f737530",
+  "c_compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "cmake": "cmake version 3.28.3",
+  "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "cores_per_socket": "5",
+  "cpu_affinity_controlled": true,
+  "cpu_affinity_note": "Single-threaded measurements (library_only and bitcoind -par=1) pinned to logical CPU 0 via sched_setaffinity; multi-threaded (-par=0) runs use all visible logical CPUs (unpinned).",
+  "cpu_affinity_pinned_cpu": 0,
+  "cpu_governor_controlled": false,
+  "cpu_governor_note": "CPU frequency governor is not exposed or controlled inside WSL2 (/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor absent; frequency scaling is managed by the host OS).",
+  "cpu_governor_observed": "unavailable",
+  "cpu_model": "Intel(R) Core(TM) i7-10875H CPU @ 2.30GHz",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "l1d_cache": "160 KiB (5 instances)",
+  "l2_cache": "1.3 MiB (5 instances)",
+  "l3_cache": "16 MiB (1 instance)",
+  "libc": "ldd (Ubuntu GLIBC 2.39-0ubuntu8.13) 2.39",
+  "libslhdsa_provenance": "verified_pinned_s16",
+  "libslhdsa_sha256": "588c26bb22ecb67171a4487357b9128d8a83d66ff2a4edf60c6b9445cbef9308",
+  "logical_cpus": 10,
+  "os": "Ubuntu 24.04.5 LTS",
+  "patch_sha256": "f7974a484ea6465083fd22ee61808007b2ad115951ad522f8c04e0b31c62766a",
+  "python": "3.12.3",
+  "sha_ni_present": false,
+  "slhdsa_c_archive_sha256": "65ee67e78b341f0f258563b26c8b4167055f805ee2f0b4cef90a09c86cd70025",
+  "slhdsa_c_commit": "4d41884ab277ad7511fdc54123744a565b79b9a1",
+  "threads_per_core": "2",
+  "utc": "2026-12-20T22:49:52.317367+00:00"
+ },
+ "executed_node": {
+  "blocks": [
+   {
+    "block_weight_wu": 3998922,
+    "cache_mode": "cold_script_cache",
+    "connect_block_ms": {
+     "count": 11,
+     "max": 325.45,
+     "mean": 301.7645,
+     "min": 282.68,
+     "p50": 298.33,
+     "p95": 318.53,
+     "p99": 324.066
+    },
+    "connect_total_ms": {
+     "count": 11,
+     "max": 325.33,
+     "mean": 301.6445,
+     "min": 282.56,
+     "p50": 298.23,
+     "p95": 318.405,
+     "p99": 323.945
+    },
+    "cpu_pinned": 0,
+    "expected_reject_reason": null,
+    "id": "E1-SLH-DSA-SHA2-128s/valid/par1/cold",
+    "inputs": 496,
+    "measurement_kind": "executed_node",
+    "node_cpu_delta_ms": {
+     "count": 11,
+     "max": 450.0,
+     "mean": 418.1818,
+     "min": 390.0,
+     "p50": 420.0,
+     "p95": 440.0,
+     "p99": 448.0
+    },
+    "par": 1,
+    "par_description": "single-threaded (-par=1)",
+    "peak_rss_kib": {
+     "count": 11,
+     "max": 81640.0,
+     "mean": 81430.1818,
+     "min": 81124.0,
+     "p50": 81408.0,
+     "p95": 81634.0,
+     "p99": 81638.8
+    },
+    "raw_connect_block_ms": [
+     298.19,
+     298.33,
+     293.52,
+     306.06,
+     300.09,
+     297.07,
+     311.61,
+     308.77,
+     325.45,
+     297.64,
+     282.68
+    ],
+    "raw_node_cpu_delta_ms": [
+     420.0,
+     400.0,
+     410.0,
+     430.0,
+     420.0,
+     400.0,
+     430.0,
+     430.0,
+     450.0,
+     420.0,
+     390.0
+    ],
+    "raw_peak_rss_kib": [
+     81272,
+     81628,
+     81408,
+     81124,
+     81392,
+     81392,
+     81592,
+     81344,
+     81640,
+     81440,
+     81500
+    ],
+    "raw_verify_txins_ms": [
+     297.81,
+     297.95,
+     293.08,
+     305.62,
+     299.63,
+     296.56,
+     311.17,
+     308.36,
+     324.99,
+     297.16,
+     282.26
+    ],
+    "raw_wall_submitblock_ms": [
+     435.6549,
+     422.5073,
+     434.0364,
+     439.579,
+     434.2154,
+     426.425,
+     433.756,
+     436.1637,
+     471.9102,
+     436.1852,
+     408.8553
+    ],
+    "repetitions": 11,
+    "sample_bench_log": [
+     "2026-12-20T22:53:14Z [bench]       - Connect 2 transactions: 297.77ms (148.883ms/tx, 0.600ms/txin) [0.30s (297.77ms/blk)]",
+     "2026-12-20T22:53:14Z [bench]     - Verify 496 txins: 297.81ms (0.600ms/txin) [0.30s (297.81ms/blk)]",
+     "2026-12-20T22:53:14Z [bench]   - Connect total: 298.08ms [0.30s (298.08ms/blk)]",
+     "2026-12-20T22:53:14Z [bench]   - Connect postprocess: 0.03ms [0.00s (0.03ms/blk)]",
+     "2026-12-20T22:53:14Z [bench] - Connect block: 298.19ms [0.30s (298.19ms/blk)]"
+    ],
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "tx_weight_wu": 3997982,
+    "validity": "valid",
+    "verify_ms_per_txin": {
+     "count": 11,
+     "max": 0.655,
+     "mean": 0.6075,
+     "min": 0.569,
+     "p50": 0.601,
+     "p95": 0.641,
+     "p99": 0.6522
+    },
+    "verify_txins_ms": {
+     "count": 11,
+     "max": 324.99,
+     "mean": 301.3264,
+     "min": 282.26,
+     "p50": 297.95,
+     "p95": 318.08,
+     "p99": 323.608
+    },
+    "wall_submitblock_ms": {
+     "count": 11,
+     "max": 471.9102,
+     "mean": 434.4808,
+     "min": 408.8553,
+     "p50": 434.2154,
+     "p95": 455.7446,
+     "p99": 468.6771
+    }
+   },
+   {
+    "block_weight_wu": 3998922,
+    "cache_mode": "cold_script_cache",
+    "connect_txs_ms": {
+     "count": 11,
+     "max": 299.81,
+     "mean": 283.1027,
+     "min": 261.25,
+     "p50": 282.43,
+     "p95": 298.975,
+     "p99": 299.643
+    },
+    "cpu_pinned": 0,
+    "expected_reject_reason": "mandatory-script-verify-flag-failed (P2MR-PQ R12: SLH-DSA signature verification failed)",
+    "id": "E1-SLH-DSA-SHA2-128s/invalid_last_input_R12/par1/cold",
+    "inputs": 496,
+    "measurement_kind": "executed_node",
+    "node_cpu_delta_ms": {
+     "count": 11,
+     "max": 430.0,
+     "mean": 407.2727,
+     "min": 380.0,
+     "p50": 410.0,
+     "p95": 425.0,
+     "p99": 429.0
+    },
+    "par": 1,
+    "par_description": "single-threaded (-par=1)",
+    "peak_rss_kib": {
+     "count": 11,
+     "max": 81548.0,
+     "mean": 81445.0909,
+     "min": 81360.0,
+     "p50": 81436.0,
+     "p95": 81534.0,
+     "p99": 81545.2
+    },
+    "raw_connect_txs_ms": [
+     281.98,
+     261.25,
+     282.43,
+     284.26,
+     283.97,
+     273.15,
+     298.14,
+     281.21,
+     289.66,
+     278.27,
+     299.81
+    ],
+    "raw_node_cpu_delta_ms": [
+     400.0,
+     380.0,
+     420.0,
+     420.0,
+     430.0,
+     400.0,
+     420.0,
+     390.0,
+     420.0,
+     390.0,
+     410.0
+    ],
+    "raw_peak_rss_kib": [
+     81412,
+     81436,
+     81508,
+     81416,
+     81360,
+     81452,
+     81492,
+     81364,
+     81388,
+     81520,
+     81548
+    ],
+    "raw_wall_submitblock_ms": [
+     408.6429,
+     384.5814,
+     406.0311,
+     402.1563,
+     411.3711,
+     395.6035,
+     430.2464,
+     406.7247,
+     424.5531,
+     407.2532,
+     428.1052
+    ],
+    "repetitions": 11,
+    "sample_bench_log": [
+     "2026-12-20T22:53:23Z [bench]       - Connect 2 transactions: 281.98ms (140.988ms/tx, 0.568ms/txin) [0.28s (281.98ms/blk)]"
+    ],
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "tx_weight_wu": 3997982,
+    "validity": "invalid_last_input_R12",
+    "wall_submitblock_ms": {
+     "count": 11,
+     "max": 430.2464,
+     "mean": 409.5699,
+     "min": 384.5814,
+     "p50": 407.2532,
+     "p95": 429.1758,
+     "p99": 430.0323
+    }
+   },
+   {
+    "block_weight_wu": 3995606,
+    "cache_mode": "cold_script_cache",
+    "connect_block_ms": {
+     "count": 11,
+     "max": 428.16,
+     "mean": 399.3245,
+     "min": 372.25,
+     "p50": 395.82,
+     "p95": 424.12,
+     "p99": 427.352
+    },
+    "connect_total_ms": {
+     "count": 11,
+     "max": 428.07,
+     "mean": 399.2264,
+     "min": 372.16,
+     "p50": 395.72,
+     "p95": 424.03,
+     "p99": 427.262
+    },
+    "cpu_pinned": 0,
+    "expected_reject_reason": null,
+    "id": "E1-SLH-DSA-SHA2-128f/valid/par1/cold",
+    "inputs": 231,
+    "measurement_kind": "executed_node",
+    "node_cpu_delta_ms": {
+     "count": 11,
+     "max": 570.0,
+     "mean": 520.9091,
+     "min": 490.0,
+     "p50": 520.0,
+     "p95": 560.0,
+     "p99": 568.0
+    },
+    "par": 1,
+    "par_description": "single-threaded (-par=1)",
+    "peak_rss_kib": {
+     "count": 11,
+     "max": 81836.0,
+     "mean": 81584.7273,
+     "min": 81264.0,
+     "p50": 81552.0,
+     "p95": 81808.0,
+     "p99": 81830.4
+    },
+    "raw_connect_block_ms": [
+     372.25,
+     406.73,
+     408.39,
+     384.18,
+     382.91,
+     420.08,
+     428.16,
+     419.31,
+     395.82,
+     390.35,
+     384.39
+    ],
+    "raw_node_cpu_delta_ms": [
+     490.0,
+     520.0,
+     520.0,
+     500.0,
+     510.0,
+     540.0,
+     570.0,
+     550.0,
+     520.0,
+     510.0,
+     500.0
+    ],
+    "raw_peak_rss_kib": [
+     81552,
+     81484,
+     81544,
+     81548,
+     81264,
+     81592,
+     81836,
+     81612,
+     81696,
+     81780,
+     81524
+    ],
+    "raw_verify_txins_ms": [
+     371.95,
+     406.38,
+     408.06,
+     383.88,
+     382.58,
+     419.79,
+     427.87,
+     419.01,
+     395.49,
+     390.08,
+     384.08
+    ],
+    "raw_wall_submitblock_ms": [
+     498.0467,
+     532.0099,
+     531.1365,
+     510.822,
+     520.0122,
+     552.1858,
+     572.9727,
+     558.6817,
+     529.9205,
+     515.2356,
+     509.916
+    ],
+    "repetitions": 11,
+    "sample_bench_log": [
+     "2026-12-20T22:53:31Z [bench]       - Connect 2 transactions: 371.90ms (185.949ms/tx, 1.610ms/txin) [0.37s (371.90ms/blk)]",
+     "2026-12-20T22:53:31Z [bench]     - Verify 231 txins: 371.95ms (1.610ms/txin) [0.37s (371.95ms/blk)]",
+     "2026-12-20T22:53:31Z [bench]   - Connect total: 372.16ms [0.37s (372.16ms/blk)]",
+     "2026-12-20T22:53:31Z [bench]   - Connect postprocess: 0.04ms [0.00s (0.04ms/blk)]",
+     "2026-12-20T22:53:31Z [bench] - Connect block: 372.25ms [0.37s (372.25ms/blk)]"
+    ],
+    "scheme": "E1-SLH-DSA-SHA2-128f",
+    "tx_weight_wu": 3994666,
+    "validity": "valid",
+    "verify_ms_per_txin": {
+     "count": 11,
+     "max": 1.852,
+     "mean": 1.7273,
+     "min": 1.61,
+     "p50": 1.712,
+     "p95": 1.8345,
+     "p99": 1.8485
+    },
+    "verify_txins_ms": {
+     "count": 11,
+     "max": 427.87,
+     "mean": 399.0155,
+     "min": 371.95,
+     "p50": 395.49,
+     "p95": 423.83,
+     "p99": 427.062
+    },
+    "wall_submitblock_ms": {
+     "count": 11,
+     "max": 572.9727,
+     "mean": 530.0854,
+     "min": 498.0467,
+     "p50": 529.9205,
+     "p95": 565.8272,
+     "p99": 571.5436
+    }
+   },
+   {
+    "block_weight_wu": 3995606,
+    "cache_mode": "cold_script_cache",
+    "connect_txs_ms": {
+     "count": 11,
+     "max": 426.55,
+     "mean": 394.5655,
+     "min": 377.85,
+     "p50": 391.29,
+     "p95": 415.5,
+     "p99": 424.34
+    },
+    "cpu_pinned": 0,
+    "expected_reject_reason": "mandatory-script-verify-flag-failed (P2MR-PQ R12: SLH-DSA signature verification failed)",
+    "id": "E1-SLH-DSA-SHA2-128f/invalid_last_input_R12/par1/cold",
+    "inputs": 231,
+    "measurement_kind": "executed_node",
+    "node_cpu_delta_ms": {
+     "count": 11,
+     "max": 540.0,
+     "mean": 518.1818,
+     "min": 500.0,
+     "p50": 520.0,
+     "p95": 535.0,
+     "p99": 539.0
+    },
+    "par": 1,
+    "par_description": "single-threaded (-par=1)",
+    "peak_rss_kib": {
+     "count": 11,
+     "max": 81952.0,
+     "mean": 81662.1818,
+     "min": 81348.0,
+     "p50": 81672.0,
+     "p95": 81902.0,
+     "p99": 81942.0
+    },
+    "raw_connect_txs_ms": [
+     394.22,
+     404.45,
+     385.2,
+     385.09,
+     426.55,
+     400.84,
+     391.29,
+     377.85,
+     404.26,
+     383.61,
+     386.86
+    ],
+    "raw_node_cpu_delta_ms": [
+     530.0,
+     530.0,
+     520.0,
+     510.0,
+     540.0,
+     520.0,
+     510.0,
+     500.0,
+     530.0,
+     500.0,
+     510.0
+    ],
+    "raw_peak_rss_kib": [
+     81568,
+     81620,
+     81704,
+     81772,
+     81468,
+     81672,
+     81952,
+     81684,
+     81644,
+     81852,
+     81348
+    ],
+    "raw_wall_submitblock_ms": [
+     545.2673,
+     548.1202,
+     538.8127,
+     516.2888,
+     558.5586,
+     525.6487,
+     527.7356,
+     501.5562,
+     541.5038,
+     507.7609,
+     516.4096
+    ],
+    "repetitions": 11,
+    "sample_bench_log": [
+     "2026-12-20T22:53:41Z [bench]       - Connect 2 transactions: 394.22ms (197.110ms/tx, 1.707ms/txin) [0.39s (394.22ms/blk)]"
+    ],
+    "scheme": "E1-SLH-DSA-SHA2-128f",
+    "tx_weight_wu": 3994666,
+    "validity": "invalid_last_input_R12",
+    "wall_submitblock_ms": {
+     "count": 11,
+     "max": 558.5586,
+     "mean": 529.7875,
+     "min": 501.5562,
+     "p50": 527.7356,
+     "p95": 553.3394,
+     "p99": 557.5148
+    }
+   },
+   {
+    "block_weight_wu": 3995941,
+    "cache_mode": "cold_script_cache",
+    "connect_block_ms": {
+     "count": 11,
+     "max": 306.31,
+     "mean": 290.5673,
+     "min": 273.11,
+     "p50": 294.55,
+     "p95": 303.965,
+     "p99": 305.841
+    },
+    "connect_total_ms": {
+     "count": 11,
+     "max": 306.19,
+     "mean": 290.4409,
+     "min": 272.99,
+     "p50": 294.42,
+     "p95": 303.835,
+     "p99": 305.719
+    },
+    "cpu_pinned": 0,
+    "expected_reject_reason": null,
+    "id": "E2-SLH-DSA-SHA2-128s/valid/par1/cold",
+    "inputs": 493,
+    "measurement_kind": "executed_node",
+    "node_cpu_delta_ms": {
+     "count": 11,
+     "max": 420.0,
+     "mean": 412.7273,
+     "min": 400.0,
+     "p50": 410.0,
+     "p95": 420.0,
+     "p99": 420.0
+    },
+    "par": 1,
+    "par_description": "single-threaded (-par=1)",
+    "peak_rss_kib": {
+     "count": 11,
+     "max": 81552.0,
+     "mean": 81315.6364,
+     "min": 81088.0,
+     "p50": 81292.0,
+     "p95": 81520.0,
+     "p99": 81545.6
+    },
+    "raw_connect_block_ms": [
+     292.33,
+     294.55,
+     298.29,
+     301.62,
+     296.38,
+     306.31,
+     295.48,
+     273.11,
+     279.32,
+     279.94,
+     278.91
+    ],
+    "raw_node_cpu_delta_ms": [
+     410.0,
+     410.0,
+     420.0,
+     420.0,
+     400.0,
+     420.0,
+     410.0,
+     400.0,
+     410.0,
+     420.0,
+     420.0
+    ],
+    "raw_peak_rss_kib": [
+     81284,
+     81292,
+     81488,
+     81488,
+     81320,
+     81188,
+     81552,
+     81232,
+     81352,
+     81188,
+     81088
+    ],
+    "raw_verify_txins_ms": [
+     291.49,
+     294.08,
+     297.83,
+     301.13,
+     295.96,
+     305.75,
+     295.11,
+     272.69,
+     278.92,
+     279.52,
+     278.45
+    ],
+    "raw_wall_submitblock_ms": [
+     415.5685,
+     431.4048,
+     431.9589,
+     434.4894,
+     422.0294,
+     428.9056,
+     416.4163,
+     391.3763,
+     395.5866,
+     410.492,
+     403.2
+    ],
+    "repetitions": 11,
+    "sample_bench_log": [
+     "2026-12-20T22:53:51Z [bench]       - Connect 2 transactions: 291.43ms (145.717ms/tx, 0.591ms/txin) [0.29s (291.43ms/blk)]",
+     "2026-12-20T22:53:51Z [bench]     - Verify 493 txins: 291.49ms (0.591ms/txin) [0.29s (291.49ms/blk)]",
+     "2026-12-20T22:53:51Z [bench]   - Connect total: 292.16ms [0.29s (292.16ms/blk)]",
+     "2026-12-20T22:53:51Z [bench]   - Connect postprocess: 0.08ms [0.00s (0.08ms/blk)]",
+     "2026-12-20T22:53:51Z [bench] - Connect block: 292.33ms [0.29s (292.33ms/blk)]"
+    ],
+    "scheme": "E2-SLH-DSA-SHA2-128s",
+    "tx_weight_wu": 3995001,
+    "validity": "valid",
+    "verify_ms_per_txin": {
+     "count": 11,
+     "max": 0.62,
+     "mean": 0.5885,
+     "min": 0.553,
+     "p50": 0.597,
+     "p95": 0.6155,
+     "p99": 0.6191
+    },
+    "verify_txins_ms": {
+     "count": 11,
+     "max": 305.75,
+     "mean": 290.0845,
+     "min": 272.69,
+     "p50": 294.08,
+     "p95": 303.44,
+     "p99": 305.288
+    },
+    "wall_submitblock_ms": {
+     "count": 11,
+     "max": 434.4894,
+     "mean": 416.4934,
+     "min": 391.3763,
+     "p50": 416.4163,
+     "p95": 433.2242,
+     "p99": 434.2364
+    }
+   },
+   {
+    "block_weight_wu": 3983006,
+    "cache_mode": "cold_script_cache",
+    "connect_block_ms": {
+     "count": 11,
+     "max": 416.58,
+     "mean": 390.4709,
+     "min": 366.96,
+     "p50": 388.85,
+     "p95": 411.61,
+     "p99": 415.586
+    },
+    "connect_total_ms": {
+     "count": 11,
+     "max": 416.47,
+     "mean": 390.3664,
+     "min": 366.83,
+     "p50": 388.75,
+     "p95": 411.505,
+     "p99": 415.477
+    },
+    "cpu_pinned": 0,
+    "expected_reject_reason": null,
+    "id": "E2-SLH-DSA-SHA2-128f/valid/par1/cold",
+    "inputs": 229,
+    "measurement_kind": "executed_node",
+    "node_cpu_delta_ms": {
+     "count": 11,
+     "max": 540.0,
+     "mean": 515.4545,
+     "min": 480.0,
+     "p50": 510.0,
+     "p95": 540.0,
+     "p99": 540.0
+    },
+    "par": 1,
+    "par_description": "single-threaded (-par=1)",
+    "peak_rss_kib": {
+     "count": 11,
+     "max": 81832.0,
+     "mean": 81642.1818,
+     "min": 81540.0,
+     "p50": 81624.0,
+     "p95": 81774.0,
+     "p99": 81820.4
+    },
+    "raw_connect_block_ms": [
+     382.98,
+     366.96,
+     406.64,
+     388.85,
+     401.74,
+     416.58,
+     380.7,
+     391.11,
+     385.52,
+     380.0,
+     394.1
+    ],
+    "raw_node_cpu_delta_ms": [
+     500.0,
+     480.0,
+     540.0,
+     510.0,
+     530.0,
+     540.0,
+     500.0,
+     520.0,
+     510.0,
+     500.0,
+     540.0
+    ],
+    "raw_peak_rss_kib": [
+     81628,
+     81604,
+     81540,
+     81668,
+     81616,
+     81652,
+     81624,
+     81716,
+     81832,
+     81600,
+     81584
+    ],
+    "raw_verify_txins_ms": [
+     382.61,
+     366.6,
+     406.34,
+     388.53,
+     401.46,
+     416.24,
+     380.4,
+     390.8,
+     385.22,
+     379.71,
+     393.79
+    ],
+    "raw_wall_submitblock_ms": [
+     509.2551,
+     488.187,
+     550.0183,
+     518.2851,
+     529.4922,
+     543.9089,
+     504.6345,
+     516.8321,
+     509.3655,
+     502.9845,
+     543.9935
+    ],
+    "repetitions": 11,
+    "sample_bench_log": [
+     "2026-12-20T22:54:00Z [bench]       - Connect 2 transactions: 382.56ms (191.281ms/tx, 1.671ms/txin) [0.38s (382.56ms/blk)]",
+     "2026-12-20T22:54:00Z [bench]     - Verify 229 txins: 382.61ms (1.671ms/txin) [0.38s (382.61ms/blk)]",
+     "2026-12-20T22:54:00Z [bench]   - Connect total: 382.85ms [0.38s (382.85ms/blk)]",
+     "2026-12-20T22:54:00Z [bench]   - Connect postprocess: 0.04ms [0.00s (0.04ms/blk)]",
+     "2026-12-20T22:54:00Z [bench] - Connect block: 382.98ms [0.38s (382.98ms/blk)]"
+    ],
+    "scheme": "E2-SLH-DSA-SHA2-128f",
+    "tx_weight_wu": 3982066,
+    "validity": "valid",
+    "verify_ms_per_txin": {
+     "count": 11,
+     "max": 1.818,
+     "mean": 1.7038,
+     "min": 1.601,
+     "p50": 1.697,
+     "p95": 1.796,
+     "p99": 1.8136
+    },
+    "verify_txins_ms": {
+     "count": 11,
+     "max": 416.24,
+     "mean": 390.1545,
+     "min": 366.6,
+     "p50": 388.53,
+     "p95": 411.29,
+     "p99": 415.25
+    },
+    "wall_submitblock_ms": {
+     "count": 11,
+     "max": 550.0183,
+     "mean": 519.7233,
+     "min": 488.187,
+     "p50": 516.8321,
+     "p95": 547.0059,
+     "p99": 549.4158
+    }
+   },
+   {
+    "block_weight_wu": 3998922,
+    "cache_mode": "cold_script_cache",
+    "connect_block_ms": {
+     "count": 11,
+     "max": 68.74,
+     "mean": 56.6864,
+     "min": 50.71,
+     "p50": 54.88,
+     "p95": 66.595,
+     "p99": 68.311
+    },
+    "connect_total_ms": {
+     "count": 11,
+     "max": 68.57,
+     "mean": 56.4964,
+     "min": 50.52,
+     "p50": 54.71,
+     "p95": 66.4,
+     "p99": 68.136
+    },
+    "cpu_pinned": null,
+    "expected_reject_reason": null,
+    "id": "E1-SLH-DSA-SHA2-128s/valid/par0/cold",
+    "inputs": 496,
+    "measurement_kind": "executed_node",
+    "node_cpu_delta_ms": {
+     "count": 11,
+     "max": 760.0,
+     "mean": 653.6364,
+     "min": 550.0,
+     "p50": 650.0,
+     "p95": 730.0,
+     "p99": 754.0
+    },
+    "par": 0,
+    "par_description": "default multi-threaded (-par=0 on 10 logical CPUs)",
+    "peak_rss_kib": {
+     "count": 11,
+     "max": 81484.0,
+     "mean": 81264.3636,
+     "min": 80952.0,
+     "p50": 81252.0,
+     "p95": 81466.0,
+     "p99": 81480.4
+    },
+    "raw_connect_block_ms": [
+     50.71,
+     59.24,
+     58.99,
+     64.45,
+     53.36,
+     53.84,
+     68.74,
+     50.77,
+     54.92,
+     54.88,
+     53.65
+    ],
+    "raw_node_cpu_delta_ms": [
+     620.0,
+     700.0,
+     700.0,
+     760.0,
+     650.0,
+     650.0,
+     670.0,
+     600.0,
+     650.0,
+     550.0,
+     640.0
+    ],
+    "raw_peak_rss_kib": [
+     81132,
+     81336,
+     80952,
+     81252,
+     81448,
+     81484,
+     81356,
+     81332,
+     81192,
+     81240,
+     81184
+    ],
+    "raw_verify_txins_ms": [
+     49.73,
+     58.55,
+     58.34,
+     63.76,
+     52.72,
+     53.2,
+     68.19,
+     50.18,
+     54.3,
+     54.31,
+     53.04
+    ],
+    "raw_wall_submitblock_ms": [
+     192.0072,
+     187.6389,
+     202.0213,
+     209.4787,
+     196.1031,
+     200.2477,
+     198.507,
+     180.4495,
+     180.8791,
+     174.7188,
+     182.1001
+    ],
+    "repetitions": 11,
+    "sample_bench_log": [
+     "2026-12-20T22:54:09Z [bench]       - Connect 2 transactions: 1.20ms (0.601ms/tx, 0.002ms/txin) [0.00s (1.20ms/blk)]",
+     "2026-12-20T22:54:09Z [bench]     - Verify 496 txins: 49.73ms (0.100ms/txin) [0.05s (49.73ms/blk)]",
+     "2026-12-20T22:54:09Z [bench]   - Connect total: 50.52ms [0.05s (50.52ms/blk)]",
+     "2026-12-20T22:54:09Z [bench]   - Connect postprocess: 0.07ms [0.00s (0.07ms/blk)]",
+     "2026-12-20T22:54:09Z [bench] - Connect block: 50.71ms [0.05s (50.71ms/blk)]"
+    ],
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "tx_weight_wu": 3997982,
+    "validity": "valid",
+    "verify_ms_per_txin": {
+     "count": 11,
+     "max": 0.137,
+     "mean": 0.1129,
+     "min": 0.1,
+     "p50": 0.109,
+     "p95": 0.133,
+     "p99": 0.1362
+    },
+    "verify_txins_ms": {
+     "count": 11,
+     "max": 68.19,
+     "mean": 56.0291,
+     "min": 49.73,
+     "p50": 54.3,
+     "p95": 65.975,
+     "p99": 67.747
+    },
+    "wall_submitblock_ms": {
+     "count": 11,
+     "max": 209.4787,
+     "mean": 191.2865,
+     "min": 174.7188,
+     "p50": 192.0072,
+     "p95": 205.75,
+     "p99": 208.733
+    }
+   },
+   {
+    "block_weight_wu": 3998922,
+    "cache_mode": "cold_script_cache",
+    "connect_txs_ms": {
+     "count": 11,
+     "max": 1.43,
+     "mean": 1.3236,
+     "min": 1.19,
+     "p50": 1.34,
+     "p95": 1.425,
+     "p99": 1.429
+    },
+    "cpu_pinned": null,
+    "expected_reject_reason": "mandatory-script-verify-flag-failed (P2MR-PQ R12: SLH-DSA signature verification failed)",
+    "id": "E1-SLH-DSA-SHA2-128s/invalid_last_input_R12/par0/cold",
+    "inputs": 496,
+    "measurement_kind": "executed_node",
+    "node_cpu_delta_ms": {
+     "count": 11,
+     "max": 580.0,
+     "mean": 482.7273,
+     "min": 400.0,
+     "p50": 480.0,
+     "p95": 580.0,
+     "p99": 580.0
+    },
+    "note": "Under -par=0 (multi-threaded), Bitcoin Core -debug=bench 'Connect 2 transactions' times only CCheckQueue job enqueueing; full parallel rejection work is captured by wall_submitblock_ms and node_cpu_delta_ms.",
+    "par": 0,
+    "par_description": "default multi-threaded (-par=0 on 10 logical CPUs)",
+    "peak_rss_kib": {
+     "count": 11,
+     "max": 81452.0,
+     "mean": 81188.7273,
+     "min": 80752.0,
+     "p50": 81248.0,
+     "p95": 81410.0,
+     "p99": 81443.6
+    },
+    "raw_connect_txs_ms": [
+     1.28,
+     1.4,
+     1.34,
+     1.42,
+     1.34,
+     1.19,
+     1.43,
+     1.34,
+     1.25,
+     1.23,
+     1.34
+    ],
+    "raw_node_cpu_delta_ms": [
+     430.0,
+     450.0,
+     480.0,
+     430.0,
+     500.0,
+     400.0,
+     580.0,
+     500.0,
+     520.0,
+     440.0,
+     580.0
+    ],
+    "raw_peak_rss_kib": [
+     80752,
+     81268,
+     81080,
+     81368,
+     81248,
+     81336,
+     81052,
+     81352,
+     81056,
+     81112,
+     81452
+    ],
+    "raw_wall_submitblock_ms": [
+     157.8253,
+     164.1156,
+     178.6536,
+     169.3449,
+     166.38,
+     166.5371,
+     176.4816,
+     170.0995,
+     180.4081,
+     178.0751,
+     192.1494
+    ],
+    "repetitions": 11,
+    "sample_bench_log": [
+     "2026-12-20T22:54:15Z [bench]       - Connect 2 transactions: 1.28ms (0.639ms/tx, 0.003ms/txin) [0.00s (1.28ms/blk)]"
+    ],
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "tx_weight_wu": 3997982,
+    "validity": "invalid_last_input_R12",
+    "wall_submitblock_ms": {
+     "count": 11,
+     "max": 192.1494,
+     "mean": 172.7337,
+     "min": 157.8253,
+     "p50": 170.0995,
+     "p95": 186.2788,
+     "p99": 190.9753
+    }
+   },
+   {
+    "block_weight_wu": 3995606,
+    "cache_mode": "cold_script_cache",
+    "connect_block_ms": {
+     "count": 11,
+     "max": 98.05,
+     "mean": 79.9582,
+     "min": 72.29,
+     "p50": 76.48,
+     "p95": 97.695,
+     "p99": 97.979
+    },
+    "connect_total_ms": {
+     "count": 11,
+     "max": 97.89,
+     "mean": 79.8209,
+     "min": 72.16,
+     "p50": 76.34,
+     "p95": 97.545,
+     "p99": 97.821
+    },
+    "cpu_pinned": null,
+    "expected_reject_reason": null,
+    "id": "E1-SLH-DSA-SHA2-128f/valid/par0/cold",
+    "inputs": 231,
+    "measurement_kind": "executed_node",
+    "node_cpu_delta_ms": {
+     "count": 11,
+     "max": 1080.0,
+     "mean": 873.6364,
+     "min": 800.0,
+     "p50": 850.0,
+     "p95": 1015.0,
+     "p99": 1067.0
+    },
+    "par": 0,
+    "par_description": "default multi-threaded (-par=0 on 10 logical CPUs)",
+    "peak_rss_kib": {
+     "count": 11,
+     "max": 81744.0,
+     "mean": 81406.1818,
+     "min": 81012.0,
+     "p50": 81440.0,
+     "p95": 81712.0,
+     "p99": 81737.6
+    },
+    "raw_connect_block_ms": [
+     98.05,
+     74.89,
+     78.11,
+     74.75,
+     76.48,
+     79.46,
+     77.15,
+     97.34,
+     72.29,
+     76.45,
+     74.57
+    ],
+    "raw_node_cpu_delta_ms": [
+     1080.0,
+     820.0,
+     830.0,
+     850.0,
+     860.0,
+     870.0,
+     860.0,
+     950.0,
+     800.0,
+     850.0,
+     840.0
+    ],
+    "raw_peak_rss_kib": [
+     81440,
+     81680,
+     81744,
+     81012,
+     81368,
+     81612,
+     81456,
+     81592,
+     81180,
+     81284,
+     81100
+    ],
+    "raw_verify_txins_ms": [
+     97.58,
+     74.5,
+     77.65,
+     74.3,
+     76.06,
+     78.99,
+     76.66,
+     96.94,
+     71.76,
+     76.06,
+     74.06
+    ],
+    "raw_wall_submitblock_ms": [
+     242.3237,
+     202.4243,
+     209.4253,
+     216.1471,
+     207.2232,
+     204.1624,
+     202.9501,
+     235.5276,
+     195.4864,
+     202.993,
+     205.5555
+    ],
+    "repetitions": 11,
+    "sample_bench_log": [
+     "2026-12-20T22:54:22Z [bench]       - Connect 2 transactions: 0.85ms (0.426ms/tx, 0.004ms/txin) [0.00s (0.85ms/blk)]",
+     "2026-12-20T22:54:22Z [bench]     - Verify 231 txins: 97.58ms (0.422ms/txin) [0.10s (97.58ms/blk)]",
+     "2026-12-20T22:54:22Z [bench]   - Connect total: 97.89ms [0.10s (97.89ms/blk)]",
+     "2026-12-20T22:54:22Z [bench]   - Connect postprocess: 0.08ms [0.00s (0.08ms/blk)]",
+     "2026-12-20T22:54:22Z [bench] - Connect block: 98.05ms [0.10s (98.05ms/blk)]"
+    ],
+    "scheme": "E1-SLH-DSA-SHA2-128f",
+    "tx_weight_wu": 3994666,
+    "validity": "valid",
+    "verify_ms_per_txin": {
+     "count": 11,
+     "max": 0.422,
+     "mean": 0.3443,
+     "min": 0.311,
+     "p50": 0.329,
+     "p95": 0.421,
+     "p99": 0.4218
+    },
+    "verify_txins_ms": {
+     "count": 11,
+     "max": 97.58,
+     "mean": 79.5055,
+     "min": 71.76,
+     "p50": 76.06,
+     "p95": 97.26,
+     "p99": 97.516
+    },
+    "wall_submitblock_ms": {
+     "count": 11,
+     "max": 242.3237,
+     "mean": 211.2926,
+     "min": 195.4864,
+     "p50": 205.5555,
+     "p95": 238.9257,
+     "p99": 241.6441
+    }
+   },
+   {
+    "block_weight_wu": 3995606,
+    "cache_mode": "cold_script_cache",
+    "connect_txs_ms": {
+     "count": 11,
+     "max": 0.9,
+     "mean": 0.7418,
+     "min": 0.62,
+     "p50": 0.7,
+     "p95": 0.865,
+     "p99": 0.893
+    },
+    "cpu_pinned": null,
+    "expected_reject_reason": "mandatory-script-verify-flag-failed (P2MR-PQ R12: SLH-DSA signature verification failed)",
+    "id": "E1-SLH-DSA-SHA2-128f/invalid_last_input_R12/par0/cold",
+    "inputs": 231,
+    "measurement_kind": "executed_node",
+    "node_cpu_delta_ms": {
+     "count": 11,
+     "max": 760.0,
+     "mean": 635.4545,
+     "min": 530.0,
+     "p50": 630.0,
+     "p95": 725.0,
+     "p99": 753.0
+    },
+    "note": "Under -par=0 (multi-threaded), Bitcoin Core -debug=bench 'Connect 2 transactions' times only CCheckQueue job enqueueing; full parallel rejection work is captured by wall_submitblock_ms and node_cpu_delta_ms.",
+    "par": 0,
+    "par_description": "default multi-threaded (-par=0 on 10 logical CPUs)",
+    "peak_rss_kib": {
+     "count": 11,
+     "max": 81784.0,
+     "mean": 81472.3636,
+     "min": 81004.0,
+     "p50": 81476.0,
+     "p95": 81740.0,
+     "p99": 81775.2
+    },
+    "raw_connect_txs_ms": [
+     0.8,
+     0.62,
+     0.7,
+     0.81,
+     0.68,
+     0.67,
+     0.66,
+     0.81,
+     0.68,
+     0.9,
+     0.83
+    ],
+    "raw_node_cpu_delta_ms": [
+     610.0,
+     560.0,
+     590.0,
+     530.0,
+     690.0,
+     650.0,
+     610.0,
+     680.0,
+     630.0,
+     760.0,
+     680.0
+    ],
+    "raw_peak_rss_kib": [
+     81628,
+     81416,
+     81360,
+     81784,
+     81288,
+     81004,
+     81304,
+     81696,
+     81568,
+     81672,
+     81476
+    ],
+    "raw_wall_submitblock_ms": [
+     189.828,
+     192.5542,
+     170.1727,
+     170.6831,
+     192.2644,
+     183.8613,
+     173.0504,
+     202.0199,
+     177.8455,
+     224.5258,
+     224.7807
+    ],
+    "repetitions": 11,
+    "sample_bench_log": [
+     "2026-12-20T22:54:28Z [bench]       - Connect 2 transactions: 0.80ms (0.399ms/tx, 0.003ms/txin) [0.00s (0.80ms/blk)]"
+    ],
+    "scheme": "E1-SLH-DSA-SHA2-128f",
+    "tx_weight_wu": 3994666,
+    "validity": "invalid_last_input_R12",
+    "wall_submitblock_ms": {
+     "count": 11,
+     "max": 224.7807,
+     "mean": 191.0533,
+     "min": 170.1727,
+     "p50": 189.828,
+     "p95": 224.6533,
+     "p99": 224.7552
+    }
+   },
+   {
+    "block_weight_wu": 3995941,
+    "cache_mode": "cold_script_cache",
+    "connect_block_ms": {
+     "count": 11,
+     "max": 90.43,
+     "mean": 58.7273,
+     "min": 49.4,
+     "p50": 55.81,
+     "p95": 76.37,
+     "p99": 87.618
+    },
+    "connect_total_ms": {
+     "count": 11,
+     "max": 90.21,
+     "mean": 58.5436,
+     "min": 49.21,
+     "p50": 55.64,
+     "p95": 76.15,
+     "p99": 87.398
+    },
+    "cpu_pinned": null,
+    "expected_reject_reason": null,
+    "id": "E2-SLH-DSA-SHA2-128s/valid/par0/cold",
+    "inputs": 493,
+    "measurement_kind": "executed_node",
+    "node_cpu_delta_ms": {
+     "count": 11,
+     "max": 1020.0,
+     "mean": 699.0909,
+     "min": 600.0,
+     "p50": 660.0,
+     "p95": 880.0,
+     "p99": 992.0
+    },
+    "par": 0,
+    "par_description": "default multi-threaded (-par=0 on 10 logical CPUs)",
+    "peak_rss_kib": {
+     "count": 11,
+     "max": 81524.0,
+     "mean": 81153.4545,
+     "min": 80804.0,
+     "p50": 81192.0,
+     "p95": 81472.0,
+     "p99": 81513.6
+    },
+    "raw_connect_block_ms": [
+     90.43,
+     62.31,
+     55.36,
+     55.81,
+     49.7,
+     57.01,
+     54.74,
+     49.4,
+     61.64,
+     57.46,
+     52.14
+    ],
+    "raw_node_cpu_delta_ms": [
+     1020.0,
+     740.0,
+     660.0,
+     660.0,
+     600.0,
+     680.0,
+     650.0,
+     610.0,
+     740.0,
+     680.0,
+     650.0
+    ],
+    "raw_peak_rss_kib": [
+     81100,
+     80828,
+     81396,
+     81524,
+     81420,
+     80888,
+     81200,
+     80804,
+     81228,
+     81108,
+     81192
+    ],
+    "raw_verify_txins_ms": [
+     89.35,
+     61.32,
+     54.8,
+     55.23,
+     49.1,
+     56.36,
+     54.12,
+     48.77,
+     61.04,
+     56.89,
+     51.54
+    ],
+    "raw_wall_submitblock_ms": [
+     240.3165,
+     201.8955,
+     195.5983,
+     181.5985,
+     182.7661,
+     196.4812,
+     189.895,
+     190.2941,
+     205.3929,
+     188.9146,
+     204.1486
+    ],
+    "repetitions": 11,
+    "sample_bench_log": [
+     "2026-12-20T22:54:34Z [bench]       - Connect 2 transactions: 1.72ms (0.860ms/tx, 0.003ms/txin) [0.00s (1.72ms/blk)]",
+     "2026-12-20T22:54:34Z [bench]     - Verify 493 txins: 89.35ms (0.181ms/txin) [0.09s (89.35ms/blk)]",
+     "2026-12-20T22:54:34Z [bench]   - Connect total: 90.21ms [0.09s (90.21ms/blk)]",
+     "2026-12-20T22:54:34Z [bench]   - Connect postprocess: 0.08ms [0.00s (0.08ms/blk)]",
+     "2026-12-20T22:54:34Z [bench] - Connect block: 90.43ms [0.09s (90.43ms/blk)]"
+    ],
+    "scheme": "E2-SLH-DSA-SHA2-128s",
+    "tx_weight_wu": 3995001,
+    "validity": "valid",
+    "verify_ms_per_txin": {
+     "count": 11,
+     "max": 0.181,
+     "mean": 0.1177,
+     "min": 0.099,
+     "p50": 0.112,
+     "p95": 0.1525,
+     "p99": 0.1753
+    },
+    "verify_txins_ms": {
+     "count": 11,
+     "max": 89.35,
+     "mean": 58.0473,
+     "min": 48.77,
+     "p50": 55.23,
+     "p95": 75.335,
+     "p99": 86.547
+    },
+    "wall_submitblock_ms": {
+     "count": 11,
+     "max": 240.3165,
+     "mean": 197.9365,
+     "min": 181.5985,
+     "p50": 195.5983,
+     "p95": 222.8547,
+     "p99": 236.8241
+    }
+   },
+   {
+    "block_weight_wu": 3983006,
+    "cache_mode": "cold_script_cache",
+    "connect_block_ms": {
+     "count": 11,
+     "max": 88.3,
+     "mean": 75.2091,
+     "min": 69.91,
+     "p50": 73.28,
+     "p95": 84.135,
+     "p99": 87.467
+    },
+    "connect_total_ms": {
+     "count": 11,
+     "max": 88.08,
+     "mean": 75.06,
+     "min": 69.77,
+     "p50": 73.15,
+     "p95": 83.95,
+     "p99": 87.254
+    },
+    "cpu_pinned": null,
+    "expected_reject_reason": null,
+    "id": "E2-SLH-DSA-SHA2-128f/valid/par0/cold",
+    "inputs": 229,
+    "measurement_kind": "executed_node",
+    "node_cpu_delta_ms": {
+     "count": 11,
+     "max": 1000.0,
+     "mean": 857.2727,
+     "min": 800.0,
+     "p50": 840.0,
+     "p95": 955.0,
+     "p99": 991.0
+    },
+    "par": 0,
+    "par_description": "default multi-threaded (-par=0 on 10 logical CPUs)",
+    "peak_rss_kib": {
+     "count": 11,
+     "max": 81696.0,
+     "mean": 81337.0909,
+     "min": 81100.0,
+     "p50": 81300.0,
+     "p95": 81588.0,
+     "p99": 81674.4
+    },
+    "raw_connect_block_ms": [
+     78.75,
+     88.3,
+     73.28,
+     74.55,
+     70.69,
+     72.9,
+     69.91,
+     73.03,
+     79.97,
+     70.1,
+     75.82
+    ],
+    "raw_node_cpu_delta_ms": [
+     910.0,
+     1000.0,
+     850.0,
+     850.0,
+     810.0,
+     840.0,
+     800.0,
+     830.0,
+     900.0,
+     800.0,
+     840.0
+    ],
+    "raw_peak_rss_kib": [
+     81184,
+     81300,
+     81696,
+     81100,
+     81412,
+     81400,
+     81480,
+     81284,
+     81236,
+     81216,
+     81400
+    ],
+    "raw_verify_txins_ms": [
+     78.29,
+     87.73,
+     72.85,
+     74.17,
+     70.3,
+     72.46,
+     69.51,
+     72.59,
+     79.46,
+     69.69,
+     75.4
+    ],
+    "raw_wall_submitblock_ms": [
+     226.8407,
+     221.4746,
+     213.9441,
+     208.7377,
+     204.7446,
+     198.8193,
+     197.3423,
+     197.9301,
+     215.9011,
+     211.3688,
+     199.0639
+    ],
+    "repetitions": 11,
+    "sample_bench_log": [
+     "2026-12-20T22:54:40Z [bench]       - Connect 2 transactions: 0.89ms (0.447ms/tx, 0.004ms/txin) [0.00s (0.89ms/blk)]",
+     "2026-12-20T22:54:40Z [bench]     - Verify 229 txins: 78.29ms (0.342ms/txin) [0.08s (78.29ms/blk)]",
+     "2026-12-20T22:54:40Z [bench]   - Connect total: 78.61ms [0.08s (78.61ms/blk)]",
+     "2026-12-20T22:54:40Z [bench]   - Connect postprocess: 0.07ms [0.00s (0.07ms/blk)]",
+     "2026-12-20T22:54:40Z [bench] - Connect block: 78.75ms [0.08s (78.75ms/blk)]"
+    ],
+    "scheme": "E2-SLH-DSA-SHA2-128f",
+    "tx_weight_wu": 3982066,
+    "validity": "valid",
+    "verify_ms_per_txin": {
+     "count": 11,
+     "max": 0.383,
+     "mean": 0.3265,
+     "min": 0.304,
+     "p50": 0.318,
+     "p95": 0.365,
+     "p99": 0.3794
+    },
+    "verify_txins_ms": {
+     "count": 11,
+     "max": 87.73,
+     "mean": 74.7682,
+     "min": 69.51,
+     "p50": 72.85,
+     "p95": 83.595,
+     "p99": 86.903
+    },
+    "wall_submitblock_ms": {
+     "count": 11,
+     "max": 226.8407,
+     "mean": 208.7425,
+     "min": 197.3423,
+     "p50": 208.7377,
+     "p95": 224.1576,
+     "p99": 226.3041
+    }
+   },
+   {
+    "block_weight_wu": 3998922,
+    "cache_mode": "no_restart_nonstandard",
+    "connect_block_ms": {
+     "count": 3,
+     "max": 293.01,
+     "mean": 290.9433,
+     "min": 287.17,
+     "p50": 292.65,
+     "p95": 292.974,
+     "p99": 293.0028
+    },
+    "cpu_pinned": 0,
+    "expected_reject_reason": null,
+    "id": "E1-SLH-DSA-SHA2-128s/valid/par1/no_restart_nonstandard",
+    "inputs": 496,
+    "measurement_kind": "executed_node",
+    "note": "Single >400,000 WU transactions bypass mempool admission on invalidateblock, so Bitcoin Core does not cache their script execution across re-submissions; verification time stays cold-equivalent.",
+    "par": 1,
+    "par_description": "single-threaded (-par=1), repeated submitblock without restart (non-standard >400k WU tx)",
+    "peak_rss_kib": {
+     "count": 3,
+     "max": 191848.0,
+     "mean": 156456.0,
+     "min": 121064.0,
+     "p50": 156456.0,
+     "p95": 188308.8,
+     "p99": 191140.16
+    },
+    "raw_connect_block_ms": [
+     287.17,
+     292.65,
+     293.01
+    ],
+    "raw_peak_rss_kib": [
+     121064,
+     156456,
+     191848
+    ],
+    "raw_verify_txins_ms": [
+     286.53,
+     292.25,
+     292.57
+    ],
+    "raw_wall_submitblock_ms": [
+     442.7489,
+     428.0427,
+     435.4514
+    ],
+    "repetitions": 3,
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "tx_weight_wu": 3997982,
+    "validity": "valid",
+    "verify_txins_ms": {
+     "count": 3,
+     "max": 292.57,
+     "mean": 290.45,
+     "min": 286.53,
+     "p50": 292.25,
+     "p95": 292.538,
+     "p99": 292.5636
+    },
+    "wall_submitblock_ms": {
+     "count": 3,
+     "max": 442.7489,
+     "mean": 435.4143,
+     "min": 428.0427,
+     "p50": 435.4514,
+     "p95": 442.0191,
+     "p99": 442.6029
+    }
+   },
+   {
+    "block_weight_wu": 3995606,
+    "cache_mode": "no_restart_nonstandard",
+    "connect_block_ms": {
+     "count": 3,
+     "max": 403.78,
+     "mean": 395.8967,
+     "min": 386.81,
+     "p50": 397.1,
+     "p95": 403.112,
+     "p99": 403.6464
+    },
+    "cpu_pinned": 0,
+    "expected_reject_reason": null,
+    "id": "E1-SLH-DSA-SHA2-128f/valid/par1/no_restart_nonstandard",
+    "inputs": 231,
+    "measurement_kind": "executed_node",
+    "note": "Single >400,000 WU transactions bypass mempool admission on invalidateblock, so Bitcoin Core does not cache their script execution across re-submissions; verification time stays cold-equivalent.",
+    "par": 1,
+    "par_description": "single-threaded (-par=1), repeated submitblock without restart (non-standard >400k WU tx)",
+    "peak_rss_kib": {
+     "count": 3,
+     "max": 192136.0,
+     "mean": 156658.6667,
+     "min": 121180.0,
+     "p50": 156660.0,
+     "p95": 188588.4,
+     "p99": 191426.48
+    },
+    "raw_connect_block_ms": [
+     403.78,
+     386.81,
+     397.1
+    ],
+    "raw_peak_rss_kib": [
+     121180,
+     156660,
+     192136
+    ],
+    "raw_verify_txins_ms": [
+     403.44,
+     386.47,
+     396.84
+    ],
+    "raw_wall_submitblock_ms": [
+     532.7515,
+     531.2478,
+     530.5332
+    ],
+    "repetitions": 3,
+    "scheme": "E1-SLH-DSA-SHA2-128f",
+    "tx_weight_wu": 3994666,
+    "validity": "valid",
+    "verify_txins_ms": {
+     "count": 3,
+     "max": 403.44,
+     "mean": 395.5833,
+     "min": 386.47,
+     "p50": 396.84,
+     "p95": 402.78,
+     "p99": 403.308
+    },
+    "wall_submitblock_ms": {
+     "count": 3,
+     "max": 532.7515,
+     "mean": 531.5108,
+     "min": 530.5332,
+     "p50": 531.2478,
+     "p95": 532.6011,
+     "p99": 532.7214
+    }
+   },
+   {
+    "block_weight_wu": 398870,
+    "cache_mode": "cold_script_cache",
+    "connect_block_ms": {
+     "count": 3,
+     "max": 46.24,
+     "mean": 40.4233,
+     "min": 36.16,
+     "p50": 38.87,
+     "p95": 45.503,
+     "p99": 46.0926
+    },
+    "cpu_pinned": 0,
+    "expected_reject_reason": null,
+    "id": "E1-SLH-DSA-SHA2-128f/valid_max_standard_tx/par1/cold_script_cache",
+    "inputs": 23,
+    "measurement_kind": "executed_node",
+    "note": "23-input E1-128f standard transaction (397,930 WU <= 400,000 WU) comparing cold block validation against a block whose transaction was pre-validated in the mempool (script cache hit).",
+    "par": 1,
+    "par_description": "single-threaded (-par=1), 23-input standard tx (cold_script_cache)",
+    "peak_rss_kib": {
+     "count": 3,
+     "max": 56936.0,
+     "mean": 56797.3333,
+     "min": 56684.0,
+     "p50": 56772.0,
+     "p95": 56919.6,
+     "p99": 56932.72
+    },
+    "raw_connect_block_ms": [
+     46.24,
+     36.16,
+     38.87
+    ],
+    "raw_peak_rss_kib": [
+     56772,
+     56684,
+     56936
+    ],
+    "raw_verify_txins_ms": [
+     45.9,
+     36.01,
+     38.71
+    ],
+    "raw_wall_submitblock_ms": [
+     61.2715,
+     49.2126,
+     54.3833
+    ],
+    "repetitions": 3,
+    "scheme": "E1-SLH-DSA-SHA2-128f",
+    "tx_weight_wu": 397930,
+    "validity": "valid_max_standard_tx",
+    "verify_txins_ms": {
+     "count": 3,
+     "max": 45.9,
+     "mean": 40.2067,
+     "min": 36.01,
+     "p50": 38.71,
+     "p95": 45.181,
+     "p99": 45.7562
+    },
+    "wall_submitblock_ms": {
+     "count": 3,
+     "max": 61.2715,
+     "mean": 54.9558,
+     "min": 49.2126,
+     "p50": 54.3833,
+     "p95": 60.5827,
+     "p99": 61.1337
+    }
+   },
+   {
+    "block_weight_wu": 398870,
+    "cache_mode": "warm_mempool_script_cache",
+    "connect_block_ms": {
+     "count": 3,
+     "max": 0.2,
+     "mean": 0.1733,
+     "min": 0.16,
+     "p50": 0.16,
+     "p95": 0.196,
+     "p99": 0.1992
+    },
+    "cpu_pinned": 0,
+    "expected_reject_reason": null,
+    "id": "E1-SLH-DSA-SHA2-128f/valid_max_standard_tx/par1/warm_mempool_script_cache",
+    "inputs": 23,
+    "measurement_kind": "executed_node",
+    "note": "23-input E1-128f standard transaction (397,930 WU <= 400,000 WU) comparing cold block validation against a block whose transaction was pre-validated in the mempool (script cache hit).",
+    "par": 1,
+    "par_description": "single-threaded (-par=1), 23-input standard tx (warm_mempool_script_cache)",
+    "peak_rss_kib": {
+     "count": 3,
+     "max": 60132.0,
+     "mean": 60050.6667,
+     "min": 59900.0,
+     "p50": 60120.0,
+     "p95": 60130.8,
+     "p99": 60131.76
+    },
+    "raw_connect_block_ms": [
+     0.2,
+     0.16,
+     0.16
+    ],
+    "raw_peak_rss_kib": [
+     60132,
+     59900,
+     60120
+    ],
+    "raw_verify_txins_ms": [
+     0.03,
+     0.03,
+     0.02
+    ],
+    "raw_wall_submitblock_ms": [
+     15.4731,
+     12.8822,
+     13.7838
+    ],
+    "repetitions": 3,
+    "scheme": "E1-SLH-DSA-SHA2-128f",
+    "tx_weight_wu": 397930,
+    "validity": "valid_max_standard_tx",
+    "verify_txins_ms": {
+     "count": 3,
+     "max": 0.03,
+     "mean": 0.0267,
+     "min": 0.02,
+     "p50": 0.03,
+     "p95": 0.03,
+     "p99": 0.03
+    },
+    "wall_submitblock_ms": {
+     "count": 3,
+     "max": 15.4731,
+     "mean": 14.0464,
+     "min": 12.8822,
+     "p50": 13.7838,
+     "p95": 15.3042,
+     "p99": 15.4393
+    }
+   }
+  ],
+  "isolation": {
+   "chain": "regtest",
+   "connections": 0,
+   "localaddresses": [],
+   "totalbytesrecv": 0,
+   "totalbytessent": 0
+  },
+  "measurement_kind": "executed_node",
+  "mempool": [
+   {
+    "cache_mode": "distinct_tx_uncached",
+    "cpu_pinned": 0,
+    "id": "mempool/E1-SLH-DSA-SHA2-128s/1in-1out/valid",
+    "measurement_kind": "executed_node",
+    "node_peak_rss_kib": 59948,
+    "par": 1,
+    "raw_wall_ms": [
+     1.747,
+     1.6864,
+     1.7887,
+     1.975,
+     1.7139,
+     1.9386,
+     1.6602,
+     1.7963,
+     1.6704,
+     1.7323,
+     1.7234
+    ],
+    "reject_reason": null,
+    "repetitions": 11,
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "shape": "1-in-1-out",
+    "validity": "valid",
+    "wall_ms": {
+     "count": 11,
+     "max": 1.975,
+     "mean": 1.7666,
+     "min": 1.6602,
+     "p50": 1.7323,
+     "p95": 1.9568,
+     "p99": 1.9714
+    }
+   },
+   {
+    "cache_mode": "distinct_tx_uncached",
+    "cpu_pinned": 0,
+    "id": "mempool/E1-SLH-DSA-SHA2-128f/1in-1out/valid",
+    "measurement_kind": "executed_node",
+    "node_peak_rss_kib": 59948,
+    "par": 1,
+    "raw_wall_ms": [
+     3.8416,
+     4.0521,
+     4.2778,
+     4.0325,
+     4.0504,
+     3.9504,
+     4.1408,
+     3.9728,
+     3.8544,
+     3.9258,
+     4.2509
+    ],
+    "reject_reason": null,
+    "repetitions": 11,
+    "scheme": "E1-SLH-DSA-SHA2-128f",
+    "shape": "1-in-1-out",
+    "validity": "valid",
+    "wall_ms": {
+     "count": 11,
+     "max": 4.2778,
+     "mean": 4.0318,
+     "min": 3.8416,
+     "p50": 4.0325,
+     "p95": 4.2644,
+     "p99": 4.2751
+    }
+   },
+   {
+    "cache_mode": "distinct_tx_uncached",
+    "cpu_pinned": 0,
+    "id": "mempool/E2-SLH-DSA-SHA2-128s/1in-1out/valid",
+    "measurement_kind": "executed_node",
+    "node_peak_rss_kib": 59948,
+    "par": 1,
+    "raw_wall_ms": [
+     1.9882,
+     1.8878,
+     1.7788,
+     1.9101,
+     1.7729,
+     1.7499,
+     1.8047,
+     1.8022,
+     1.8105,
+     1.9001,
+     1.8009
+    ],
+    "reject_reason": null,
+    "repetitions": 11,
+    "scheme": "E2-SLH-DSA-SHA2-128s",
+    "shape": "1-in-1-out",
+    "validity": "valid",
+    "wall_ms": {
+     "count": 11,
+     "max": 1.9882,
+     "mean": 1.8369,
+     "min": 1.7499,
+     "p50": 1.8047,
+     "p95": 1.9491,
+     "p99": 1.9804
+    }
+   },
+   {
+    "cache_mode": "distinct_tx_uncached",
+    "cpu_pinned": 0,
+    "id": "mempool/E2-SLH-DSA-SHA2-128f/1in-1out/valid",
+    "measurement_kind": "executed_node",
+    "node_peak_rss_kib": 59948,
+    "par": 1,
+    "raw_wall_ms": [
+     3.7741,
+     4.1334,
+     3.9425,
+     4.1266,
+     4.0931,
+     3.9941,
+     4.203,
+     4.1712,
+     4.2112,
+     4.1409,
+     4.3944
+    ],
+    "reject_reason": null,
+    "repetitions": 11,
+    "scheme": "E2-SLH-DSA-SHA2-128f",
+    "shape": "1-in-1-out",
+    "validity": "valid",
+    "wall_ms": {
+     "count": 11,
+     "max": 4.3944,
+     "mean": 4.1077,
+     "min": 3.7741,
+     "p50": 4.1334,
+     "p95": 4.3028,
+     "p99": 4.3761
+    }
+   },
+   {
+    "cache_mode": "distinct_tx_uncached",
+    "cpu_pinned": 0,
+    "id": "mempool/E1-SLH-DSA-SHA2-128s/2in-2out/valid",
+    "measurement_kind": "executed_node",
+    "node_peak_rss_kib": 59948,
+    "par": 1,
+    "raw_wall_ms": [
+     2.953,
+     3.3395,
+     2.8243,
+     2.9098,
+     3.0517,
+     3.0334,
+     3.1807,
+     2.8754,
+     3.1653,
+     3.0627,
+     3.0793
+    ],
+    "reject_reason": null,
+    "repetitions": 11,
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "shape": "2-in-2-out",
+    "validity": "valid",
+    "wall_ms": {
+     "count": 11,
+     "max": 3.3395,
+     "mean": 3.0432,
+     "min": 2.8243,
+     "p50": 3.0517,
+     "p95": 3.2601,
+     "p99": 3.3236
+    }
+   },
+   {
+    "cache_mode": "distinct_tx_uncached",
+    "cpu_pinned": 0,
+    "id": "mempool/E1-SLH-DSA-SHA2-128f/2in-2out/valid",
+    "measurement_kind": "executed_node",
+    "node_peak_rss_kib": 59948,
+    "par": 1,
+    "raw_wall_ms": [
+     7.5771,
+     7.9129,
+     7.761,
+     8.148,
+     7.7901,
+     8.2973,
+     7.9469,
+     8.0937,
+     8.1011,
+     8.2794,
+     8.4281
+    ],
+    "reject_reason": null,
+    "repetitions": 11,
+    "scheme": "E1-SLH-DSA-SHA2-128f",
+    "shape": "2-in-2-out",
+    "validity": "valid",
+    "wall_ms": {
+     "count": 11,
+     "max": 8.4281,
+     "mean": 8.0305,
+     "min": 7.5771,
+     "p50": 8.0937,
+     "p95": 8.3627,
+     "p99": 8.415
+    }
+   },
+   {
+    "cache_mode": "distinct_tx_uncached",
+    "cpu_pinned": 0,
+    "id": "mempool/E1-SLH-DSA-SHA2-128s/1in-1out/invalid_R12_sig_bitflip",
+    "measurement_kind": "executed_node",
+    "node_peak_rss_kib": 59948,
+    "par": 1,
+    "raw_wall_ms": [
+     1.8795,
+     1.5776,
+     1.7625,
+     1.6718,
+     1.7763,
+     1.7823,
+     1.7813,
+     1.6719,
+     1.7148,
+     2.2402,
+     1.674
+    ],
+    "reject_reason": "mandatory-script-verify-flag-failed (P2MR-PQ R12: SLH-DSA signature verification failed)",
+    "repetitions": 11,
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "shape": "1-in-1-out",
+    "validity": "invalid_R12_sig_bitflip",
+    "wall_ms": {
+     "count": 11,
+     "max": 2.2402,
+     "mean": 1.7757,
+     "min": 1.5776,
+     "p50": 1.7625,
+     "p95": 2.0598,
+     "p99": 2.2041
+    }
+   },
+   {
+    "cache_mode": "distinct_tx_uncached",
+    "cpu_pinned": 0,
+    "id": "mempool/E1-SLH-DSA-SHA2-128f/1in-1out/invalid_R12_sig_bitflip",
+    "measurement_kind": "executed_node",
+    "node_peak_rss_kib": 59948,
+    "par": 1,
+    "raw_wall_ms": [
+     4.1695,
+     4.0136,
+     4.1009,
+     4.092,
+     4.1745,
+     4.1963,
+     4.2,
+     4.271,
+     4.1172,
+     4.1965,
+     4.2436
+    ],
+    "reject_reason": "mandatory-script-verify-flag-failed (P2MR-PQ R12: SLH-DSA signature verification failed)",
+    "repetitions": 11,
+    "scheme": "E1-SLH-DSA-SHA2-128f",
+    "shape": "1-in-1-out",
+    "validity": "invalid_R12_sig_bitflip",
+    "wall_ms": {
+     "count": 11,
+     "max": 4.271,
+     "mean": 4.1614,
+     "min": 4.0136,
+     "p50": 4.1745,
+     "p95": 4.2573,
+     "p99": 4.2683
+    }
+   },
+   {
+    "cache_mode": "distinct_tx_uncached",
+    "cpu_pinned": 0,
+    "id": "mempool/E1-SLH-DSA-SHA2-128s/1in-1out/invalid_R6_merkle_mismatch",
+    "measurement_kind": "executed_node",
+    "node_peak_rss_kib": 59948,
+    "par": 1,
+    "raw_wall_ms": [
+     0.8032,
+     0.7744,
+     0.7992,
+     0.7565,
+     0.7554,
+     0.7596,
+     0.7683,
+     0.8287,
+     0.7817,
+     0.9059,
+     0.761
+    ],
+    "reject_reason": "mandatory-script-verify-flag-failed (P2MR-PQ R6: Merkle root does not match the witness program)",
+    "repetitions": 11,
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "shape": "1-in-1-out",
+    "validity": "invalid_R6_merkle_mismatch",
+    "wall_ms": {
+     "count": 11,
+     "max": 0.9059,
+     "mean": 0.7904,
+     "min": 0.7554,
+     "p50": 0.7744,
+     "p95": 0.8673,
+     "p99": 0.8982
+    }
+   }
+  ],
+  "tx_shapes": [
+   {
+    "id": "E1-SLH-DSA-SHA2-128s/m0/1-in-1-out",
+    "inputs": 1,
+    "matches_serialization": true,
+    "measurement_kind": "executed_node",
+    "merkle_depth": 0,
+    "mined_in_block": true,
+    "node_size_bytes": 7992,
+    "node_vsize_vb": 2069,
+    "node_weight_wu": 8274,
+    "outputs": 1,
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "serialized_vsize_vb": 2069,
+    "serialized_weight_wu": 8274,
+    "shape": "1-in-1-out"
+   },
+   {
+    "id": "E1-SLH-DSA-SHA2-128f/m0/1-in-1-out",
+    "inputs": 1,
+    "matches_serialization": true,
+    "measurement_kind": "executed_node",
+    "merkle_depth": 0,
+    "mined_in_block": true,
+    "node_size_bytes": 17224,
+    "node_vsize_vb": 4377,
+    "node_weight_wu": 17506,
+    "outputs": 1,
+    "scheme": "E1-SLH-DSA-SHA2-128f",
+    "serialized_vsize_vb": 4377,
+    "serialized_weight_wu": 17506,
+    "shape": "1-in-1-out"
+   },
+   {
+    "id": "E2-SLH-DSA-SHA2-128s/m0/1-in-1-out",
+    "inputs": 1,
+    "matches_serialization": true,
+    "measurement_kind": "executed_node",
+    "merkle_depth": 0,
+    "mined_in_block": true,
+    "node_size_bytes": 8035,
+    "node_vsize_vb": 2080,
+    "node_weight_wu": 8317,
+    "outputs": 1,
+    "scheme": "E2-SLH-DSA-SHA2-128s",
+    "serialized_vsize_vb": 2080,
+    "serialized_weight_wu": 8317,
+    "shape": "1-in-1-out"
+   },
+   {
+    "id": "E2-SLH-DSA-SHA2-128f/m0/1-in-1-out",
+    "inputs": 1,
+    "matches_serialization": true,
+    "measurement_kind": "executed_node",
+    "merkle_depth": 0,
+    "mined_in_block": true,
+    "node_size_bytes": 17320,
+    "node_vsize_vb": 4401,
+    "node_weight_wu": 17602,
+    "outputs": 1,
+    "scheme": "E2-SLH-DSA-SHA2-128f",
+    "serialized_vsize_vb": 4401,
+    "serialized_weight_wu": 17602,
+    "shape": "1-in-1-out"
+   },
+   {
+    "id": "E1-SLH-DSA-SHA2-128s/m1/1-in-1-out",
+    "inputs": 1,
+    "matches_serialization": true,
+    "measurement_kind": "executed_node",
+    "merkle_depth": 1,
+    "mined_in_block": true,
+    "node_size_bytes": 8024,
+    "node_vsize_vb": 2077,
+    "node_weight_wu": 8306,
+    "outputs": 1,
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "serialized_vsize_vb": 2077,
+    "serialized_weight_wu": 8306,
+    "shape": "1-in-1-out"
+   },
+   {
+    "id": "E1-SLH-DSA-SHA2-128s/m0/1-in-2-out",
+    "inputs": 1,
+    "matches_serialization": true,
+    "measurement_kind": "executed_node",
+    "merkle_depth": 0,
+    "mined_in_block": true,
+    "node_size_bytes": 8035,
+    "node_vsize_vb": 2112,
+    "node_weight_wu": 8446,
+    "outputs": 2,
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "serialized_vsize_vb": 2112,
+    "serialized_weight_wu": 8446,
+    "shape": "1-in-2-out"
+   },
+   {
+    "id": "E1-SLH-DSA-SHA2-128f/m0/1-in-2-out",
+    "inputs": 1,
+    "matches_serialization": true,
+    "measurement_kind": "executed_node",
+    "merkle_depth": 0,
+    "mined_in_block": true,
+    "node_size_bytes": 17267,
+    "node_vsize_vb": 4420,
+    "node_weight_wu": 17678,
+    "outputs": 2,
+    "scheme": "E1-SLH-DSA-SHA2-128f",
+    "serialized_vsize_vb": 4420,
+    "serialized_weight_wu": 17678,
+    "shape": "1-in-2-out"
+   },
+   {
+    "id": "E1-SLH-DSA-SHA2-128s/m0/2-in-2-out",
+    "inputs": 2,
+    "matches_serialization": true,
+    "measurement_kind": "executed_node",
+    "merkle_depth": 0,
+    "mined_in_block": true,
+    "node_size_bytes": 15972,
+    "node_vsize_vb": 4127,
+    "node_weight_wu": 16506,
+    "outputs": 2,
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "serialized_vsize_vb": 4127,
+    "serialized_weight_wu": 16506,
+    "shape": "2-in-2-out"
+   },
+   {
+    "id": "E1-SLH-DSA-SHA2-128f/m0/2-in-2-out",
+    "inputs": 2,
+    "matches_serialization": true,
+    "measurement_kind": "executed_node",
+    "merkle_depth": 0,
+    "mined_in_block": true,
+    "node_size_bytes": 34436,
+    "node_vsize_vb": 8743,
+    "node_weight_wu": 34970,
+    "outputs": 2,
+    "scheme": "E1-SLH-DSA-SHA2-128f",
+    "serialized_vsize_vb": 8743,
+    "serialized_weight_wu": 34970,
+    "shape": "2-in-2-out"
+   },
+   {
+    "id": "E2-SLH-DSA-SHA2-128s/m0/2-in-2-out",
+    "inputs": 2,
+    "matches_serialization": true,
+    "measurement_kind": "executed_node",
+    "merkle_depth": 0,
+    "mined_in_block": true,
+    "node_size_bytes": 16058,
+    "node_vsize_vb": 4148,
+    "node_weight_wu": 16592,
+    "outputs": 2,
+    "scheme": "E2-SLH-DSA-SHA2-128s",
+    "serialized_vsize_vb": 4148,
+    "serialized_weight_wu": 16592,
+    "shape": "2-in-2-out"
+   },
+   {
+    "id": "E2-SLH-DSA-SHA2-128f/m0/2-in-2-out",
+    "inputs": 2,
+    "matches_serialization": true,
+    "measurement_kind": "executed_node",
+    "merkle_depth": 0,
+    "mined_in_block": true,
+    "node_size_bytes": 34628,
+    "node_vsize_vb": 8791,
+    "node_weight_wu": 35162,
+    "outputs": 2,
+    "scheme": "E2-SLH-DSA-SHA2-128f",
+    "serialized_vsize_vb": 8791,
+    "serialized_weight_wu": 35162,
+    "shape": "2-in-2-out"
+   }
+  ]
+ },
+ "library_only": {
+  "backend": "slhdsa-c (S16) via Python ctypes adapter",
+  "measurement_kind": "library_only",
+  "series": [
+   {
+    "context_bytes": 0,
+    "cpu_ms": {
+     "count": 15,
+     "max": 78.4413,
+     "mean": 72.8001,
+     "min": 67.2761,
+     "p50": 72.2038,
+     "p95": 78.1956,
+     "p99": 78.3922
+    },
+    "cpu_pinned": 0,
+    "deterministic_signing": true,
+    "id": "SLH-DSA-SHA2-128s/keygen",
+    "measurement_kind": "library_only",
+    "message_bytes": 32,
+    "operation": "keygen",
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "peak_rss_kib": 241328,
+    "raw_cpu_ms": [
+     70.5984,
+     71.6976,
+     74.5603,
+     73.3707,
+     78.0903,
+     77.4764,
+     74.9204,
+     67.2761,
+     72.2038,
+     69.782,
+     69.2973,
+     78.4413,
+     74.1892,
+     71.8712,
+     68.2264
+    ],
+    "raw_wall_ms": [
+     69.58,
+     70.6653,
+     73.4877,
+     72.3114,
+     76.9844,
+     76.3606,
+     73.8528,
+     66.3068,
+     71.2012,
+     68.7778,
+     68.2995,
+     77.3092,
+     73.1344,
+     70.8431,
+     67.245
+    ],
+    "repetitions": 15,
+    "wall_ms": {
+     "count": 15,
+     "max": 77.3092,
+     "mean": 71.7573,
+     "min": 66.3068,
+     "p50": 71.2012,
+     "p95": 77.0818,
+     "p99": 77.2637
+    },
+    "warmups": 1
+   },
+   {
+    "context_bytes": 0,
+    "cpu_ms": {
+     "count": 11,
+     "max": 629.4763,
+     "mean": 578.2852,
+     "min": 552.6704,
+     "p50": 574.3382,
+     "p95": 611.4296,
+     "p99": 625.867
+    },
+    "cpu_pinned": 0,
+    "deterministic_signing": true,
+    "id": "SLH-DSA-SHA2-128s/sign",
+    "measurement_kind": "library_only",
+    "message_bytes": 32,
+    "operation": "sign",
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "peak_rss_kib": 241328,
+    "raw_cpu_ms": [
+     574.3382,
+     629.4763,
+     552.6704,
+     585.0567,
+     566.1185,
+     593.3828,
+     571.8094,
+     569.0577,
+     581.3918,
+     578.4344,
+     559.4015
+    ],
+    "raw_wall_ms": [
+     566.2139,
+     620.59,
+     550.5241,
+     576.6815,
+     558.0433,
+     585.0256,
+     568.2433,
+     562.4401,
+     574.7398,
+     571.7568,
+     555.4692
+    ],
+    "repetitions": 11,
+    "wall_ms": {
+     "count": 11,
+     "max": 620.59,
+     "mean": 571.7934,
+     "min": 550.5241,
+     "p50": 568.2433,
+     "p95": 602.8078,
+     "p99": 617.0336
+    },
+    "warmups": 1
+   },
+   {
+    "context_bytes": 0,
+    "cpu_ms": {
+     "count": 31,
+     "max": 0.6433,
+     "mean": 0.5667,
+     "min": 0.5372,
+     "p50": 0.5649,
+     "p95": 0.5948,
+     "p99": 0.63
+    },
+    "cpu_pinned": 0,
+    "deterministic_signing": true,
+    "id": "SLH-DSA-SHA2-128s/verify_valid",
+    "measurement_kind": "library_only",
+    "message_bytes": 32,
+    "operation": "verify_valid",
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "peak_rss_kib": 241328,
+    "raw_cpu_ms": [
+     0.5673,
+     0.5652,
+     0.5793,
+     0.5679,
+     0.5907,
+     0.5831,
+     0.5689,
+     0.5372,
+     0.563,
+     0.565,
+     0.5542,
+     0.5585,
+     0.573,
+     0.5543,
+     0.6433,
+     0.5989,
+     0.5541,
+     0.5495,
+     0.5662,
+     0.5659,
+     0.5648,
+     0.5535,
+     0.5649,
+     0.554,
+     0.5496,
+     0.5834,
+     0.5696,
+     0.5542,
+     0.5496,
+     0.5646,
+     0.5539
+    ],
+    "raw_wall_ms": [
+     0.5589,
+     0.5579,
+     0.5711,
+     0.5606,
+     0.5823,
+     0.5748,
+     0.5616,
+     0.5303,
+     0.5558,
+     0.5569,
+     0.547,
+     0.5512,
+     0.5648,
+     0.5471,
+     0.6328,
+     0.5902,
+     0.5468,
+     0.5425,
+     0.5585,
+     0.5579,
+     0.5568,
+     0.5464,
+     0.5569,
+     0.5468,
+     0.5427,
+     0.5752,
+     0.5615,
+     0.547,
+     0.5427,
+     0.5565,
+     0.5466
+    ],
+    "repetitions": 31,
+    "wall_ms": {
+     "count": 31,
+     "max": 0.6328,
+     "mean": 0.559,
+     "min": 0.5303,
+     "p50": 0.5569,
+     "p95": 0.5862,
+     "p99": 0.62
+    },
+    "warmups": 1
+   },
+   {
+    "context_bytes": 0,
+    "cpu_ms": {
+     "count": 31,
+     "max": 0.578,
+     "mean": 0.5355,
+     "min": 0.497,
+     "p50": 0.5362,
+     "p95": 0.568,
+     "p99": 0.5777
+    },
+    "cpu_pinned": 0,
+    "deterministic_signing": true,
+    "id": "SLH-DSA-SHA2-128s/verify_invalid_sig_bitflip",
+    "measurement_kind": "library_only",
+    "message_bytes": 32,
+    "operation": "verify_invalid_sig_bitflip",
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "peak_rss_kib": 241328,
+    "raw_cpu_ms": [
+     0.5326,
+     0.5372,
+     0.55,
+     0.5258,
+     0.5214,
+     0.5362,
+     0.5573,
+     0.548,
+     0.5771,
+     0.5589,
+     0.5458,
+     0.5432,
+     0.5128,
+     0.5018,
+     0.497,
+     0.5382,
+     0.5368,
+     0.5355,
+     0.5214,
+     0.5364,
+     0.5259,
+     0.5213,
+     0.5216,
+     0.578,
+     0.5266,
+     0.5283,
+     0.5298,
+     0.5394,
+     0.5512,
+     0.5266,
+     0.5384
+    ],
+    "raw_wall_ms": [
+     0.5247,
+     0.5294,
+     0.5421,
+     0.5191,
+     0.5148,
+     0.5285,
+     0.55,
+     0.5409,
+     0.5689,
+     0.5509,
+     0.5382,
+     0.5363,
+     0.5054,
+     0.4952,
+     0.4906,
+     0.531,
+     0.5291,
+     0.5286,
+     0.5147,
+     0.5287,
+     0.5191,
+     0.5147,
+     0.515,
+     0.5697,
+     0.5197,
+     0.5213,
+     0.5229,
+     0.5314,
+     0.5432,
+     0.5199,
+     0.5312
+    ],
+    "repetitions": 31,
+    "wall_ms": {
+     "count": 31,
+     "max": 0.5697,
+     "mean": 0.5282,
+     "min": 0.4906,
+     "p50": 0.5286,
+     "p95": 0.5599,
+     "p99": 0.5695
+    },
+    "warmups": 1
+   },
+   {
+    "context_bytes": 0,
+    "cpu_ms": {
+     "count": 15,
+     "max": 1.2663,
+     "mean": 1.0523,
+     "min": 0.9692,
+     "p50": 1.0492,
+     "p95": 1.1885,
+     "p99": 1.2507
+    },
+    "cpu_pinned": 0,
+    "deterministic_signing": true,
+    "id": "SLH-DSA-SHA2-128f/keygen",
+    "measurement_kind": "library_only",
+    "message_bytes": 32,
+    "operation": "keygen",
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "peak_rss_kib": 241328,
+    "raw_cpu_ms": [
+     1.1552,
+     1.137,
+     1.2663,
+     1.101,
+     1.0038,
+     0.9801,
+     0.9698,
+     0.9928,
+     0.9692,
+     0.9798,
+     0.9694,
+     1.0706,
+     1.0598,
+     1.0492,
+     1.0807
+    ],
+    "raw_wall_ms": [
+     1.1382,
+     1.1229,
+     1.2487,
+     1.0864,
+     0.9914,
+     0.9673,
+     0.9578,
+     0.9799,
+     0.9572,
+     0.967,
+     0.9575,
+     1.0567,
+     1.046,
+     1.0355,
+     1.0671
+    ],
+    "repetitions": 15,
+    "wall_ms": {
+     "count": 15,
+     "max": 1.2487,
+     "mean": 1.0386,
+     "min": 0.9572,
+     "p50": 1.0355,
+     "p95": 1.1713,
+     "p99": 1.2332
+    },
+    "warmups": 1
+   },
+   {
+    "context_bytes": 0,
+    "cpu_ms": {
+     "count": 15,
+     "max": 31.4025,
+     "mean": 27.5387,
+     "min": 24.5606,
+     "p50": 27.1834,
+     "p95": 31.2665,
+     "p99": 31.3753
+    },
+    "cpu_pinned": 0,
+    "deterministic_signing": true,
+    "id": "SLH-DSA-SHA2-128f/sign",
+    "measurement_kind": "library_only",
+    "message_bytes": 32,
+    "operation": "sign",
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "peak_rss_kib": 241328,
+    "raw_cpu_ms": [
+     28.2926,
+     26.6374,
+     27.9807,
+     31.2082,
+     26.7398,
+     29.6637,
+     26.3694,
+     24.9985,
+     24.7318,
+     24.5606,
+     24.5711,
+     27.1834,
+     29.434,
+     31.4025,
+     29.3063
+    ],
+    "raw_wall_ms": [
+     27.9582,
+     26.3235,
+     27.651,
+     30.8408,
+     26.4246,
+     29.3151,
+     26.0716,
+     24.7032,
+     24.4493,
+     24.2709,
+     24.2816,
+     26.863,
+     29.0967,
+     31.0313,
+     28.9702
+    ],
+    "repetitions": 15,
+    "wall_ms": {
+     "count": 15,
+     "max": 31.0313,
+     "mean": 27.2167,
+     "min": 24.2709,
+     "p50": 26.863,
+     "p95": 30.898,
+     "p99": 31.0046
+    },
+    "warmups": 1
+   },
+   {
+    "context_bytes": 0,
+    "cpu_ms": {
+     "count": 31,
+     "max": 1.9033,
+     "mean": 1.7932,
+     "min": 1.7007,
+     "p50": 1.786,
+     "p95": 1.891,
+     "p99": 1.9026
+    },
+    "cpu_pinned": 0,
+    "deterministic_signing": true,
+    "id": "SLH-DSA-SHA2-128f/verify_valid",
+    "measurement_kind": "library_only",
+    "message_bytes": 32,
+    "operation": "verify_valid",
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "peak_rss_kib": 241328,
+    "raw_cpu_ms": [
+     1.8812,
+     1.8747,
+     1.7876,
+     1.8693,
+     1.9009,
+     1.8525,
+     1.7951,
+     1.7636,
+     1.756,
+     1.7758,
+     1.7681,
+     1.7048,
+     1.7726,
+     1.841,
+     1.7581,
+     1.7792,
+     1.8018,
+     1.786,
+     1.7007,
+     1.8189,
+     1.7218,
+     1.7943,
+     1.9033,
+     1.769,
+     1.7421,
+     1.8081,
+     1.7544,
+     1.7559,
+     1.7867,
+     1.8068,
+     1.7576
+    ],
+    "raw_wall_ms": [
+     1.8567,
+     1.8509,
+     1.7648,
+     1.8456,
+     1.8767,
+     1.8287,
+     1.7724,
+     1.7413,
+     1.7338,
+     1.7535,
+     1.7457,
+     1.6833,
+     1.7501,
+     1.8172,
+     1.7353,
+     1.7567,
+     1.7789,
+     1.7632,
+     1.6791,
+     1.7958,
+     1.7001,
+     1.7715,
+     1.879,
+     1.7458,
+     1.7199,
+     1.7853,
+     1.7323,
+     1.7337,
+     1.764,
+     1.784,
+     1.7352
+    ],
+    "repetitions": 31,
+    "wall_ms": {
+     "count": 31,
+     "max": 1.879,
+     "mean": 1.7703,
+     "min": 1.6791,
+     "p50": 1.7632,
+     "p95": 1.8667,
+     "p99": 1.8783
+    },
+    "warmups": 1
+   },
+   {
+    "context_bytes": 0,
+    "cpu_ms": {
+     "count": 31,
+     "max": 1.9558,
+     "mean": 1.7919,
+     "min": 1.725,
+     "p50": 1.7716,
+     "p95": 1.9366,
+     "p99": 1.9551
+    },
+    "cpu_pinned": 0,
+    "deterministic_signing": true,
+    "id": "SLH-DSA-SHA2-128f/verify_invalid_sig_bitflip",
+    "measurement_kind": "library_only",
+    "message_bytes": 32,
+    "operation": "verify_invalid_sig_bitflip",
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "peak_rss_kib": 241328,
+    "raw_cpu_ms": [
+     1.8032,
+     1.7821,
+     1.9558,
+     1.8154,
+     1.8063,
+     1.7871,
+     1.7757,
+     1.9534,
+     1.7534,
+     1.8112,
+     1.7539,
+     1.7921,
+     1.8026,
+     1.7503,
+     1.7599,
+     1.7526,
+     1.9199,
+     1.7649,
+     1.7675,
+     1.8034,
+     1.7568,
+     1.7613,
+     1.7297,
+     1.725,
+     1.8059,
+     1.8666,
+     1.7638,
+     1.7716,
+     1.7512,
+     1.7496,
+     1.7559
+    ],
+    "raw_wall_ms": [
+     1.7655,
+     1.7594,
+     1.9308,
+     1.7924,
+     1.7831,
+     1.7643,
+     1.7534,
+     1.9269,
+     1.731,
+     1.7881,
+     1.7315,
+     1.7693,
+     1.7792,
+     1.7285,
+     1.7375,
+     1.7303,
+     1.8947,
+     1.7423,
+     1.7451,
+     1.7803,
+     1.7343,
+     1.7389,
+     1.7082,
+     1.7031,
+     1.7826,
+     1.8426,
+     1.7413,
+     1.749,
+     1.7288,
+     1.727,
+     1.7323
+    ],
+    "repetitions": 31,
+    "wall_ms": {
+     "count": 31,
+     "max": 1.9308,
+     "mean": 1.7684,
+     "min": 1.7031,
+     "p50": 1.749,
+     "p95": 1.9108,
+     "p99": 1.9296
+    },
+    "warmups": 1
+   }
+  ]
+ },
+ "limitations": [
+  "Single host (x86-64 WSL2 Ubuntu 24.04 without SHA-NI hardware acceleration). Cross-architecture (ARM/modest hardware), native Linux, and non-glibc measurements remain open (C235, C332).",
+  "CPU frequency governor is uncontrolled inside WSL2 (managed by the Windows host OS). Single-threaded runs (-par=1 and library_only) control core affinity (CPU 0); multi-threaded (-par=0) runs use all logical CPUs.",
+  "This prototype is an experimental regtest-only candidate: it selects no final cryptographic primitive, parameter set, or witness/leaf format, makes no security claim, and changes no Bitcoin consensus or mainnet rules.",
+  "Independent human expert review (gates G2 and G5) has not occurred. AI-authored code and benchmarks are never a substitute for independent human cryptographer and Bitcoin consensus review.",
+  "Full-block benchmarks test synthetic homogeneous single-transaction blocks with OP_TRUE outputs and no P2P relay, disk IBD history, or mixed mempool contention.",
+  "SHRINCS (S04/S203), SP 800-230 ipd (S36), ePrint 2025/2203 reduced-budget sets (S03), ML-DSA-65 (S64), and external threads such as Delving #3446 are NOT reproduced or executed here.",
+  "Feerates (1, 5, 10, 20, 50, 100 sat/vB) are illustrative arithmetic examples, not fee-market predictions."
+ ],
+ "reproduction_command": "benchmarks/reproduce_r38.sh WORK_DIR OUT_DIR",
+ "schema_version": "r38-bench-v1",
+ "serialization_only": {
+  "feerate_rationale": "Illustrative arithmetic examples only, not fee predictions: 1 sat/vB is Bitcoin Core v29.0 DEFAULT_MIN_RELAY_TX_FEE (1000 sat/kvB, S40 src/policy/policy.h); 5, 10, 20, 50, and 100 sat/vB span illustrative low-to-congested fee-market regimes.",
+  "feerates_sat_per_vb": [
+   1,
+   5,
+   10,
+   20,
+   50,
+   100
+  ],
+  "measurement_kind": "serialization_only",
+  "rows": [
+   {
+    "encoding": "P2TR-keypath",
+    "fee_ratio_vs_p2tr_same_shape": 1.0,
+    "fees": [
+     {
+      "fee_btc": 1.11e-06,
+      "fee_sats": 111,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 5.55e-06,
+      "fee_sats": 555,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 1.11e-05,
+      "fee_sats": 1110,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 2.22e-05,
+      "fee_sats": 2220,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 5.55e-05,
+      "fee_sats": 5550,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.000111,
+      "fee_sats": 11100,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 9009,
+    "illustrative_tps_upper_bound": 15.015,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 57.5,
+    "marginal_input_weight_wu": 230,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "Classical Taproot key-path baseline (64 B Schnorr sig, 66 B witness/in).",
+    "outputs": 1,
+    "parameter_set": "BIP340-Schnorr",
+    "scheme": "classical-P2TR-keypath",
+    "shape": "1-in-1-out",
+    "stripped_bytes": 94,
+    "total_bytes": 162,
+    "vsize_vb": 111,
+    "weight_wu": 444,
+    "witness_bytes_per_input": 66,
+    "witness_bytes_total": 68
+   },
+   {
+    "encoding": "P2TR-keypath",
+    "fee_ratio_vs_p2tr_same_shape": 1.0,
+    "fees": [
+     {
+      "fee_btc": 1.54e-06,
+      "fee_sats": 154,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 7.7e-06,
+      "fee_sats": 770,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 1.54e-05,
+      "fee_sats": 1540,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 3.08e-05,
+      "fee_sats": 3080,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 7.7e-05,
+      "fee_sats": 7700,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.000154,
+      "fee_sats": 15400,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 6493,
+    "illustrative_tps_upper_bound": 10.8217,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 57.5,
+    "marginal_input_weight_wu": 230,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "Classical Taproot key-path baseline (64 B Schnorr sig, 66 B witness/in).",
+    "outputs": 2,
+    "parameter_set": "BIP340-Schnorr",
+    "scheme": "classical-P2TR-keypath",
+    "shape": "1-in-2-out",
+    "stripped_bytes": 137,
+    "total_bytes": 205,
+    "vsize_vb": 154,
+    "weight_wu": 616,
+    "witness_bytes_per_input": 66,
+    "witness_bytes_total": 68
+   },
+   {
+    "encoding": "P2TR-keypath",
+    "fee_ratio_vs_p2tr_same_shape": 1.0,
+    "fees": [
+     {
+      "fee_btc": 2.12e-06,
+      "fee_sats": 212,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 1.06e-05,
+      "fee_sats": 1060,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 2.12e-05,
+      "fee_sats": 2120,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 4.24e-05,
+      "fee_sats": 4240,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.000106,
+      "fee_sats": 10600,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.000212,
+      "fee_sats": 21200,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 4728,
+    "illustrative_tps_upper_bound": 7.88,
+    "inputs": 2,
+    "marginal_input_vsize_vb": 57.5,
+    "marginal_input_weight_wu": 230,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "Classical Taproot key-path baseline (64 B Schnorr sig, 66 B witness/in).",
+    "outputs": 2,
+    "parameter_set": "BIP340-Schnorr",
+    "scheme": "classical-P2TR-keypath",
+    "shape": "2-in-2-out",
+    "stripped_bytes": 178,
+    "total_bytes": 312,
+    "vsize_vb": 212,
+    "weight_wu": 846,
+    "witness_bytes_per_input": 66,
+    "witness_bytes_total": 134
+   },
+   {
+    "encoding": "P2TR-keypath",
+    "fee_ratio_vs_p2tr_same_shape": 1.0,
+    "fees": [
+     {
+      "fee_btc": 6.29e-06,
+      "fee_sats": 629,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 3.145e-05,
+      "fee_sats": 3145,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 6.29e-05,
+      "fee_sats": 6290,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0001258,
+      "fee_sats": 12580,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0003145,
+      "fee_sats": 31450,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.000629,
+      "fee_sats": 62900,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 1591,
+    "illustrative_tps_upper_bound": 2.6517,
+    "inputs": 10,
+    "marginal_input_vsize_vb": 57.5,
+    "marginal_input_weight_wu": 230,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "Classical Taproot key-path baseline (64 B Schnorr sig, 66 B witness/in).",
+    "outputs": 1,
+    "parameter_set": "BIP340-Schnorr",
+    "scheme": "classical-P2TR-keypath",
+    "shape": "10-in-1-out",
+    "stripped_bytes": 463,
+    "total_bytes": 1125,
+    "vsize_vb": 629,
+    "weight_wu": 2514,
+    "witness_bytes_per_input": 66,
+    "witness_bytes_total": 662
+   },
+   {
+    "encoding": "BIP360-0xc0",
+    "fee_ratio_vs_p2tr_same_shape": 1.09,
+    "fees": [
+     {
+      "fee_btc": 1.21e-06,
+      "fee_sats": 121,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 6.05e-06,
+      "fee_sats": 605,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 1.21e-05,
+      "fee_sats": 1210,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 2.42e-05,
+      "fee_sats": 2420,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 6.05e-05,
+      "fee_sats": 6050,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.000121,
+      "fee_sats": 12100,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 8316,
+    "illustrative_tps_upper_bound": 13.86,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 66.75,
+    "marginal_input_weight_wu": 267,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "BIP 360 S65 depth-0 Schnorr script-path baseline (C03/C242; arithmetic only).",
+    "outputs": 1,
+    "parameter_set": "BIP340-Schnorr",
+    "scheme": "classical-BIP360-P2MR-Schnorr",
+    "shape": "1-in-1-out",
+    "stripped_bytes": 94,
+    "total_bytes": 199,
+    "vsize_vb": 121,
+    "weight_wu": 481,
+    "witness_bytes_per_input": 103,
+    "witness_bytes_total": 105
+   },
+   {
+    "encoding": "BIP360-0xc0",
+    "fee_ratio_vs_p2tr_same_shape": 1.08,
+    "fees": [
+     {
+      "fee_btc": 2.3e-06,
+      "fee_sats": 230,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 1.15e-05,
+      "fee_sats": 1150,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 2.3e-05,
+      "fee_sats": 2300,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 4.6e-05,
+      "fee_sats": 4600,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.000115,
+      "fee_sats": 11500,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00023,
+      "fee_sats": 23000,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 4347,
+    "illustrative_tps_upper_bound": 7.245,
+    "inputs": 2,
+    "marginal_input_vsize_vb": 66.75,
+    "marginal_input_weight_wu": 267,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "BIP 360 S65 depth-0 Schnorr script-path baseline (C03/C242; arithmetic only).",
+    "outputs": 2,
+    "parameter_set": "BIP340-Schnorr",
+    "scheme": "classical-BIP360-P2MR-Schnorr",
+    "shape": "2-in-2-out",
+    "stripped_bytes": 178,
+    "total_bytes": 386,
+    "vsize_vb": 230,
+    "weight_wu": 920,
+    "witness_bytes_per_input": 103,
+    "witness_bytes_total": 208
+   },
+   {
+    "encoding": "BIP360-0xc0",
+    "fee_ratio_vs_p2tr_same_shape": 1.16,
+    "fees": [
+     {
+      "fee_btc": 1.29e-06,
+      "fee_sats": 129,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 6.45e-06,
+      "fee_sats": 645,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 1.29e-05,
+      "fee_sats": 1290,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 2.58e-05,
+      "fee_sats": 2580,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 6.45e-05,
+      "fee_sats": 6450,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.000129,
+      "fee_sats": 12900,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 7797,
+    "illustrative_tps_upper_bound": 12.995,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 74.75,
+    "marginal_input_weight_wu": 299,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 1,
+    "note": "BIP 360 S65 depth-1 Schnorr script-path baseline (C03/C242; arithmetic only).",
+    "outputs": 1,
+    "parameter_set": "BIP340-Schnorr",
+    "scheme": "classical-BIP360-P2MR-Schnorr",
+    "shape": "1-in-1-out",
+    "stripped_bytes": 94,
+    "total_bytes": 231,
+    "vsize_vb": 129,
+    "weight_wu": 513,
+    "witness_bytes_per_input": 135,
+    "witness_bytes_total": 137
+   },
+   {
+    "encoding": "BIP360-0xc0",
+    "fee_ratio_vs_p2tr_same_shape": 1.16,
+    "fees": [
+     {
+      "fee_btc": 2.46e-06,
+      "fee_sats": 246,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 1.23e-05,
+      "fee_sats": 1230,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 2.46e-05,
+      "fee_sats": 2460,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 4.92e-05,
+      "fee_sats": 4920,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.000123,
+      "fee_sats": 12300,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.000246,
+      "fee_sats": 24600,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 4065,
+    "illustrative_tps_upper_bound": 6.775,
+    "inputs": 2,
+    "marginal_input_vsize_vb": 74.75,
+    "marginal_input_weight_wu": 299,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 1,
+    "note": "BIP 360 S65 depth-1 Schnorr script-path baseline (C03/C242; arithmetic only).",
+    "outputs": 2,
+    "parameter_set": "BIP340-Schnorr",
+    "scheme": "classical-BIP360-P2MR-Schnorr",
+    "shape": "2-in-2-out",
+    "stripped_bytes": 178,
+    "total_bytes": 450,
+    "vsize_vb": 246,
+    "weight_wu": 984,
+    "witness_bytes_per_input": 135,
+    "witness_bytes_total": 272
+   },
+   {
+    "encoding": "R04-C103",
+    "fee_ratio_vs_p2tr_same_shape": 18.64,
+    "fees": [
+     {
+      "fee_btc": 2.069e-05,
+      "fee_sats": 2069,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00010345,
+      "fee_sats": 10345,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0002069,
+      "fee_sats": 20690,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0004138,
+      "fee_sats": 41380,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0010345,
+      "fee_sats": 103450,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.002069,
+      "fee_sats": 206900,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 483,
+    "illustrative_tps_upper_bound": 0.805,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 2015.25,
+    "marginal_input_weight_wu": 8061,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "R04 C103 4-item placeholder fixture (7,897 / 17,129 B witness); invalid under BIP 360 0.13.0 (C241).",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "scheme": "R04-C103-fixture-SLH-DSA-SHA2-128s",
+    "shape": "1-in-1-out",
+    "stripped_bytes": 94,
+    "total_bytes": 7993,
+    "vsize_vb": 2069,
+    "weight_wu": 8275,
+    "witness_bytes_per_input": 7897,
+    "witness_bytes_total": 7899
+   },
+   {
+    "encoding": "R04-C103",
+    "fee_ratio_vs_p2tr_same_shape": 39.43,
+    "fees": [
+     {
+      "fee_btc": 4.377e-05,
+      "fee_sats": 4377,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00021885,
+      "fee_sats": 21885,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0004377,
+      "fee_sats": 43770,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0008754,
+      "fee_sats": 87540,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0021885,
+      "fee_sats": 218850,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.004377,
+      "fee_sats": 437700,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 228,
+    "illustrative_tps_upper_bound": 0.38,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 4323.25,
+    "marginal_input_weight_wu": 17293,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "R04 C103 4-item placeholder fixture (7,897 / 17,129 B witness); invalid under BIP 360 0.13.0 (C241).",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "scheme": "R04-C103-fixture-SLH-DSA-SHA2-128f",
+    "shape": "1-in-1-out",
+    "stripped_bytes": 94,
+    "total_bytes": 17225,
+    "vsize_vb": 4377,
+    "weight_wu": 17507,
+    "witness_bytes_per_input": 17129,
+    "witness_bytes_total": 17131
+   },
+   {
+    "encoding": "E1",
+    "fee_ratio_vs_p2tr_same_shape": 18.64,
+    "fees": [
+     {
+      "fee_btc": 2.069e-05,
+      "fee_sats": 2069,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00010345,
+      "fee_sats": 10345,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0002069,
+      "fee_sats": 20690,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0004138,
+      "fee_sats": 41380,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0010345,
+      "fee_sats": 103450,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.002069,
+      "fee_sats": 206900,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 483,
+    "illustrative_tps_upper_bound": 0.805,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 2015.0,
+    "marginal_input_weight_wu": 8060,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "shape": "1-in-1-out",
+    "stripped_bytes": 94,
+    "total_bytes": 7992,
+    "vsize_vb": 2069,
+    "weight_wu": 8274,
+    "witness_bytes_per_input": 7896,
+    "witness_bytes_total": 7898
+   },
+   {
+    "encoding": "E1",
+    "fee_ratio_vs_p2tr_same_shape": 13.71,
+    "fees": [
+     {
+      "fee_btc": 2.112e-05,
+      "fee_sats": 2112,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0001056,
+      "fee_sats": 10560,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0002112,
+      "fee_sats": 21120,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0004224,
+      "fee_sats": 42240,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.001056,
+      "fee_sats": 105600,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.002112,
+      "fee_sats": 211200,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 473,
+    "illustrative_tps_upper_bound": 0.7883,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 2015.0,
+    "marginal_input_weight_wu": 8060,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "",
+    "outputs": 2,
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "shape": "1-in-2-out",
+    "stripped_bytes": 137,
+    "total_bytes": 8035,
+    "vsize_vb": 2112,
+    "weight_wu": 8446,
+    "witness_bytes_per_input": 7896,
+    "witness_bytes_total": 7898
+   },
+   {
+    "encoding": "E1",
+    "fee_ratio_vs_p2tr_same_shape": 19.47,
+    "fees": [
+     {
+      "fee_btc": 4.127e-05,
+      "fee_sats": 4127,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00020635,
+      "fee_sats": 20635,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0004127,
+      "fee_sats": 41270,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0008254,
+      "fee_sats": 82540,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0020635,
+      "fee_sats": 206350,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.004127,
+      "fee_sats": 412700,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 242,
+    "illustrative_tps_upper_bound": 0.4033,
+    "inputs": 2,
+    "marginal_input_vsize_vb": 2015.0,
+    "marginal_input_weight_wu": 8060,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "",
+    "outputs": 2,
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "shape": "2-in-2-out",
+    "stripped_bytes": 178,
+    "total_bytes": 15972,
+    "vsize_vb": 4127,
+    "weight_wu": 16506,
+    "witness_bytes_per_input": 7896,
+    "witness_bytes_total": 15794
+   },
+   {
+    "encoding": "E1",
+    "fee_ratio_vs_p2tr_same_shape": 32.12,
+    "fees": [
+     {
+      "fee_btc": 0.00020204,
+      "fee_sats": 20204,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0010102,
+      "fee_sats": 101020,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0020204,
+      "fee_sats": 202040,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0040408,
+      "fee_sats": 404080,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.010102,
+      "fee_sats": 1010200,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.020204,
+      "fee_sats": 2020400,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 49,
+    "illustrative_tps_upper_bound": 0.0817,
+    "inputs": 10,
+    "marginal_input_vsize_vb": 2015.0,
+    "marginal_input_weight_wu": 8060,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "shape": "10-in-1-out",
+    "stripped_bytes": 463,
+    "total_bytes": 79425,
+    "vsize_vb": 20204,
+    "weight_wu": 80814,
+    "witness_bytes_per_input": 7896,
+    "witness_bytes_total": 78962
+   },
+   {
+    "encoding": "E1",
+    "fee_ratio_vs_p2tr_same_shape": 18.71,
+    "fees": [
+     {
+      "fee_btc": 2.077e-05,
+      "fee_sats": 2077,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00010385,
+      "fee_sats": 10385,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0002077,
+      "fee_sats": 20770,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0004154,
+      "fee_sats": 41540,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0010385,
+      "fee_sats": 103850,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.002077,
+      "fee_sats": 207700,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 481,
+    "illustrative_tps_upper_bound": 0.8017,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 2023.0,
+    "marginal_input_weight_wu": 8092,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 1,
+    "note": "",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "shape": "1-in-1-out",
+    "stripped_bytes": 94,
+    "total_bytes": 8024,
+    "vsize_vb": 2077,
+    "weight_wu": 8306,
+    "witness_bytes_per_input": 7928,
+    "witness_bytes_total": 7930
+   },
+   {
+    "encoding": "E1",
+    "fee_ratio_vs_p2tr_same_shape": 27.86,
+    "fees": [
+     {
+      "fee_btc": 3.093e-05,
+      "fee_sats": 3093,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00015465,
+      "fee_sats": 15465,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0003093,
+      "fee_sats": 30930,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0006186,
+      "fee_sats": 61860,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0015465,
+      "fee_sats": 154650,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.003093,
+      "fee_sats": 309300,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 323,
+    "illustrative_tps_upper_bound": 0.5383,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 3039.5,
+    "marginal_input_weight_wu": 12158,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 128,
+    "note": "",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "shape": "1-in-1-out",
+    "stripped_bytes": 94,
+    "total_bytes": 12090,
+    "vsize_vb": 3093,
+    "weight_wu": 12372,
+    "witness_bytes_per_input": 11994,
+    "witness_bytes_total": 11996
+   },
+   {
+    "encoding": "E1",
+    "fee_ratio_vs_p2tr_same_shape": 19.22,
+    "fees": [
+     {
+      "fee_btc": 2.133e-05,
+      "fee_sats": 2133,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00010665,
+      "fee_sats": 10665,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0002133,
+      "fee_sats": 21330,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0004266,
+      "fee_sats": 42660,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0010665,
+      "fee_sats": 106650,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.002133,
+      "fee_sats": 213300,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 468,
+    "illustrative_tps_upper_bound": 0.78,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 2079.5,
+    "marginal_input_weight_wu": 8318,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 8,
+    "note": "",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "shape": "1-in-1-out",
+    "stripped_bytes": 94,
+    "total_bytes": 8250,
+    "vsize_vb": 2133,
+    "weight_wu": 8532,
+    "witness_bytes_per_input": 8154,
+    "witness_bytes_total": 8156
+   },
+   {
+    "encoding": "E1",
+    "fees": [
+     {
+      "fee_btc": 0.00098789,
+      "fee_sats": 98789,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00493945,
+      "fee_sats": 493945,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0098789,
+      "fee_sats": 987890,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0197578,
+      "fee_sats": 1975780,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0493945,
+      "fee_sats": 4939450,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.098789,
+      "fee_sats": 9878900,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 10,
+    "illustrative_tps_upper_bound": 0.0167,
+    "inputs": 49,
+    "marginal_input_vsize_vb": 2015.0,
+    "marginal_input_weight_wu": 8060,
+    "max_standard_tx_weight_wu": 400000,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "Largest single transaction fitting MAX_STANDARD_TX_WEIGHT (400,000 WU) with 1 output.",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "shape": "max-standard-tx",
+    "stripped_bytes": 2062,
+    "total_bytes": 388968,
+    "vsize_vb": 98789,
+    "weight_plus_one_input_wu": 403214,
+    "weight_wu": 395154,
+    "witness_bytes_per_input": 7896,
+    "witness_bytes_total": 386906
+   },
+   {
+    "block_weight_plus_one_input_wu": 4006978,
+    "block_weight_wu": 3998918,
+    "encoding": "E1",
+    "fees": [
+     {
+      "fee_btc": 0.00999496,
+      "fee_sats": 999496,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0499748,
+      "fee_sats": 4997480,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0999496,
+      "fee_sats": 9994960,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.1998992,
+      "fee_sats": 19989920,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.499748,
+      "fee_sats": 49974800,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.999496,
+      "fee_sats": 99949600,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 1,
+    "illustrative_tps_upper_bound": 0.0017,
+    "inputs": 496,
+    "marginal_input_vsize_vb": 2015.0,
+    "marginal_input_weight_wu": 8060,
+    "max_block_weight_wu": 4000000,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "Largest single-tx block fitting MAX_BLOCK_WEIGHT (4,000,000 WU) with 1 output and a BIP 34/141 regtest coinbase (non-standard > 400,000 WU, consensus-valid).",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "scheme": "E1-SLH-DSA-SHA2-128s",
+    "shape": "max-block-single-tx",
+    "stripped_bytes": 20391,
+    "total_bytes": 3936809,
+    "vsize_vb": 999496,
+    "weight_wu": 3997982,
+    "witness_bytes_per_input": 7896,
+    "witness_bytes_total": 3916418
+   },
+   {
+    "encoding": "E1",
+    "fee_ratio_vs_p2tr_same_shape": 39.43,
+    "fees": [
+     {
+      "fee_btc": 4.377e-05,
+      "fee_sats": 4377,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00021885,
+      "fee_sats": 21885,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0004377,
+      "fee_sats": 43770,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0008754,
+      "fee_sats": 87540,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0021885,
+      "fee_sats": 218850,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.004377,
+      "fee_sats": 437700,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 228,
+    "illustrative_tps_upper_bound": 0.38,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 4323.0,
+    "marginal_input_weight_wu": 17292,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "scheme": "E1-SLH-DSA-SHA2-128f",
+    "shape": "1-in-1-out",
+    "stripped_bytes": 94,
+    "total_bytes": 17224,
+    "vsize_vb": 4377,
+    "weight_wu": 17506,
+    "witness_bytes_per_input": 17128,
+    "witness_bytes_total": 17130
+   },
+   {
+    "encoding": "E1",
+    "fee_ratio_vs_p2tr_same_shape": 28.7,
+    "fees": [
+     {
+      "fee_btc": 4.42e-05,
+      "fee_sats": 4420,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.000221,
+      "fee_sats": 22100,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.000442,
+      "fee_sats": 44200,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.000884,
+      "fee_sats": 88400,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00221,
+      "fee_sats": 221000,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00442,
+      "fee_sats": 442000,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 226,
+    "illustrative_tps_upper_bound": 0.3767,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 4323.0,
+    "marginal_input_weight_wu": 17292,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "",
+    "outputs": 2,
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "scheme": "E1-SLH-DSA-SHA2-128f",
+    "shape": "1-in-2-out",
+    "stripped_bytes": 137,
+    "total_bytes": 17267,
+    "vsize_vb": 4420,
+    "weight_wu": 17678,
+    "witness_bytes_per_input": 17128,
+    "witness_bytes_total": 17130
+   },
+   {
+    "encoding": "E1",
+    "fee_ratio_vs_p2tr_same_shape": 41.24,
+    "fees": [
+     {
+      "fee_btc": 8.743e-05,
+      "fee_sats": 8743,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00043715,
+      "fee_sats": 43715,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0008743,
+      "fee_sats": 87430,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0017486,
+      "fee_sats": 174860,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0043715,
+      "fee_sats": 437150,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.008743,
+      "fee_sats": 874300,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 114,
+    "illustrative_tps_upper_bound": 0.19,
+    "inputs": 2,
+    "marginal_input_vsize_vb": 4323.0,
+    "marginal_input_weight_wu": 17292,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "",
+    "outputs": 2,
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "scheme": "E1-SLH-DSA-SHA2-128f",
+    "shape": "2-in-2-out",
+    "stripped_bytes": 178,
+    "total_bytes": 34436,
+    "vsize_vb": 8743,
+    "weight_wu": 34970,
+    "witness_bytes_per_input": 17128,
+    "witness_bytes_total": 34258
+   },
+   {
+    "encoding": "E1",
+    "fee_ratio_vs_p2tr_same_shape": 68.81,
+    "fees": [
+     {
+      "fee_btc": 0.00043284,
+      "fee_sats": 43284,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0021642,
+      "fee_sats": 216420,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0043284,
+      "fee_sats": 432840,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0086568,
+      "fee_sats": 865680,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.021642,
+      "fee_sats": 2164200,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.043284,
+      "fee_sats": 4328400,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 23,
+    "illustrative_tps_upper_bound": 0.0383,
+    "inputs": 10,
+    "marginal_input_vsize_vb": 4323.0,
+    "marginal_input_weight_wu": 17292,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "scheme": "E1-SLH-DSA-SHA2-128f",
+    "shape": "10-in-1-out",
+    "stripped_bytes": 463,
+    "total_bytes": 171745,
+    "vsize_vb": 43284,
+    "weight_wu": 173134,
+    "witness_bytes_per_input": 17128,
+    "witness_bytes_total": 171282
+   },
+   {
+    "encoding": "E1",
+    "fee_ratio_vs_p2tr_same_shape": 39.5,
+    "fees": [
+     {
+      "fee_btc": 4.385e-05,
+      "fee_sats": 4385,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00021925,
+      "fee_sats": 21925,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0004385,
+      "fee_sats": 43850,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.000877,
+      "fee_sats": 87700,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0021925,
+      "fee_sats": 219250,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.004385,
+      "fee_sats": 438500,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 228,
+    "illustrative_tps_upper_bound": 0.38,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 4331.0,
+    "marginal_input_weight_wu": 17324,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 1,
+    "note": "",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "scheme": "E1-SLH-DSA-SHA2-128f",
+    "shape": "1-in-1-out",
+    "stripped_bytes": 94,
+    "total_bytes": 17256,
+    "vsize_vb": 4385,
+    "weight_wu": 17538,
+    "witness_bytes_per_input": 17160,
+    "witness_bytes_total": 17162
+   },
+   {
+    "encoding": "E1",
+    "fee_ratio_vs_p2tr_same_shape": 48.66,
+    "fees": [
+     {
+      "fee_btc": 5.401e-05,
+      "fee_sats": 5401,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00027005,
+      "fee_sats": 27005,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0005401,
+      "fee_sats": 54010,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0010802,
+      "fee_sats": 108020,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0027005,
+      "fee_sats": 270050,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.005401,
+      "fee_sats": 540100,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 185,
+    "illustrative_tps_upper_bound": 0.3083,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 5347.5,
+    "marginal_input_weight_wu": 21390,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 128,
+    "note": "",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "scheme": "E1-SLH-DSA-SHA2-128f",
+    "shape": "1-in-1-out",
+    "stripped_bytes": 94,
+    "total_bytes": 21322,
+    "vsize_vb": 5401,
+    "weight_wu": 21604,
+    "witness_bytes_per_input": 21226,
+    "witness_bytes_total": 21228
+   },
+   {
+    "encoding": "E1",
+    "fees": [
+     {
+      "fee_btc": 0.00099483,
+      "fee_sats": 99483,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00497415,
+      "fee_sats": 497415,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0099483,
+      "fee_sats": 994830,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0198966,
+      "fee_sats": 1989660,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0497415,
+      "fee_sats": 4974150,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.099483,
+      "fee_sats": 9948300,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 10,
+    "illustrative_tps_upper_bound": 0.0167,
+    "inputs": 23,
+    "marginal_input_vsize_vb": 4323.0,
+    "marginal_input_weight_wu": 17292,
+    "max_standard_tx_weight_wu": 400000,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "Largest single transaction fitting MAX_STANDARD_TX_WEIGHT (400,000 WU) with 1 output.",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "scheme": "E1-SLH-DSA-SHA2-128f",
+    "shape": "max-standard-tx",
+    "stripped_bytes": 996,
+    "total_bytes": 394942,
+    "vsize_vb": 99483,
+    "weight_plus_one_input_wu": 415222,
+    "weight_wu": 397930,
+    "witness_bytes_per_input": 17128,
+    "witness_bytes_total": 393946
+   },
+   {
+    "block_weight_plus_one_input_wu": 4012894,
+    "block_weight_wu": 3995602,
+    "encoding": "E1",
+    "fees": [
+     {
+      "fee_btc": 0.00998667,
+      "fee_sats": 998667,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.04993335,
+      "fee_sats": 4993335,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0998667,
+      "fee_sats": 9986670,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.1997334,
+      "fee_sats": 19973340,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.4993335,
+      "fee_sats": 49933350,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.998667,
+      "fee_sats": 99866700,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 1,
+    "illustrative_tps_upper_bound": 0.0017,
+    "inputs": 231,
+    "marginal_input_vsize_vb": 4323.0,
+    "marginal_input_weight_wu": 17292,
+    "max_block_weight_wu": 4000000,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "Largest single-tx block fitting MAX_BLOCK_WEIGHT (4,000,000 WU) with 1 output and a BIP 34/141 regtest coinbase (non-standard > 400,000 WU, consensus-valid).",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "scheme": "E1-SLH-DSA-SHA2-128f",
+    "shape": "max-block-single-tx",
+    "stripped_bytes": 9524,
+    "total_bytes": 3966094,
+    "vsize_vb": 998667,
+    "weight_wu": 3994666,
+    "witness_bytes_per_input": 17128,
+    "witness_bytes_total": 3956570
+   },
+   {
+    "encoding": "E2",
+    "fee_ratio_vs_p2tr_same_shape": 18.74,
+    "fees": [
+     {
+      "fee_btc": 2.08e-05,
+      "fee_sats": 2080,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.000104,
+      "fee_sats": 10400,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.000208,
+      "fee_sats": 20800,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.000416,
+      "fee_sats": 41600,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00104,
+      "fee_sats": 104000,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00208,
+      "fee_sats": 208000,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 480,
+    "illustrative_tps_upper_bound": 0.8,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 2025.75,
+    "marginal_input_weight_wu": 8103,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "scheme": "E2-SLH-DSA-SHA2-128s",
+    "shape": "1-in-1-out",
+    "stripped_bytes": 94,
+    "total_bytes": 8035,
+    "vsize_vb": 2080,
+    "weight_wu": 8317,
+    "witness_bytes_per_input": 7939,
+    "witness_bytes_total": 7941
+   },
+   {
+    "encoding": "E2",
+    "fee_ratio_vs_p2tr_same_shape": 13.79,
+    "fees": [
+     {
+      "fee_btc": 2.123e-05,
+      "fee_sats": 2123,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00010615,
+      "fee_sats": 10615,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0002123,
+      "fee_sats": 21230,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0004246,
+      "fee_sats": 42460,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0010615,
+      "fee_sats": 106150,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.002123,
+      "fee_sats": 212300,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 471,
+    "illustrative_tps_upper_bound": 0.785,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 2025.75,
+    "marginal_input_weight_wu": 8103,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "",
+    "outputs": 2,
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "scheme": "E2-SLH-DSA-SHA2-128s",
+    "shape": "1-in-2-out",
+    "stripped_bytes": 137,
+    "total_bytes": 8078,
+    "vsize_vb": 2123,
+    "weight_wu": 8489,
+    "witness_bytes_per_input": 7939,
+    "witness_bytes_total": 7941
+   },
+   {
+    "encoding": "E2",
+    "fee_ratio_vs_p2tr_same_shape": 19.57,
+    "fees": [
+     {
+      "fee_btc": 4.148e-05,
+      "fee_sats": 4148,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0002074,
+      "fee_sats": 20740,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0004148,
+      "fee_sats": 41480,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0008296,
+      "fee_sats": 82960,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.002074,
+      "fee_sats": 207400,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.004148,
+      "fee_sats": 414800,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 241,
+    "illustrative_tps_upper_bound": 0.4017,
+    "inputs": 2,
+    "marginal_input_vsize_vb": 2025.75,
+    "marginal_input_weight_wu": 8103,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "",
+    "outputs": 2,
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "scheme": "E2-SLH-DSA-SHA2-128s",
+    "shape": "2-in-2-out",
+    "stripped_bytes": 178,
+    "total_bytes": 16058,
+    "vsize_vb": 4148,
+    "weight_wu": 16592,
+    "witness_bytes_per_input": 7939,
+    "witness_bytes_total": 15880
+   },
+   {
+    "encoding": "E2",
+    "fee_ratio_vs_p2tr_same_shape": 32.29,
+    "fees": [
+     {
+      "fee_btc": 0.00020311,
+      "fee_sats": 20311,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00101555,
+      "fee_sats": 101555,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0020311,
+      "fee_sats": 203110,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0040622,
+      "fee_sats": 406220,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0101555,
+      "fee_sats": 1015550,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.020311,
+      "fee_sats": 2031100,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 49,
+    "illustrative_tps_upper_bound": 0.0817,
+    "inputs": 10,
+    "marginal_input_vsize_vb": 2025.75,
+    "marginal_input_weight_wu": 8103,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "scheme": "E2-SLH-DSA-SHA2-128s",
+    "shape": "10-in-1-out",
+    "stripped_bytes": 463,
+    "total_bytes": 79855,
+    "vsize_vb": 20311,
+    "weight_wu": 81244,
+    "witness_bytes_per_input": 7939,
+    "witness_bytes_total": 79392
+   },
+   {
+    "encoding": "E2",
+    "fee_ratio_vs_p2tr_same_shape": 18.81,
+    "fees": [
+     {
+      "fee_btc": 2.088e-05,
+      "fee_sats": 2088,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0001044,
+      "fee_sats": 10440,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0002088,
+      "fee_sats": 20880,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0004176,
+      "fee_sats": 41760,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.001044,
+      "fee_sats": 104400,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.002088,
+      "fee_sats": 208800,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 479,
+    "illustrative_tps_upper_bound": 0.7983,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 2033.75,
+    "marginal_input_weight_wu": 8135,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 1,
+    "note": "",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "scheme": "E2-SLH-DSA-SHA2-128s",
+    "shape": "1-in-1-out",
+    "stripped_bytes": 94,
+    "total_bytes": 8067,
+    "vsize_vb": 2088,
+    "weight_wu": 8349,
+    "witness_bytes_per_input": 7971,
+    "witness_bytes_total": 7973
+   },
+   {
+    "encoding": "E2",
+    "fee_ratio_vs_p2tr_same_shape": 27.96,
+    "fees": [
+     {
+      "fee_btc": 3.104e-05,
+      "fee_sats": 3104,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0001552,
+      "fee_sats": 15520,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0003104,
+      "fee_sats": 31040,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0006208,
+      "fee_sats": 62080,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.001552,
+      "fee_sats": 155200,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.003104,
+      "fee_sats": 310400,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 322,
+    "illustrative_tps_upper_bound": 0.5367,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 3050.25,
+    "marginal_input_weight_wu": 12201,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 128,
+    "note": "",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "scheme": "E2-SLH-DSA-SHA2-128s",
+    "shape": "1-in-1-out",
+    "stripped_bytes": 94,
+    "total_bytes": 12133,
+    "vsize_vb": 3104,
+    "weight_wu": 12415,
+    "witness_bytes_per_input": 12037,
+    "witness_bytes_total": 12039
+   },
+   {
+    "encoding": "E2",
+    "fees": [
+     {
+      "fee_btc": 0.00099316,
+      "fee_sats": 99316,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0049658,
+      "fee_sats": 496580,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0099316,
+      "fee_sats": 993160,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0198632,
+      "fee_sats": 1986320,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.049658,
+      "fee_sats": 4965800,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.099316,
+      "fee_sats": 9931600,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 10,
+    "illustrative_tps_upper_bound": 0.0167,
+    "inputs": 49,
+    "marginal_input_vsize_vb": 2025.75,
+    "marginal_input_weight_wu": 8103,
+    "max_standard_tx_weight_wu": 400000,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "Largest single transaction fitting MAX_STANDARD_TX_WEIGHT (400,000 WU) with 1 output.",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "scheme": "E2-SLH-DSA-SHA2-128s",
+    "shape": "max-standard-tx",
+    "stripped_bytes": 2062,
+    "total_bytes": 391075,
+    "vsize_vb": 99316,
+    "weight_plus_one_input_wu": 405364,
+    "weight_wu": 397261,
+    "witness_bytes_per_input": 7939,
+    "witness_bytes_total": 389013
+   },
+   {
+    "block_weight_plus_one_input_wu": 4004040,
+    "block_weight_wu": 3995937,
+    "encoding": "E2",
+    "fees": [
+     {
+      "fee_btc": 0.00998751,
+      "fee_sats": 998751,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.04993755,
+      "fee_sats": 4993755,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0998751,
+      "fee_sats": 9987510,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.1997502,
+      "fee_sats": 19975020,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.4993755,
+      "fee_sats": 49937550,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.998751,
+      "fee_sats": 99875100,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 1,
+    "illustrative_tps_upper_bound": 0.0017,
+    "inputs": 493,
+    "marginal_input_vsize_vb": 2025.75,
+    "marginal_input_weight_wu": 8103,
+    "max_block_weight_wu": 4000000,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "Largest single-tx block fitting MAX_BLOCK_WEIGHT (4,000,000 WU) with 1 output and a BIP 34/141 regtest coinbase (non-standard > 400,000 WU, consensus-valid).",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128s",
+    "scheme": "E2-SLH-DSA-SHA2-128s",
+    "shape": "max-block-single-tx",
+    "stripped_bytes": 20268,
+    "total_bytes": 3934197,
+    "vsize_vb": 998751,
+    "weight_wu": 3995001,
+    "witness_bytes_per_input": 7939,
+    "witness_bytes_total": 3913929
+   },
+   {
+    "encoding": "E2",
+    "fee_ratio_vs_p2tr_same_shape": 39.65,
+    "fees": [
+     {
+      "fee_btc": 4.401e-05,
+      "fee_sats": 4401,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00022005,
+      "fee_sats": 22005,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0004401,
+      "fee_sats": 44010,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0008802,
+      "fee_sats": 88020,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0022005,
+      "fee_sats": 220050,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.004401,
+      "fee_sats": 440100,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 227,
+    "illustrative_tps_upper_bound": 0.3783,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 4347.0,
+    "marginal_input_weight_wu": 17388,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "scheme": "E2-SLH-DSA-SHA2-128f",
+    "shape": "1-in-1-out",
+    "stripped_bytes": 94,
+    "total_bytes": 17320,
+    "vsize_vb": 4401,
+    "weight_wu": 17602,
+    "witness_bytes_per_input": 17224,
+    "witness_bytes_total": 17226
+   },
+   {
+    "encoding": "E2",
+    "fee_ratio_vs_p2tr_same_shape": 28.86,
+    "fees": [
+     {
+      "fee_btc": 4.444e-05,
+      "fee_sats": 4444,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0002222,
+      "fee_sats": 22220,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0004444,
+      "fee_sats": 44440,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0008888,
+      "fee_sats": 88880,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.002222,
+      "fee_sats": 222200,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.004444,
+      "fee_sats": 444400,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 225,
+    "illustrative_tps_upper_bound": 0.375,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 4347.0,
+    "marginal_input_weight_wu": 17388,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "",
+    "outputs": 2,
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "scheme": "E2-SLH-DSA-SHA2-128f",
+    "shape": "1-in-2-out",
+    "stripped_bytes": 137,
+    "total_bytes": 17363,
+    "vsize_vb": 4444,
+    "weight_wu": 17774,
+    "witness_bytes_per_input": 17224,
+    "witness_bytes_total": 17226
+   },
+   {
+    "encoding": "E2",
+    "fee_ratio_vs_p2tr_same_shape": 41.47,
+    "fees": [
+     {
+      "fee_btc": 8.791e-05,
+      "fee_sats": 8791,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00043955,
+      "fee_sats": 43955,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0008791,
+      "fee_sats": 87910,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0017582,
+      "fee_sats": 175820,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0043955,
+      "fee_sats": 439550,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.008791,
+      "fee_sats": 879100,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 113,
+    "illustrative_tps_upper_bound": 0.1883,
+    "inputs": 2,
+    "marginal_input_vsize_vb": 4347.0,
+    "marginal_input_weight_wu": 17388,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "",
+    "outputs": 2,
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "scheme": "E2-SLH-DSA-SHA2-128f",
+    "shape": "2-in-2-out",
+    "stripped_bytes": 178,
+    "total_bytes": 34628,
+    "vsize_vb": 8791,
+    "weight_wu": 35162,
+    "witness_bytes_per_input": 17224,
+    "witness_bytes_total": 34450
+   },
+   {
+    "encoding": "E2",
+    "fee_ratio_vs_p2tr_same_shape": 69.2,
+    "fees": [
+     {
+      "fee_btc": 0.00043524,
+      "fee_sats": 43524,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0021762,
+      "fee_sats": 217620,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0043524,
+      "fee_sats": 435240,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0087048,
+      "fee_sats": 870480,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.021762,
+      "fee_sats": 2176200,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.043524,
+      "fee_sats": 4352400,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 22,
+    "illustrative_tps_upper_bound": 0.0367,
+    "inputs": 10,
+    "marginal_input_vsize_vb": 4347.0,
+    "marginal_input_weight_wu": 17388,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "scheme": "E2-SLH-DSA-SHA2-128f",
+    "shape": "10-in-1-out",
+    "stripped_bytes": 463,
+    "total_bytes": 172705,
+    "vsize_vb": 43524,
+    "weight_wu": 174094,
+    "witness_bytes_per_input": 17224,
+    "witness_bytes_total": 172242
+   },
+   {
+    "encoding": "E2",
+    "fee_ratio_vs_p2tr_same_shape": 39.72,
+    "fees": [
+     {
+      "fee_btc": 4.409e-05,
+      "fee_sats": 4409,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00022045,
+      "fee_sats": 22045,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0004409,
+      "fee_sats": 44090,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0008818,
+      "fee_sats": 88180,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0022045,
+      "fee_sats": 220450,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.004409,
+      "fee_sats": 440900,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 226,
+    "illustrative_tps_upper_bound": 0.3767,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 4355.0,
+    "marginal_input_weight_wu": 17420,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 1,
+    "note": "",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "scheme": "E2-SLH-DSA-SHA2-128f",
+    "shape": "1-in-1-out",
+    "stripped_bytes": 94,
+    "total_bytes": 17352,
+    "vsize_vb": 4409,
+    "weight_wu": 17634,
+    "witness_bytes_per_input": 17256,
+    "witness_bytes_total": 17258
+   },
+   {
+    "encoding": "E2",
+    "fee_ratio_vs_p2tr_same_shape": 48.87,
+    "fees": [
+     {
+      "fee_btc": 5.425e-05,
+      "fee_sats": 5425,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00027125,
+      "fee_sats": 27125,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0005425,
+      "fee_sats": 54250,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.001085,
+      "fee_sats": 108500,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0027125,
+      "fee_sats": 271250,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.005425,
+      "fee_sats": 542500,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 184,
+    "illustrative_tps_upper_bound": 0.3067,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 5371.5,
+    "marginal_input_weight_wu": 21486,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 128,
+    "note": "",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "scheme": "E2-SLH-DSA-SHA2-128f",
+    "shape": "1-in-1-out",
+    "stripped_bytes": 94,
+    "total_bytes": 21418,
+    "vsize_vb": 5425,
+    "weight_wu": 21700,
+    "witness_bytes_per_input": 21322,
+    "witness_bytes_total": 21324
+   },
+   {
+    "encoding": "E2",
+    "fee_ratio_vs_p2tr_same_shape": 40.23,
+    "fees": [
+     {
+      "fee_btc": 4.465e-05,
+      "fee_sats": 4465,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.00022325,
+      "fee_sats": 22325,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0004465,
+      "fee_sats": 44650,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.000893,
+      "fee_sats": 89300,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0022325,
+      "fee_sats": 223250,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.004465,
+      "fee_sats": 446500,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 223,
+    "illustrative_tps_upper_bound": 0.3717,
+    "inputs": 1,
+    "marginal_input_vsize_vb": 4411.5,
+    "marginal_input_weight_wu": 17646,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 8,
+    "note": "",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "scheme": "E2-SLH-DSA-SHA2-128f",
+    "shape": "1-in-1-out",
+    "stripped_bytes": 94,
+    "total_bytes": 17578,
+    "vsize_vb": 4465,
+    "weight_wu": 17860,
+    "witness_bytes_per_input": 17482,
+    "witness_bytes_total": 17484
+   },
+   {
+    "encoding": "E2",
+    "fees": [
+     {
+      "fee_btc": 0.00095688,
+      "fee_sats": 95688,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0047844,
+      "fee_sats": 478440,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0095688,
+      "fee_sats": 956880,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0191376,
+      "fee_sats": 1913760,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.047844,
+      "fee_sats": 4784400,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.095688,
+      "fee_sats": 9568800,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 10,
+    "illustrative_tps_upper_bound": 0.0167,
+    "inputs": 22,
+    "marginal_input_vsize_vb": 4347.0,
+    "marginal_input_weight_wu": 17388,
+    "max_standard_tx_weight_wu": 400000,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "Largest single transaction fitting MAX_STANDARD_TX_WEIGHT (400,000 WU) with 1 output.",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "scheme": "E2-SLH-DSA-SHA2-128f",
+    "shape": "max-standard-tx",
+    "stripped_bytes": 955,
+    "total_bytes": 379885,
+    "vsize_vb": 95688,
+    "weight_plus_one_input_wu": 400138,
+    "weight_wu": 382750,
+    "witness_bytes_per_input": 17224,
+    "witness_bytes_total": 378930
+   },
+   {
+    "block_weight_plus_one_input_wu": 4000390,
+    "block_weight_wu": 3983002,
+    "encoding": "E2",
+    "fees": [
+     {
+      "fee_btc": 0.00995517,
+      "fee_sats": 995517,
+      "feerate_sat_per_vb": 1,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.04977585,
+      "fee_sats": 4977585,
+      "feerate_sat_per_vb": 5,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.0995517,
+      "fee_sats": 9955170,
+      "feerate_sat_per_vb": 10,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.1991034,
+      "fee_sats": 19910340,
+      "feerate_sat_per_vb": 20,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.4977585,
+      "fee_sats": 49775850,
+      "feerate_sat_per_vb": 50,
+      "is_illustrative_example": true
+     },
+     {
+      "fee_btc": 0.995517,
+      "fee_sats": 99551700,
+      "feerate_sat_per_vb": 100,
+      "is_illustrative_example": true
+     }
+    ],
+    "homogeneous_tx_per_block_upper_bound": 1,
+    "illustrative_tps_upper_bound": 0.0017,
+    "inputs": 229,
+    "marginal_input_vsize_vb": 4347.0,
+    "marginal_input_weight_wu": 17388,
+    "max_block_weight_wu": 4000000,
+    "measurement_kind": "serialization_only",
+    "merkle_depth": 0,
+    "note": "Largest single-tx block fitting MAX_BLOCK_WEIGHT (4,000,000 WU) with 1 output and a BIP 34/141 regtest coinbase (non-standard > 400,000 WU, consensus-valid).",
+    "outputs": 1,
+    "parameter_set": "SLH-DSA-SHA2-128f",
+    "scheme": "E2-SLH-DSA-SHA2-128f",
+    "shape": "max-block-single-tx",
+    "stripped_bytes": 9442,
+    "total_bytes": 3953740,
+    "vsize_vb": 995517,
+    "weight_wu": 3982066,
+    "witness_bytes_per_input": 17224,
+    "witness_bytes_total": 3944298
+   }
+  ]
+ },
+ "units": {
+  "block_weight_wu": "wu",
+  "connect_block_ms": "ms",
+  "connect_total_ms": "ms",
+  "connect_txs_ms": "ms",
+  "connect_txs_ms_per_txin": "ms_per_txin",
+  "cpu_ms": "ms",
+  "fee_btc": "btc",
+  "fee_ratio_vs_p2tr_same_shape": "ratio",
+  "fee_sats": "sats",
+  "feerate_sat_per_vb": "sat_per_vb",
+  "homogeneous_tx_per_block_upper_bound": "tx_per_block",
+  "illustrative_tps_upper_bound": "tps",
+  "marginal_input_weight_wu": "wu",
+  "peak_rss_kib": "kib",
+  "stripped_bytes": "bytes",
+  "total_bytes": "bytes",
+  "verify_ms_per_txin": "ms_per_txin",
+  "verify_txins_ms": "ms",
+  "vsize_vb": "vb",
+  "wall_ms": "ms",
+  "weight_wu": "wu",
+  "witness_bytes_per_input": "bytes",
+  "witness_bytes_total": "bytes"
+ }
+}
