@@ -13,3 +13,5 @@ Separate track from new output authorization. Map output types, public-key expos
 Fundamental limit: if owner and attacker have identical usable secret information, a verifier cannot establish original ownership cryptographically. Do not promise rescue for arbitrary P2PK outputs or assume lost coins should be confiscated, burned or redistributed. No migration deadline, seizure, freeze or fork policy is selected.
 
 Simulation plan: synthetic cohorts by output type, balance, exposure and activity; estimate weight, fee competition, adoption and confirmation bottlenecks. Include batching, change, reorgs, wallet upgrades and adversarial congestion. Sensitivity analysis rather than point forecast. BIP361 is a reference proposal, not an adopted rule.
+
+Candidate non-confiscation plans and a synthetic scenario specification for R11: [research/R39-non-confiscation-migration.md](../research/R39-non-confiscation-migration.md). None is selected.
