@@ -406,8 +406,9 @@ A holder acts only if both limits hold; otherwise the action is retried at the n
 | X timing | Closure day under X | late | early, late |
 | `p` | Probability that a legacy spend creates a new-type output | 0.6 | 0.3, 0.6, 0.9, 1.0 |
 | ready delay | Multiplier on the mean delays of §6.5 | 1 | 0.5, 1, 4 |
-| `n_ACT`, `n_DOR` | Inputs per dedicated migration | 1 | 1, 4 |
+| `n_ACT` | Inputs per dedicated migration of `ACT` and `TLK` (§6.9 step 4), and per step 5 action after `T_b` | 1 | 1, 4 |
 | `n_BAT` | Same for batchers | 10 | 1, 10, 100 |
+| `n_DOR` | Inputs per step 5 action of a returning `DOR` record after `T_b`. **No effect without a break**: `DOR` has no dedicated migration and spends 1-in-1-out in step 3 | 1 | 1, 4 |
 | `u` | Probability that an owner's fallback works, before testing | 0.8 | 0.5, 0.8, 0.95, 1.0 |
 | `κ` | Share of broken fallbacks caught by the wallet check | 0 | 0, 0.5, 0.9 |
 | `g` | Share of owners hit together by one shared wallet bug | 0 | 0, 0.2 |
@@ -438,26 +439,40 @@ P3 is not simulated until its rules are defined. `TLK` results under V show the 
 
 ### 6.9 Daily order
 
-"After `T_b`" means from day `T_b + 1`. With no break, steps 5 to 7 never apply.
+"After `T_b`" means from day `T_b + 1`. With no break, steps 5 to 7 never apply. Three rules apply to every step below and to the L2 spends of §6.8.
+
+**Input path.** A legacy input uses its row of §6.3. Drills and L2 spends always use the post-quantum path. Every other new-type input is spent according to the state of its ECC path, not the date:
+
+| New-type input | Owner's fallback works | Owner's fallback broken |
+|---|---|---|
+| ECC path closed | Post-quantum path, scheme's row | **Frozen**: no step can select it (M6) |
+| ECC path open, up to and including day `T_b` | secp256k1 leaf row (`ω` = 136) | secp256k1 leaf row |
+| ECC path open, after `T_b` | Post-quantum path, scheme's row | secp256k1 leaf row |
+
+**ECC path of a new record.** A new-type record is created with an open ECC path, except that it is created closed if it is the output of a post-quantum sweep (step 5), if it replaces a record whose ECC path was closed, if it belongs to an opted-in owner whose closure has taken effect (overlay O, §6.8), or if it is created on or after the closure day of overlay X. A closed path never reopens.
+
+**Reservation.** When a transaction is queued (steps 4 and 5, L2 spends), all its input records are reserved until it is processed or cancelled. Every rule that draws or chooses records, in steps 3 to 5 and §6.8, considers only records that are neither reserved nor frozen (by the input path rule, or a legacy record without rescue under overlay D). A holder draw that finds no such record does nothing; a drill or L2 spend that finds none is retried on the next day (a drill only while that day is before `T_b`). A queued transaction is **cancelled**, with no weight and no fee, as soon as one of its inputs is taken in step 7 or can no longer be spent through the path it was queued with (a closure took effect meanwhile). Its other input records are released unchanged and can be chosen again from the next day.
 
 1. Apply overlay rules that start today.
-2. Update readiness, returns and maturities. A holder can act from the day after becoming ready.
+2. Update readiness, returns and maturities. Each `ACT`, `BAT` and `TLK` holder's ready day `R` is drawn once (stream `readiness`) as a geometric variable on 1, 2, 3, … with success probability 1 / (mean delay of §6.5 × ready-delay multiplier), so its mean is that product (`TLK` uses the `ACT` mean). A holder ready on day `R` can act from day `R + 1`.
 3. **Ordinary spends, within `B_bg`.**
-   - *Draws.* Each record that its holder can spend today, and that is not queued, is drawn with its cohort's daily probability: `h` for `ACT` and `BAT`, `ACT`'s `h` for a mature `TLK` record, the return probability for `DOR` (§6.5), each multiplied after `T_b` as in step 5. `LOST` records are never drawn. A drawn record must also pass the fee limits of §6.6.
+   - *Draws.* Each record that its holder can spend today, and that is neither reserved nor frozen, is drawn with its cohort's daily probability: `h` for `ACT` and `BAT`, `ACT`'s `h` for a mature `TLK` record, the return probability for `DOR` (§6.5), each multiplied after `T_b` as in step 5. `LOST` records are never drawn. A drawn record must also pass the fee limits of §6.6.
    - *Shape.* A drawn record is replaced by one record of the same owner, cohort and value, less its fee. The new record is new-type if the old one was; otherwise it becomes new-type with probability `p` if the wallet is ready (for `DOR`, on return), and keeps its legacy type if not. `ACT`, `DOR` and `TLK` make one transaction per record, of weight `W(1, 1)`. `BAT` records drawn on the same day, of the same owner and input type, are grouped `n_BAT` at a time (batching rule below) into transactions of `n` inputs and `n` outputs, `W(n, n)`. Batching shares only the transaction overhead; records are not merged.
-   - *Weight.* The full transaction weight is counted: `W` of §6.3 with the input's `σ` and `ω`, less 48 WU for each P2WPKH output and 36 WU for each P2PKH output that stays legacy (P2TR and P2WSH outputs: 0). A new-type input uses the secp256k1 leaf row (`ω` = 136) before `T_b`. After `T_b` it uses the scheme's row if the owner's fallback works, otherwise the secp256k1 leaf while the ECC path is open.
+   - *Weight.* The full transaction weight is counted: `W` of §6.3 with the input's `σ` and `ω`, less 48 WU for each P2WPKH output and 36 WU for each P2PKH output that stays legacy (P2TR and P2WSH outputs: 0). A new-type input follows the input path rule above.
    - *Budget.* Transactions are taken in a random order (stream `spends`). Each is included if it fits in what remains of `B_bg`; otherwise it is skipped, its records stay unchanged, and they can be drawn again on a later day. The fee is the feerate times `vsize`, split equally among the transaction's records in integer satoshis, with the remainder paid by the lowest record number.
-   - *Rates.* *Verified arithmetic*, ignoring fee limits (an upper bound): the expected ordinary weight before a break is at most 17% of `B_bg` at `K` = 10 and at most 85% at `K` = 50, in every regime of §6.6, for every `n_BAT` of §6.7, and whether all records are legacy or all new-type. At `K` = 200 it is 1.28 to 3.40 times `B_bg`, so the budget binds and `SC-06` reports it (M3). After `T_b`, tenfold activity and post-quantum input weights make it bind at every `K`. This is intended: ordinary spends then compete for space instead of passing for free.
+   - *Rates.* *Verified arithmetic*, ignoring fee limits and counting every `TLK` record as mature (an upper bound): before a break, with legacy inputs or new-type inputs on an open ECC path, the expected ordinary weight is at most 17% of `B_bg` at `K` = 10 and at most 85% at `K` = 50, in every regime of §6.6, for every `n_BAT` of §6.7, and whether all records are legacy or all new-type. At `K` = 200 it is 1.28 to 3.40 times `B_bg`, so the budget binds and `SC-06` reports it (M3). A closed ECC path (overlays O and X) puts a new-type input on the post-quantum row even before a break: if every record were new-type and closed, E1-128s inputs would give 5.4 to 12.8 times `B_bg` at `K` = 50 over the regimes of §6.6. Under O and X the budget can therefore bind before a break, and `SC-10` and `SC-11` report it (M3). After `T_b`, tenfold activity and post-quantum input weights make it bind at every `K`. This is intended: ordinary spends then compete for space instead of passing for free.
 4. **Migration queue, within `B_mig`.**
-   - *Dedicated migrations.* A ready holder starts one with daily probability `q` (`ACT`, `BAT`, mature `TLK`). It groups up to `n` legacy records of the same owner and type (batching rule) into one transaction of weight `W(n, 1)`. The records merge into one new-type record, their summed value less the fee.
+   - *Dedicated migrations.* A ready holder starts one with daily probability `q` (`ACT`, `BAT`, mature `TLK`). It takes the owner's legacy record with the lowest record number and groups with it up to `n − 1` other legacy records of the same owner and input type, lowest numbers first (batching rule), into one transaction of weight `W(n, 1)`. The records merge into one new-type record, their summed value less the fee. In `SC-00` only, `n` is unlimited and one draw starts one dedicated migration for each input type the owner still holds (§6.11).
    - *Drills.* An owner in the share `d` makes one drill on the day after its first new-type record exists, if that day is before `T_b`: a 1-in-1-out post-quantum spend of its lowest-numbered new-type record into a new-type record of the same owner and value, less the fee.
-   - *Order.* All of these, the L2 spends of §6.8 and the transactions of step 5 go into one first-in, first-out queue. Transactions added on the same day are appended in this order: ECC emergency moves, post-quantum sweeps, then drills and L2 spends, with ties by record number. This order is a model choice. The head of the queue is included if it fits in what remains of `B_mig`; otherwise processing stops for the day. A queued record cannot be spent in step 3.
+   - *Order.* All of these, the L2 spends of §6.8 and the transactions of step 5 go into one first-in, first-out queue. Transactions added on the same day are appended in this order: dedicated migrations, ECC emergency moves, post-quantum sweeps, drills, then L2 spends; within each kind, by the lowest record number among their inputs. Dedicated migrations and step 5 actions never start on the same day. This order is a model choice. The head of the queue is included if it fits in what remains of `B_mig`; otherwise processing stops for the day. Queued records are reserved (rule above).
    - *Batching rule.* It applies to every grouped transaction in steps 3 to 5. A group of up to `n` records is cut to the largest `n' ≤ n` whose transaction weight is at most `min(400,000, B)`. In step 3, `B` is the day's `B_bg`. In the queue, `B` is `B_mig` at the smallest share `s` the run can reach: that of its regime, or 5% if the run uses `CYCLE` or has a break. With an unlimited budget (`SC-00`), `B` is unlimited. Every queued transaction therefore fits in an empty day, and the head never blocks for good. Leftover records form further groups. A run in which one record alone does not fit (`n'` would be 0) is a **configuration error** and stops.
    - *Configuration check.* *Verified arithmetic:* this error cannot arise in `SC-00` to `SC-13`. The largest one-input transaction is 17,538 WU (E1-128f). The smallest `B_mig` in a run that can queue a post-quantum transaction is 57,485 WU (`K` = 50, `s` = 5%). At `K` = 200 (`SC-06`, which has no break, no drill and no L2 spend) it is 14,371 WU, against at most 804 WU for one legacy input. The smallest `B_bg` is 114,970 WU (`K` = 200, `LOW`). At `K` = 50 with a break, the rule gives `n'` ≤ 7 for E1-128s, 3 for E1-128f and 9 for SHRINCS stateless; the 400,000 WU limit alone would give 49, 23 and 66.
-5. **After `T_b`.** The regime is `STRESS` and the post-break limits of §6.6 apply: the earlier feerate caps are lifted, and fees up to 50% of value are accepted. In every cohort except `LOST`, the daily probabilities `h`, `q` and the `DOR` return probability are multiplied by 10, capped at 1. When a holder would start a dedicated migration (step 4), or a `DOR` record returns (step 3), it instead:
-   - for new-type records, if the owner's fallback works: **sweeps** them through the post-quantum path into one new-type record with no ECC path, grouped like a dedicated migration (`W(n', 1)` with the scheme's `ω`);
-   - for legacy records, and for new-type records whose owner has no working fallback: makes an **ECC emergency move** while that path is open, with the shape of a dedicated migration;
-   - in both cases, the transaction goes into the queue of step 4, grouped with `n_ACT` (also for `TLK`), `n_BAT` or `n_DOR`. *Verified arithmetic:* at `K` = 50 and `s` = 5%, at most 6 E1-128s, 3 E1-128f or 9 SHRINCS stateless one-input sweeps fit in one day.
+5. **After `T_b`.** The regime is `STRESS` and the post-break limits of §6.6 apply: the earlier feerate caps are lifted, and fees up to 50% of value are accepted. In every cohort except `LOST`, the daily probabilities `h`, `q` and the `DOR` return probability are multiplied by 10, capped at 1. When a holder would start a dedicated migration (step 4), or a `DOR` record returns (step 3), it instead takes one step 5 action, if it has an eligible record:
+   - **Post-quantum sweep.** Eligible: new-type records that still have an open ECC path, if the owner's fallback works. They are spent through the post-quantum path into one new-type record with no ECC path (`W(n', 1)` with the scheme's `ω`). A record whose ECC path is already closed, including every sweep output, is never swept.
+   - **ECC emergency move**, while that path is open. Eligible: legacy records of any owner; and, if the owner has no working fallback, new-type records with an open ECC path that are exposed at rest (step 7). They are spent through the ECC path (`W(n', 1)`; a new-type input uses the secp256k1 leaf row) into one new-type record whose key is not reused, so it is not exposed at rest.
+   - *Choice and grouping.* The first record is the returning `DOR` record, or for a holder draw the eligible record with the lowest record number; the action is the one it is eligible for. Up to `n − 1` other eligible records of the same owner, action and input type join it, lowest numbers first (batching rule), with `n` = `n_ACT` (also for `TLK`), `n_BAT` or `n_DOR`. A holder draw with no eligible record does nothing. A returning `DOR` record that is not eligible makes the ordinary spend of step 3 instead. The transaction goes into the queue of step 4.
+   - *Termination.* The output of an emergency move is never eligible for another one: it is new-type and not exposed at rest. The output of a sweep is never swept: it has no ECC path, and nor do the records that later replace it. Between two ordinary spends, a coin therefore passes through step 5 at most twice (an emergency move, then a sweep if the owner's fallback works), and step 5 never re-queues its own outputs. New eligible records arise only from ordinary spends (step 3).
+   - *Verified arithmetic:* at `K` = 50 and `s` = 5%, at most 6 E1-128s, 3 E1-128f or 9 SHRINCS stateless one-input sweeps fit in one day.
 6. Each ECC spend after `T_b`, ordinary or queued, is intercepted with probability `p_s` on the day it is processed.
 7. **Attacker**, after `T_b`. Its record capacity accumulates as `c_t = c_{t−1} + A · N / 10⁶`, starting from `c_{T_b} = 0`. It takes up to `⌊c_t⌋` records, highest value first and ties by record number, among those exposed at rest and still spendable by ECC; then `c_t` keeps only its fractional part, so unused whole capacity is not carried over. With `A` unlimited it takes every such record. A new-type record counts as exposed at rest if it has an open ECC path and its key was reused (probability `r`). *Verified arithmetic:* `A` = 10 and 1,000 give 1 and 100 records per day; with `K · 10⁶ / N` outputs per record, that is `A · K` outputs per day, as defined in §6.7.
 8. Assign each record to one state and store the metrics.
@@ -486,19 +501,19 @@ Each uses the base values of §6.2, §6.6 and §6.7 unless stated: `K` = 50, reg
 
 | ID | Purpose | Settings |
 |---|---|---|
-| **SC-00** | Check against closed forms | No fee limits, unlimited `B_mig` and `B_bg`, `T_b` none |
+| **SC-00** | Check against closed forms | No fee limits, unlimited `B_mig` and `B_bg`, `T_b` none. `n_ACT` and `n_BAT` unlimited: one draw of `q` starts one dedicated migration for each input type the owner still holds, so it moves all the owner's legacy records (groups are cut only by the 400,000 WU limit of the batching rule) |
 | **SC-01** | Quiet fees | `LOW`, V |
 | **SC-02** | Medium fees | `MED`, V |
 | **SC-03** | Congestion | `CONG`, V |
 | **SC-04** | Changing fees | `CYCLE`, V |
-| **SC-05** | Batching | `MED`; all combinations of `n_ACT` = `n_DOR` and `n_BAT` |
+| **SC-05** | Batching | `MED`; all combinations of `n_ACT` and `n_BAT`. `n_DOR` is not swept here: it has no effect without a break (§6.7). It varies in the Latin hypercube samples below, which use `T_b` = 1,095 |
 | **SC-06** | Population size | `K` sweep under `LOW`, `MED`, `CONG` |
 | **SC-07** | Wallet defaults | `p` sweep with each ready-delay value |
 | **SC-08** | Dormancy | `DOR` return rate 1/365, 1/1,095, 1/3,650 per day; `TLK` maturity range 3,650 and 7,300 days |
 | **SC-09** | Break without disabling | V; full `T_b` × `A` × `p_s` sweep |
 | **SC-10** | Overlay comparison | V, O (L0, L1, L2), X (early, late), D; `T_b` sweep including none; `u` and `ρ` sweeps |
 | **SC-11** | Recovery quality | `u` × `κ` × `g` × `d` under V, O (L0, L1, L2) and X (early, late); `T_b` = 1,095 |
-| **SC-12** | Second wave | V; `T_b` = 365, 1,095 and 2,555; each of the five post-quantum schemes of §6.3. On day `T_b + 1`, every `ACT`, `BAT` and mature `TLK` owner whose fallback works queues sweeps of all its new-type records (step 5), instead of waiting for a draw with probability `q`. `DOR` records sweep only when they return |
+| **SC-12** | Second wave | V; `T_b` = 365, 1,095 and 2,555; each of the five post-quantum schemes of §6.3. On day `T_b + 1`, every `ACT`, `BAT` and mature `TLK` owner whose fallback works queues sweeps of all its new-type records that still have an open ECC path and are not reserved (step 5), instead of waiting for a draw with probability `q`. `DOR` records sweep only when they return |
 | **SC-13** | Small coins | `φ` sweep under each of `LOW`, `MED` and `CONG`; report M9 |
 
 **Sensitivity:** first vary one parameter at a time over its sweep. Then draw 200 Latin hypercube samples (seed 39000) over the numeric parameters of §6.7, for each of V, O (L1), X (late) and D with `T_b` = 1,095 and the base regime. Report which parameters drive M1, M5 and M6.
@@ -516,7 +531,9 @@ Each uses the base values of §6.2, §6.6 and §6.7 unless stated: `K` = 50, reg
 | Overlay V | "Frozen without consent" and "frozen by own opt-in" are zero |
 | Overlay O at L1 or L2 | "Frozen by own opt-in" is zero, since the model has no key loss after closure. This is a **model limit**, not evidence that P2 is safe |
 | SC-00, `DOR` | 50% and 90% migrated after 1,265 and 4,202 days for `p` = 0.6, within sampling error: `ln(1 − x) / ln(1 − p/1,095)` |
-| SC-00, `ACT` and `BAT` | Mean migration time 242 and 131 days for `p` = 0.6: ready delay plus `1 / (1 − (1 − p·h)(1 − q))`, with `h` the daily spend probability of §6.5 (1/120 and 1/30) |
+| SC-00, `ACT` and `BAT` | Mean migration day 242.3 and 131.1 for `p` = 0.6, within sampling error: mean ready day `R` plus `1 / (1 − (1 − p·h)(1 − q))`, with `h` and `q` of §6.5 (1/120 and 1/90 for `ACT`; 1/30 and 1/14 for `BAT`). It holds because in `SC-00` one draw of `q` moves all the owner's legacy records (§6.11), so each record migrates with that daily probability from day `R + 1` (§6.9 step 2). With the base `n_ACT` = 1 and `n_BAT` = 10, an owner's records wait for several draws and the mean is longer; that case is not a check |
+| Reservation | No record is an input of two queued transactions at once, and no reserved or frozen record is spent in step 3 |
+| Step 5 | No record with a closed ECC path is swept, and no output of an emergency move is the input of another emergency move |
 | Capacity | With all records queued on day 0, one input each, `K` = 50 and the type mix of §6.5: 81 days at 60%, 322 at 15%, 964 at 5%, within one day |
 | Reproducibility | Same seed and parameters give identical output files |
 
@@ -526,6 +543,7 @@ Each uses the base values of §6.2, §6.6 and §6.7 unless stated: `K` = 50, reg
 - Feerates are imposed. The model does not find a market price, so it cannot show how far migration demand itself raises fees.
 - The split of block space between `B_mig` and `B_bg` is fixed by `s`. Skipped ordinary spends and queue priority (§6.9 step 4) are fixed rules, not miner or user behaviour.
 - Holders act by fixed probabilities. Real holders react to news, defaults and each other.
+- After a break, holders choose between a sweep and an emergency move knowing whether their fallback works (§6.9 step 5). Real holders may not know until a spend fails.
 - Key loss over time, multisig policies, Lightning, presigned transactions, reorganizations and miner behaviour are not modelled.
 - The attacker model is a simple rate and not a cost estimate.
 
